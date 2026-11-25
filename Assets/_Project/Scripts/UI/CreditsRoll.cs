@@ -13,19 +13,20 @@ using UnityEngine.UI;
 /// Built in code on its own overlay canvas, like RegionFinale (nothing to set up). Cards advance by themselves;
 /// Space / Enter / gamepad South moves on sooner. Gameplay is frozen meanwhile (MenuFreeze). Menu keys are read
 /// directly, like the other menus.
-/// EDIT THE TEAM below (Team): the names are placeholders until the team fills them in.
+/// The team is listed below (Team): edit names and roles there.
 /// </summary>
 public class CreditsRoll : MonoBehaviour
 {
     public const string SeenEvent = "credits_seen";
 
-    // ---- EDIT HERE: one line per person, "Name: role". Placeholders until the team fills them in.
+    // ---- EDIT HERE: one line per person, "Name: role".
     private static readonly string[] Team =
     {
-        "[Team member 1]: [role]",
-        "[Team member 2]: [role]",
-        "[Team member 3]: [role]",
-        "[Team member 4]: [role]",
+        "Hannah Faye Bayno: Lead Developer",
+        "Husain Al-zat Tan: Assistant Developer",
+        "Jhonn Crisler Lazar: Assistant Developer",
+        "Mearl Chene Ng Lin: Creative Director",
+        "Justine Atillo: Level Designer",
     };
 
     private static readonly string Physics =
