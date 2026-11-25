@@ -66,6 +66,7 @@ public static partial class VillageBuilder
             return;
         }
         if (!ImportArt()) return;
+        StoryUIArt.Ensure(); // the "!" over villagers with news
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         village = AssetDatabase.LoadAllAssetsAtPath(VillageTexture).OfType<Sprite>().GroupBy(s => s.name).ToDictionary(g => g.Key, g => g.First());
         fx = AssetDatabase.LoadAssetAtPath<FxLibrary>("Assets/_Project/Art/FX/FX_Library.asset");
@@ -201,6 +202,7 @@ public static partial class VillageBuilder
         NpcTalk wrenTalk = Person(people, "Wren", wren, -0.6f, true);
         wrenTalk.EditorSetup("Wren Alder", NameInk, FirstVisit, PartsFound, Idle);
         wrenTalk.EditorSetupHomecoming(Homecoming, AfterRegion, true); // the credits roll after his homecoming talk
+        wrenTalk.EditorSetupTopics(WrenTopics); // questions to ask him (dialogue box choices)
         Healed(Group(root.transform, "Objects"), false);
 
         // Wren's chest of field notes (the map moved to the trailhead, where the road leaves the village).
@@ -411,7 +413,25 @@ public static partial class VillageBuilder
         BoxCollider2D c = go.AddComponent<BoxCollider2D>();
         c.isTrigger = true;
         c.size = new Vector2(1.6f, 1.6f);
-        return go.AddComponent<NpcTalk>();
+        NpcTalk talk = go.AddComponent<NpcTalk>();
+        // The dialogue box shows their idle frame as a portrait; a "!" bobs over their head while they have news.
+        Sprite face = clips.idle.frames.Length > 0 ? clips.idle.frames[0] : null;
+        GameObject marker = null;
+        Sprite bang = StoryUIArt.Get("Bang");
+        if (bang != null)
+        {
+            marker = new GameObject("News");
+            marker.transform.SetParent(go.transform, false);
+            marker.transform.localPosition = new Vector3(0f, (face != null ? face.bounds.max.y : 1.2f) + 0.25f, 0f);
+            SpriteRenderer mr = marker.AddComponent<SpriteRenderer>();
+            mr.sprite = bang;
+            mr.sortingLayerName = "Player";
+            mr.sortingOrder = 5;
+            marker.AddComponent<Hover>();
+            marker.SetActive(false);
+        }
+        talk.EditorSetupStory(face, marker);
+        return talk;
     }
 
     /// <summary>A sprite from Art/Village (bottom-centre pivot), standing at (x, groundY).</summary>
@@ -676,10 +696,43 @@ public static partial class VillageBuilder
         "Find the rest and we'll find out what it does.",
     };
 
+    // His everyday greeting: then the players choose what to ask (WrenTopics).
     private static readonly string[] Idle =
     {
-        "The road to the ruins starts past Bram's forge, on the far right. Remember: what one of you can't move, two of you might.",
-        "Stuck? My journal stones will offer a tip if you wait a little. No shame in reading it!",
+        "Ah, my two field assistants! What's on your mind?",
+    };
+
+    private static readonly DialogueTopic[] WrenTopics =
+    {
+        new DialogueTopic
+        {
+            label = "What are we looking for?",
+            lines = new[]
+            {
+                "Machine parts! Three of them are somewhere in the Shattered Grounds: a flywheel, a counterweight and a bearing.",
+                "And Motion Shards, the glowing crystals. Bram turns them into repairs for the village.",
+                "The road to the ruins starts past Bram's forge, on the far right.",
+            },
+        },
+        new DialogueTopic
+        {
+            label = "What is momentum?",
+            lines = new[]
+            {
+                "Momentum is how much 'oomph' a moving thing carries: its mass times its velocity, p = m·v.",
+                "A heavy cart rolling slowly can carry as much as a light one rolling fast.",
+                "And to change it you need an impulse: a force acting for a while, J = F·t. A quick, hard shove works. So does a long, steady one.",
+            },
+        },
+        new DialogueTopic
+        {
+            label = "Any tips?",
+            lines = new[]
+            {
+                "What one of you can't move, two of you might: push together and your forces add up.",
+                "Stuck? My journal stones will offer a tip if you wait a little. No shame in reading it!",
+            },
+        },
     };
 
     // The homecoming (once, after the Great Shard is freed; the credits follow) and what Wren says after it.

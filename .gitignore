@@ -112,3 +112,10 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Humble Paper UI (licence: no redistribution; the repo may be public). Keep the pack and art cut from it out of git.
+# Each machine needs the pack in Assets/ThirdParty/HumblePaperUI; StoryUIArt regenerates the cut art from it
+# (its .meta files are committed, so references keep working).
+/[Aa]ssets/ThirdParty/HumblePaperUI/
+/[Aa]ssets/ThirdParty/HumblePaperUI.meta
+/[Aa]ssets/_Project/Art/UI/Story/Paper_Card.png

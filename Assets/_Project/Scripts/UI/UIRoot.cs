@@ -22,6 +22,7 @@ public class UIRoot : MonoBehaviour
     [SerializeField] private MapPanel map;
     [SerializeField] private FundPanel fund;
     [SerializeField] private EngineAssemblyPanel engineAssembly;
+    [SerializeField] private DialoguePanel dialogue;
     [Header("Interact prompts")]
     [SerializeField] private Sprite promptKeySprite;
     [SerializeField] private Sprite promptDotSprite;
@@ -42,6 +43,7 @@ public class UIRoot : MonoBehaviour
     public MapPanel Map => map;
     public FundPanel Fund => fund;
     public EngineAssemblyPanel EngineAssembly => engineAssembly;
+    public DialoguePanel Dialogue => dialogue;
     public Sprite PromptKeySprite => promptKeySprite;
     public Sprite PromptDotSprite => promptDotSprite;
     public Sprite PaperSprite => paperSprite;
@@ -84,6 +86,8 @@ public class UIRoot : MonoBehaviour
     public void EditorSetupFund(FundPanel fundPanel) => fund = fundPanel;
 
     public void EditorSetupEngineAssembly(EngineAssemblyPanel panel) => engineAssembly = panel;
+
+    public void EditorSetupDialogue(DialoguePanel panel) => dialogue = panel;
 
     public void EditorSetupPrompts(Sprite key, Sprite dot) { promptKeySprite = key; promptDotSprite = dot; }
 
