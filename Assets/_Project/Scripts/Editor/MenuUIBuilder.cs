@@ -128,46 +128,8 @@ public static class MenuUIBuilder
 
     // ------------------------------------------------------------------ panels
 
-    public static SettingsPanel SettingsPanel(Transform canvas)
-    {
-        RectTransform root = Fullscreen(canvas, "Settings", new Color(0f, 0f, 0f, 0.55f));
-        RectTransform card = Card(root, "Card", Vector2.zero, new Vector2(1180f, 900f), "UI_Page");
-        Text(card, "Heading", "Settings", 54f, Green, new Vector2(0f, 395f), new Vector2(600f, 70f));
-        Slider master = Slider(card, "Master volume", new Vector2(-150f, 300f));
-        Slider music = Slider(card, "Music", new Vector2(-150f, 240f));
-        Slider sound = Slider(card, "Sound effects", new Vector2(-150f, 180f));
-        CycleOption display = Cycle(card, "Display", new Vector2(-150f, 105f));
-        CycleOption resolution = Cycle(card, "Resolution", new Vector2(-150f, 30f));
-        CycleOption tips = Cycle(card, "Wren's tips", new Vector2(-150f, -45f));
-        RectTransform controlsCard = Card(card, "Controls", new Vector2(0f, -225f), new Vector2(1060f, 270f));
-        Text(controlsCard, "Heading", "CONTROLS", 26f, Green, new Vector2(-400f, 105f), new Vector2(220f, 36f), TextAlignmentOptions.Left);
-        TMP_Text controls = Text(controlsCard, "Text", "", 24f, Ink, new Vector2(0f, -10f), new Vector2(1000f, 200f), TextAlignmentOptions.TopLeft);
-        Button back = Button(card, "Back", "Back", new Vector2(0f, -395f), 260f);
+    // Pause and Settings are built by PaperMenuBuilder (Humble Paper style); kept here so every caller stays the same.
+    public static SettingsPanel SettingsPanel(Transform canvas) => PaperMenuBuilder.Settings(canvas);
 
-        SettingsPanel panel = root.gameObject.AddComponent<SettingsPanel>();
-        panel.EditorSetup(master, music, sound, display, resolution, tips, controls, back,
-            AssetDatabase.LoadAssetAtPath<InputActionAsset>(InputActionsPath));
-        root.gameObject.SetActive(false);
-        return panel;
-    }
-
-    public static PauseMenu PauseMenu(Transform canvas, SettingsPanel settings)
-    {
-        RectTransform root = Rect(canvas, "PauseMenu", Vector2.zero, Vector2.zero);
-        root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one; root.offsetMin = root.offsetMax = Vector2.zero;
-        RectTransform panel = Fullscreen(root, "Panel", new Color(0f, 0f, 0f, 0.5f));
-        RectTransform card = Card(panel, "Card", Vector2.zero, new Vector2(560f, 800f), "UI_Page");
-        Text(card, "Heading", "Paused", 56f, Green, new Vector2(0f, 330f), new Vector2(400f, 70f));
-        Button resume = Button(card, "Resume", "Resume", new Vector2(0f, 230f), 400f);
-        Button restart = Button(card, "Restart Room", "Restart Room", new Vector2(0f, 150f), 400f);
-        Button journal = Button(card, "Journal", "Journal", new Vector2(0f, 70f), 400f);
-        Button map = Button(card, "Map", "Map", new Vector2(0f, -10f), 400f);
-        Button sett = Button(card, "Settings", "Settings", new Vector2(0f, -90f), 400f);
-        Button village = Button(card, "Village", "Return to Village", new Vector2(0f, -170f), 400f);
-        Button title = Button(card, "Title", "Quit to Title", new Vector2(0f, -250f), 400f);
-        PauseMenu menu = root.gameObject.AddComponent<PauseMenu>();
-        menu.EditorSetup(panel.gameObject, resume, restart, journal, map, sett, village, title, settings);
-        settings.transform.SetAsLastSibling(); // settings draw on top of the pause card
-        return menu;
-    }
+    public static PauseMenu PauseMenu(Transform canvas, SettingsPanel settings) => PaperMenuBuilder.Pause(canvas, settings, MapTool.EnsureData());
 }

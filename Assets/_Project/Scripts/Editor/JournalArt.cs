@@ -18,6 +18,8 @@ using UnityEngine.TextCore.LowLevel;
 ///   J_BigIdea      - the curled note the Big Idea is written on.   J_Scrap - the darker torn scrap for Look Closer.
 ///   J_Tab/J_TabOn, J_Ring, J_Badge, J_Star, J_Divider, J_DotOn/Off, J_Key, J_CloseBg/J_CloseX, J_TipLabel, tab icons.
 ///   Quests spread: J_BarEmpty/J_BarFull (progress bar), J_TipScrap (Wren's tip), J_Button (arrow-tag button).
+///   Pause / Settings (M_*): the two framed paper panels, block buttons (green / cream, from the pack's plain button),
+///   focus ring and strip, cursors, chevron, slider knob and bar, a dotted rule, and a small pixel gamepad.
 /// Licence: Humble Paper UI may be used and modified but not redistributed, so these PNGs are gitignored (their .meta
 /// files are committed so references survive); each machine needs the pack in Assets/ThirdParty/HumblePaperUI,
 /// including its "Folding & Cutout" folder (Paper UI Pack/Folding & Cutout: 1 Paper, 2 Headers, 4 Notification).
@@ -37,6 +39,8 @@ public static class JournalArt
     private const string Humble = "Assets/ThirdParty/HumblePaperUI";
     private const string Cut = Humble + "/Folding & Cutout";
     private const float Ppu = 50f;
+    private const string AccentPref = "ShardsOfMotion.JournalArt.Accent";
+    private static Color accent = new Color32(0x5B, 0x7A, 0x2E, 255);
 
     /// <summary>Page size in art pixels (the builder lays the book out around these).</summary>
     public const int PageW = 412, PageH = 413;
@@ -57,7 +61,11 @@ public static class JournalArt
     {
         EnsureHandFont();
         EnsureTitleFont();
-        if (!redraw && Get("J_TipLabel") != null && Get("J_PageL") != null && Get("J_Button") != null) return true;
+        accent = PaperMenuBuilder.EnsureTheme().accent;
+        string accentKey = ColorUtility.ToHtmlStringRGB(accent);
+        bool accentChanged = EditorPrefs.GetString(AccentPref, "") != accentKey;   // art was drawn with another accent
+        if (!redraw && !accentChanged && Get("J_TipLabel") != null && Get("J_PageL") != null && Get("J_Button") != null && Get("M_Pad") != null) return true;
+        EditorPrefs.SetString(AccentPref, accentKey);
         Directory.CreateDirectory(Folder);
         try
         {
@@ -91,6 +99,23 @@ public static class JournalArt
             Save("J_BarFull", Bar(120, true), Center);
             Save("J_TipScrap", Shadow(Torn(384, 80, 0.35f, "trb", 21).Tint(0.93f), 3, 3, UnderDark), Center);
             Save("J_Button", Button(180), Center);
+            // Pause and Settings (PaperMenuBuilder)
+            Save("M_PanelPause", PaperPanel(PausePanelW, PausePanelH), TopLeft);
+            Save("M_PanelSettings", PaperPanel(SettingsPanelW, SettingsPanelH), TopLeft);
+            (Px green, Vector4 gb) = Block(true);
+            (Px creamBlock, Vector4 cb) = Block(false);
+            Save("M_BlockGreen", green, Center, gb);
+            Save("M_BlockCream", creamBlock, Center, cb);
+            Save("M_Ring", Ring(), Center, new Vector4(3, 3, 3, 3));
+            Save("M_Strip", Strip(), Center, new Vector4(2, 2, 2, 2));
+            Save("M_Arrow", Arrow(), Center);
+            Save("M_Cursor", White(Load("Content/4 Buttons/Sliced/7.png").Trim()).FlipH(), Center);
+            Save("M_Chevron", Load("Content/4 Buttons/Sliced/5.png").Trim(), Center);
+            Save("M_Knob", Load("Content/4 Buttons/Sliced/8.png").Trim(), Center);
+            Save("M_BarEmpty", Bar(150, false), Center);
+            Save("M_BarFull", Bar(150, true), Center);
+            Save("M_Rule", Rule(264), Center);
+            Save("M_Pad", Gamepad(), Center);
         }
         catch (FileNotFoundException e)
         {
@@ -227,6 +252,126 @@ public static class JournalArt
         return im;
     }
 
+    // ------------------------------------------------------------------ menu pieces (Pause, Settings)
+
+    public const int PausePanelW = 330, PausePanelH = 300, SettingsPanelW = 620, SettingsPanelH = 340;
+
+    // A framed paper sheet: the pack's cream 9-slice (Paper 1-9) with the flourish frame, and its darker sheet
+    // (Paper 18-26) showing beneath, offset 5,6 (the pack's stacked-paper look).
+    private static Px PaperPanel(int w, int h)
+    {
+        Px im = new Px(w + 5, h + 6, new Color32(0, 0, 0, 0));
+        im.Over(Nine(18, w, h), 5, 6);
+        im.Over(Nine(1, w, h), 0, 0);
+        im.Over(Frame(w, h), 0, 0);
+        return im;
+    }
+
+    // 9-slice of the pack's paper tiles first..first+8 (TL, T, TR, L, C, R, BL, B, BR; 32 x 32), centre and edges repeated.
+    private static Px Nine(int first, int w, int h)
+    {
+        Px[] t = new Px[9];
+        for (int i = 0; i < 9; i++) t[i] = Load($"Paper/1 Paper/{first + i}.png");
+        Px im = new Px(w, h, new Color32(0, 0, 0, 0));
+        const int b = 32;
+        for (int y = b; y < h - b; y += b)
+            for (int x = b; x < w - b; x += b) im.Over(t[4].Crop(0, 0, Mathf.Min(b, w - b - x), Mathf.Min(b, h - b - y)), x, y);
+        for (int x = b; x < w - b; x += b) { im.Over(t[1].Crop(0, 0, Mathf.Min(b, w - b - x), b), x, 0); im.Over(t[7].Crop(0, 0, Mathf.Min(b, w - b - x), b), x, h - b); }
+        for (int y = b; y < h - b; y += b) { im.Over(t[3].Crop(0, 0, b, Mathf.Min(b, h - b - y)), 0, y); im.Over(t[5].Crop(0, 0, b, Mathf.Min(b, h - b - y)), w - b, y); }
+        im.Over(t[0], 0, 0); im.Over(t[2], w - b, 0); im.Over(t[6], 0, h - b); im.Over(t[8], w - b, h - b);
+        return im;
+    }
+
+    // The pack's plain button (Sliced 10 | 11 | 12: 1 px teal outline, raised double bottom edge, no knob or chevrons).
+    // Green: recoloured to the book cover (dark outline, green face) for the main buttons; cream: a shade lighter than the
+    // page so it lifts. Returned with its 9-slice border: the face rows and middle columns stretch (they're plain).
+    private static (Px, Vector4) Block(bool green)
+    {
+        Px l = Load("Content/4 Buttons/Sliced/10.png").Trim(), m = Load("Content/4 Buttons/Sliced/11.png").Trim(), r = Load("Content/4 Buttons/Sliced/12.png").Trim();
+        int h = l.H, w = l.W + m.W + r.W;
+        Px im = new Px(w, h, new Color32(0, 0, 0, 0));
+        im.Over(m, l.W, 0); im.Over(l, 0, 0); im.Over(r, l.W + m.W, 0);
+        Color32 outline = new Color32(13, 144, 104, 255), face = new Color32(236, 221, 192, 255);
+        for (int i = 0; i < im.C.Length; i++)
+        {
+            Color32 c = im.C[i];
+            if (c.a == 0) continue;
+            bool isOutline = c.r == outline.r && c.g == outline.g && c.b == outline.b;
+            if (green) im.C[i] = isOutline ? new Color32(3, 33, 24, 255) : new Color32(13, 144, 104, 255);
+            else if (!isOutline) im.C[i] = new Color32(246, 238, 220, 255);
+        }
+        return (im, new Vector4(2, 4, 2, 2)); // left, bottom (the raised double edge), right, top; rows 2-11 are plain face
+    }
+
+    // Focus ring: a 2 px white outline (tinted by MenuTheme.focusRing), 9-sliced.
+    private static Px Ring()
+    {
+        Px im = new Px(10, 10, new Color32(0, 0, 0, 0));
+        for (int y = 0; y < 10; y++)
+            for (int x = 0; x < 10; x++)
+                if (x < 2 || y < 2 || x > 7 || y > 7) im.Set(x, y, new Color32(255, 255, 255, 255));
+        return im;
+    }
+
+    // Focus strip: a slightly pressed-in paper strip (white; tinted by MenuTheme.focusStrip), darker top and bottom edge.
+    private static Px Strip()
+    {
+        Px im = new Px(12, 10, new Color32(255, 255, 255, 255));
+        for (int x = 1; x < 11; x++) { im.Set(x, 0, new Color32(244, 242, 238, 255)); im.Set(x, 9, new Color32(230, 226, 218, 255)); }
+        foreach (Vector2Int p in new[] { new Vector2Int(0, 0), new Vector2Int(11, 0), new Vector2Int(0, 9), new Vector2Int(11, 9) }) im.Set(p.x, p.y, new Color32(0, 0, 0, 0));
+        return im;
+    }
+
+    // A small white right-pointing triangle (the cursor on block buttons; tinted per button).
+    private static Px Arrow()
+    {
+        Px im = new Px(5, 9, new Color32(0, 0, 0, 0));
+        for (int y = 0; y < 9; y++)
+            for (int x = 0; x <= Mathf.Min(y, 8 - y) && x < 5; x++) im.Set(x, y, new Color32(255, 255, 255, 255));
+        return im;
+    }
+
+    private static Px White(Px p)
+    {
+        for (int i = 0; i < p.C.Length; i++) if (p.C[i].a > 0) p.C[i] = new Color32(255, 255, 255, p.C[i].a);
+        return p;
+    }
+
+    // A fine dotted teal rule, 1 px wide (Settings: between the category list and the pane).
+    private static Px Rule(int length)
+    {
+        Px im = new Px(1, length, new Color32(0, 0, 0, 0));
+        for (int y = 0; y < length; y += 3) { im.Set(0, y, new Color32(13, 112, 86, 150)); im.Set(0, y + 1, new Color32(13, 112, 86, 150)); }
+        return im;
+    }
+
+    // A small pixel controller (84 x 46, our own drawing): ink outline, grey body, left stick, RB, Start, coloured face
+    // buttons Y (top), X (left), B (right), A (bottom). Settings > Controls > Gamepad labels point at these.
+    private static Px Gamepad()
+    {
+        const int w = 84, h = 46;
+        Color32 ink = new Color32(60, 48, 40, 255), body = new Color32(150, 146, 156, 255), clear = new Color32(0, 0, 0, 0);
+        Px im = new Px(w, h, clear);
+        void Round(int x0, int y0, int x1, int y1, int rad, Color32 col)
+        {
+            for (int y = y0; y <= y1; y++)
+                for (int x = x0; x <= x1; x++)
+                {
+                    int cx = x < x0 + rad ? x0 + rad : x > x1 - rad ? x1 - rad : x, cy = y < y0 + rad ? y0 + rad : y > y1 - rad ? y1 - rad : y;
+                    if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= rad * rad) im.Set(x, y, col);
+                }
+        }
+        Round(54, 2, 72, 8, 1, ink); Round(55, 3, 71, 7, 0, body);                                      // RB (behind the body)
+        Round(6, 6, 77, 30, 10, ink); Round(2, 14, 26, 44, 10, ink); Round(57, 14, 81, 44, 10, ink);       // outline
+        Round(7, 7, 76, 29, 9, body); Round(3, 15, 25, 43, 9, body); Round(58, 15, 80, 43, 9, body);       // body
+        Round(14, 15, 24, 25, 5, ink); Round(15, 16, 23, 24, 4, new Color32(90, 86, 96, 255));              // left stick
+        Round(43, 16, 48, 19, 0, ink);                                                                    // Start
+        (int x, int y, Color32 c)[] face = { (64, 13, new Color32(232, 190, 70, 255)), (58, 19, new Color32(70, 120, 190, 255)),
+                                             (70, 19, new Color32(196, 80, 64, 255)), (64, 25, new Color32(90, 160, 90, 255)) };
+        foreach (var f in face) { Round(f.x - 3, f.y - 3, f.x + 3, f.y + 3, 3, ink); Round(f.x - 2, f.y - 2, f.x + 2, f.y + 2, 2, f.c); }
+        return im;
+    }
+
     private static Px Tile(Px src, int width, int height)
     {
         Px im = new Px(width, height, new Color32(0, 0, 0, 0));
@@ -356,6 +501,14 @@ public static class JournalArt
             return this;
         }
 
+        public Px FlipH()
+        {
+            Px p = new Px(W, H, default);
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++) p.C[y * W + x] = C[y * W + (W - 1 - x)];
+            return p;
+        }
+
         public Px FlipV()
         {
             Px p = new Px(W, H, default);
@@ -373,8 +526,25 @@ public static class JournalArt
         }
     }
 
+    // The pack's teal family (hue 150-175 degrees: outlines, chevrons, the book cover, bars) moved to the theme's accent,
+    // keeping each shade's lightness relative to the pack's main teal. Other colours are untouched.
+    private static readonly Color PackTeal = new Color32(13, 144, 104, 255);
+
+    private static Color32 ToAccent(Color32 c)
+    {
+        if (c.a == 0) return c;
+        Color.RGBToHSV(c, out float h, out float s, out float v);
+        if (s < 0.25f || h < 150f / 360f || h > 175f / 360f) return c;
+        Color.RGBToHSV(PackTeal, out _, out float bs, out float bv);
+        Color.RGBToHSV(accent, out float th, out float ts, out float tv);
+        Color n = Color.HSVToRGB(th, Mathf.Min(1f, s * ts / bs), Mathf.Min(1f, v * tv / bv));
+        n.a = c.a / 255f;
+        return n;
+    }
+
     private static void Save(string name, Px px, Vector2 pivot, Vector4 border = default)
     {
+        for (int i = 0; i < px.C.Length; i++) px.C[i] = ToAccent(px.C[i]);
         Texture2D tex = new Texture2D(px.W, px.H, TextureFormat.RGBA32, false);
         Color32[] flipped = new Color32[px.C.Length];
         for (int y = 0; y < px.H; y++) System.Array.Copy(px.C, y * px.W, flipped, (px.H - 1 - y) * px.W, px.W);

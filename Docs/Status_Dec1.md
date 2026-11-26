@@ -82,6 +82,10 @@ A complete, playable game:
 - **Quests spread** in the journal (QuestsSpread): current goal, story checklist, optional goals, where we are (room
   route), progress bars, Wren's tip, "Read this room's journal". The HUD's Quests tile opens it; Notes/Quests tabs
   turn the book. Replaces the old ObjectivesPanel (removed).
+- **Pause + Settings redesign** (PaperMenuBuilder, Humble Paper style; see Docs/UI_Menu_Plan.md): Pause in grouped
+  tiers with big block buttons and in-place confirmation (ConfirmAction); Settings with four categories (Sound,
+  Display, Controls, Game) and a pane, keyboard comparison of both players and a gamepad diagram from the real
+  bindings. One selection look (MenuFocus); highlight colours in Data/UI/MenuTheme.asset.
 - Title screen v2: PixelLab forest-ruin painting (Art/Title), village crystal floating in the arch, P1/P2 framing it.
 - Village core: 3 screens with PixelLab buildings (adapted: Art/Village; sources in Art/Village/Source), chibi Wren/Bram/Mira
   (idle + action, NpcActivity), dialogue, VillageAmbience (birds, smoke, embers, sway, pollen, motes),

@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// A "◀ value ▶" setting that works the same with mouse, keyboard and gamepad: click (or Submit) for the next value,
+/// A "◀ value ▶" setting (the arrows are images beside the value) that works the same with mouse, keyboard and gamepad: click (or Submit) for the next value,
 /// Left / Right while it's selected to step back and forth. Used for display mode, resolution and Wren's tip timer.
 /// </summary>
 [RequireComponent(typeof(Button))]
@@ -48,7 +48,7 @@ public class CycleOption : MonoBehaviour, IMoveHandler
 
     private void Refresh()
     {
-        if (valueText != null) valueText.text = options.Length > 0 ? $"<  {options[index]}  >" : "";
+        if (valueText != null) valueText.text = options.Length > 0 ? options[index] : ""; // the arrows either side are art
     }
 
 #if UNITY_EDITOR

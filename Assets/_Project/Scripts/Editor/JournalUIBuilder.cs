@@ -23,7 +23,8 @@ public static class JournalUIBuilder
     private const string Kit = "Assets/_Project/Art/Sprites/UI";
     private const string JerseyFont = "Assets/_Project/Art/Fonts/Jersey10 SDF.asset";
 
-    private static readonly Color32 Ink = new Color32(34, 40, 40, 255), Teal = new Color32(13, 112, 86, 255);
+    private static readonly Color32 Ink = new Color32(34, 40, 40, 255);
+    private static Color32 Teal = new Color32(0x4B, 0x66, 0x26, 255);   // accent text (MenuTheme.accentText), set in Build
     private static readonly Color32 Soft = new Color32(92, 88, 78, 255), Graphite = new Color32(72, 64, 56, 255);
     private static readonly Color32 CreamText = new Color32(236, 221, 192, 255), ScrapInk = new Color32(96, 70, 36, 255);
     private static readonly Color32 P1Color = new Color32(196, 100, 28, 255), P2Color = new Color32(32, 128, 150, 255);
@@ -39,6 +40,7 @@ public static class JournalUIBuilder
     public static JournalPanel Build(Transform canvas, RegionMapData map)
     {
         JournalArt.Ensure();
+        Teal = PaperMenuBuilder.EnsureTheme().accentText;
         jersey = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(JerseyFont);
         hand = JournalArt.EnsureHandFont();
         blackletter = JournalArt.EnsureTitleFont();
@@ -331,7 +333,7 @@ public static class JournalUIBuilder
             w.anchoredPosition = points[k];
             w.sizeDelta = new Vector2(32f, 32f);
             washes[k] = w.gameObject.AddComponent<RawImage>();
-            washes[k].color = new Color32(80, 150, 90, 130);
+            washes[k].color = new Color32(120, 150, 70, 130);   // solved rooms: a moss wash
             washes[k].raycastTarget = false;
         }
         SketchGraphic routeSketch = Layer(routeRoot, "Pencil").gameObject.AddComponent<SketchGraphic>();

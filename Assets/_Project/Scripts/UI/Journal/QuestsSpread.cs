@@ -53,7 +53,7 @@ public class QuestsSpread : MonoBehaviour
     [SerializeField] private Button readJournal;
 
     private static readonly Color Graphite = new Color32(72, 64, 56, 255), Faded = new Color32(150, 140, 124, 255);
-    private static readonly Color Done = new Color32(62, 98, 48, 255), Now = new Color32(178, 68, 58, 255);
+    private static readonly Color Done = new Color32(0x3E, 0x54, 0x20, 255), Now = new Color32(178, 68, 58, 255); // done = dark moss
     private static readonly Color Ink = new Color32(34, 40, 40, 255), Soft = new Color32(92, 88, 78, 255);
     private const float BoxX = -356f, TextX = -324f;
     private const string TipHeading = "<size=90%><color=#604624>WREN'S TIP</color></size>\n";
