@@ -4,12 +4,12 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Builds the HUD menu bar and its two new screens into UI_Canvas (called by UIPrefabBuilder, Create UI Prefabs):
+/// Builds the HUD menu bar and its Inventory screen into UI_Canvas (called by UIPrefabBuilder, Create UI Prefabs):
 ///   HudMenuBar      - five paper icon tiles in the top-right corner, under the shard counter:
-///                     Map | Journal | Inventory | Settings | Pause, with a label under the hovered one;
-///   ObjectivesPanel - area, current goal, progress, story checklist, Wren's tip, "Read this room's journal";
+///                     Map | Quests | Inventory | Settings | Pause, with a label under the hovered one;
 ///   InventoryPanel  - Motion Shards and the key items (three machine parts, the Great Shard).
-/// Map, Settings and Pause open the screens that already exist (MapPanel, SettingsPanel, PauseMenu).
+/// Quests opens the journal's Quests spread (JournalPanel.OpenQuests); Map, Settings and Pause open the screens that
+/// already exist (MapPanel, SettingsPanel, PauseMenu).
 /// Look: the journal UI kit (paper card tiles, parchment page, Jersey 10), like the pause and settings menus.
 /// Missing kit icons are drawn first (UIKitBuilder.EnsureIcons). Canvas units are 1080p pixels.
 /// </summary>
@@ -22,10 +22,9 @@ public static class HudMenuBuilder
 
     private static Sprite KitSprite(string n) => AssetDatabase.LoadAssetAtPath<Sprite>($"{Kit}/{n}.png");
 
-    public static HudMenuBar Build(Transform canvas, RegionMapData map, PauseMenu pause, SettingsPanel settings, Transform drawUnder)
+    public static HudMenuBar Build(Transform canvas, RegionMapData map, PauseMenu pause, SettingsPanel settings, JournalPanel journal, Transform drawUnder)
     {
         UIKitBuilder.EnsureIcons();
-        ObjectivesPanel objectives = BuildObjectives(canvas, map);
         InventoryPanel inventory = BuildInventory(canvas, map);
 
         // ---- The bar: top right, right under the shard counter (which is 90 tall at y = -24).
@@ -40,7 +39,7 @@ public static class HudMenuBuilder
 
         (string name, string label, string icon)[] defs =
         {
-            ("Map", "Map", "UI_Icon_Map"), ("Journal", "Journal", "UI_Icon_Book"), ("Inventory", "Inventory", "UI_Icon_Bag"),
+            ("Map", "Map", "UI_Icon_Map"), ("Journal", "Quests", "UI_Icon_Book"), ("Inventory", "Inventory", "UI_Icon_Bag"),
             ("Settings", "Settings", "UI_Icon_Gear"), ("Pause", "Pause  (Esc)", "UI_Icon_Pause"),
         };
         Button[] buttons = new Button[defs.Length];
@@ -55,7 +54,7 @@ public static class HudMenuBuilder
         tip.GetComponent<Image>().pixelsPerUnitMultiplier = 1.5f;
         TMP_Text tipText = MenuUIBuilder.Text(tip, "Label", "Map", 26f, MenuUIBuilder.Ink, new Vector2(0f, 2f), new Vector2(180f, 40f));
 
-        menu.EditorSetup(group, buttons, objectives, inventory, settings, pause, tip, tipText, tip.anchoredPosition.y);
+        menu.EditorSetup(group, buttons, journal, inventory, settings, pause, tip, tipText, tip.anchoredPosition.y);
 
         if (drawUnder != null) bar.SetSiblingIndex(drawUnder.GetSiblingIndex()); // under the dialogue box and menus
         return menu;
@@ -90,46 +89,6 @@ public static class HudMenuBuilder
         ic.raycastTarget = false;
         rt.gameObject.AddComponent<HudMenuButton>().EditorSetup(menu, iconRt, label);
         return b;
-    }
-
-    // ------------------------------------------------------------------ Objectives
-
-    private static ObjectivesPanel BuildObjectives(Transform canvas, RegionMapData map)
-    {
-        RectTransform root = MenuUIBuilder.Fullscreen(canvas, "ObjectivesPanel", new Color(0f, 0f, 0f, 0.55f));
-        RectTransform card = MenuUIBuilder.Card(root, "Card", Vector2.zero, new Vector2(1280f, 860f), "UI_Page");
-        MenuUIBuilder.Text(card, "Heading", "Objectives", 54f, MenuUIBuilder.Green, new Vector2(0f, 380f), new Vector2(600f, 70f));
-        TMP_Text area = MenuUIBuilder.Text(card, "Area", "The Shattered Grounds", 32f, InkSoft, new Vector2(0f, 328f), new Vector2(1140f, 44f));
-
-        RectTransform goalCard = MenuUIBuilder.Card(card, "Goal", new Vector2(0f, 240f), new Vector2(1140f, 110f));
-        MenuUIBuilder.Text(goalCard, "Heading", "CURRENT GOAL", 24f, MenuUIBuilder.Green, new Vector2(0f, 26f), new Vector2(1060f, 32f), TextAlignmentOptions.Left);
-        TMP_Text goal = MenuUIBuilder.Text(goalCard, "Text", "", 34f, MenuUIBuilder.Ink, new Vector2(0f, -14f), new Vector2(1060f, 46f), TextAlignmentOptions.Left);
-
-        RectTransform progCard = MenuUIBuilder.Card(card, "Progress", new Vector2(-300f, -45f), new Vector2(540f, 370f));
-        MenuUIBuilder.Text(progCard, "Heading", "PROGRESS", 26f, MenuUIBuilder.Green, new Vector2(0f, 150f), new Vector2(460f, 36f), TextAlignmentOptions.Left);
-        TMP_Text progress = MenuUIBuilder.Text(progCard, "Text", "", 30f, MenuUIBuilder.Ink, new Vector2(0f, -20f), new Vector2(460f, 280f), TextAlignmentOptions.TopLeft);
-
-        RectTransform storyCard = MenuUIBuilder.Card(card, "Story", new Vector2(270f, -45f), new Vector2(580f, 370f));
-        MenuUIBuilder.Text(storyCard, "Heading", "THE STORY SO FAR", 26f, MenuUIBuilder.Green, new Vector2(0f, 150f), new Vector2(500f, 36f), TextAlignmentOptions.Left);
-        TMP_Text story = MenuUIBuilder.Text(storyCard, "Text", "", 24f, MenuUIBuilder.Ink, new Vector2(0f, -22f), new Vector2(500f, 290f), TextAlignmentOptions.TopLeft);
-
-        RectTransform tipCard = MenuUIBuilder.Card(card, "Tip", new Vector2(0f, -290f), new Vector2(1140f, 92f));
-        RectTransform bulb = MenuUIBuilder.Rect(tipCard, "Icon", new Vector2(-520f, 0f), new Vector2(48f, 48f));
-        Image bulbImg = bulb.gameObject.AddComponent<Image>();
-        bulbImg.sprite = KitSprite("UI_Icon_Bulb");
-        bulbImg.raycastTarget = false;
-        MenuUIBuilder.Text(tipCard, "Heading", "WREN'S TIP", 22f, MenuUIBuilder.Green, new Vector2(30f, 24f), new Vector2(1000f, 28f), TextAlignmentOptions.Left);
-        TMP_Text tip = MenuUIBuilder.Text(tipCard, "Text", "", 24f, MenuUIBuilder.Ink, new Vector2(30f, -12f), new Vector2(1000f, 50f), TextAlignmentOptions.TopLeft);
-        tip.textWrappingMode = TextWrappingModes.Normal;
-        goal.textWrappingMode = TextWrappingModes.Normal;
-
-        Button journal = MenuUIBuilder.Button(card, "Read Journal", "Read this room's journal", new Vector2(-170f, -385f), 440f);
-        Button close = MenuUIBuilder.Button(card, "Close", "Close", new Vector2(230f, -385f), 260f);
-
-        ObjectivesPanel panel = root.gameObject.AddComponent<ObjectivesPanel>();
-        panel.EditorSetup(map, area, goal, progress, story, tipCard.gameObject, tip, journal, close);
-        root.gameObject.SetActive(false);
-        return panel;
     }
 
     // ------------------------------------------------------------------ Inventory

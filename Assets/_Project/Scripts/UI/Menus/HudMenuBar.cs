@@ -6,8 +6,9 @@ using UnityEngine.UI;
 
 /// <summary>
 /// The row of clickable icon tiles in the top-right corner, under the shard counter (part of UI_Canvas):
-///   Map | Journal (objectives) | Inventory | Settings | Pause
-/// Each opens an existing screen: the region map (MapPanel), ObjectivesPanel, InventoryPanel, the settings panel
+///   Map | Quests | Inventory | Settings | Pause
+/// Each opens an existing screen: the region map (MapPanel), the journal's Quests spread (JournalPanel.OpenQuests),
+/// InventoryPanel, the settings panel
 /// (SettingsPanel) and the pause menu (PauseMenu). Every one of them stops the game while open (MenuFreeze or the
 /// pause menu), so only one menu is ever open and the players can't move behind it.
 ///
@@ -27,7 +28,7 @@ public class HudMenuBar : MonoBehaviour
     [SerializeField] private Button settingsButton;
     [SerializeField] private Button pauseButton;
     [Header("Screens")]
-    [SerializeField] private ObjectivesPanel objectives;
+    [SerializeField] private JournalPanel journal;
     [SerializeField] private InventoryPanel inventory;
     [SerializeField] private SettingsPanel settings;
     [SerializeField] private PauseMenu pause;
@@ -46,7 +47,7 @@ public class HudMenuBar : MonoBehaviour
     private void Awake()
     {
         mapButton.onClick.AddListener(() => Clicked(() => MapScreen?.Open()));
-        journalButton.onClick.AddListener(() => Clicked(objectives.Open));
+        journalButton.onClick.AddListener(() => Clicked(journal.OpenQuests));
         inventoryButton.onClick.AddListener(() => Clicked(inventory.Open));
         settingsButton.onClick.AddListener(() => Clicked(OpenSettings));
         pauseButton.onClick.AddListener(() => Clicked(pause.Pause));
@@ -86,7 +87,7 @@ public class HudMenuBar : MonoBehaviour
     {
         switch (screen)
         {
-            case Screen.Objectives: Clicked(objectives.Open); break;
+            case Screen.Objectives: Clicked(journal.OpenQuests); break;
             case Screen.Inventory: Clicked(inventory.Open); break;
             case Screen.Map: Clicked(() => MapScreen?.Open()); break;
             case Screen.Settings: Clicked(OpenSettings); break;
@@ -122,12 +123,12 @@ public class HudMenuBar : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    public void EditorSetup(CanvasGroup canvasGroup, Button[] buttons, ObjectivesPanel objectivesPanel, InventoryPanel inventoryPanel,
+    public void EditorSetup(CanvasGroup canvasGroup, Button[] buttons, JournalPanel journalPanel, InventoryPanel inventoryPanel,
         SettingsPanel settingsPanel, PauseMenu pauseMenu, RectTransform tip, TMP_Text tipText, float tipY)
     {
         group = canvasGroup;
         mapButton = buttons[0]; journalButton = buttons[1]; inventoryButton = buttons[2]; settingsButton = buttons[3]; pauseButton = buttons[4];
-        objectives = objectivesPanel; inventory = inventoryPanel; settings = settingsPanel; pause = pauseMenu;
+        journal = journalPanel; inventory = inventoryPanel; settings = settingsPanel; pause = pauseMenu;
         tooltip = tip; tooltipText = tipText; tooltipY = tipY;
     }
 #endif

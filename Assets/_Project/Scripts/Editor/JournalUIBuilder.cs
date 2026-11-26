@@ -36,7 +36,7 @@ public static class JournalUIBuilder
 
     private static TMP_FontAsset jersey, hand, blackletter;
 
-    public static JournalPanel Build(Transform canvas)
+    public static JournalPanel Build(Transform canvas, RegionMapData map)
     {
         JournalArt.Ensure();
         jersey = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(JerseyFont);
@@ -61,34 +61,28 @@ public static class JournalUIBuilder
         Image shadow = Img(book, "Shadow", Kit + "/UI_Shadow", new Vector2(10f, -22f), new Vector2(BookW + 30f, BookH + 30f));
         shadow.color = new Color(0f, 0f, 0f, 0.8f);
 
-        // Side tabs, drawn before the cover so they tuck under it. Notes (this book) is selected; the rest open screens.
+        // Side tabs, drawn before the cover so they tuck under it. Notes / Quests turn the book; the rest open screens.
         (string name, Sprite icon, int scale)[] tabDefs =
         {
             ("Notes", JournalArt.Get("J_IconBook"), 2), ("Quests", JournalArt.Get("J_IconCheck"), 3), ("Items", JournalArt.Get("J_Star"), 2),
             ("Map", AssetDatabase.LoadAssetAtPath<Sprite>(Kit + "/UI_Icon_Map.png"), 0), ("Settings", JournalArt.Get("J_IconGear"), 3),
         };
-        Button[] tabButtons = new Button[4];
-        RectTransform[] tabRects = new RectTransform[5];
+        Image[] tabImages = new Image[5], tabIcons = new Image[5];
         for (int i = 0; i < tabDefs.Length; i++)
         {
-            bool selected = i == 0;
-            float left = BookW * 0.5f - 28f + (selected ? 24f : 0f), y = 308f - 76f * i;
-            Image tab = Img(book, "Tab_" + tabDefs[i].name, JournalArt.Get(selected ? "J_TabOn" : "J_Tab"), new Vector2(left + 32f, y));
-            tabRects[i] = tab.rectTransform;
-            if (!selected) tab.color = new Color(0.9f, 0.9f, 0.9f);
+            float left = BookW * 0.5f - 28f, y = 308f - 76f * i;
+            Image tab = Img(book, "Tab_" + tabDefs[i].name, JournalArt.Get("J_Tab"), new Vector2(left + 32f, y));
+            tabImages[i] = tab;
             Sprite icon = tabDefs[i].icon;
             if (icon != null)
             {
                 Vector2 size = tabDefs[i].scale > 0 ? icon.rect.size * tabDefs[i].scale : new Vector2(24f, 24f);
-                Image ic = Img(tab.rectTransform, "Icon", icon, new Vector2(12f, 0f), size);
-                if (!selected) ic.color = new Color(0.9f, 0.9f, 0.9f);
+                tabIcons[i] = Img(tab.rectTransform, "Icon", icon, new Vector2(12f, 0f), size);
             }
-            if (selected) continue;
             tab.raycastTarget = true;
             Button b = tab.gameObject.AddComponent<Button>();
             b.transition = Selectable.Transition.None;
             b.navigation = new Navigation { mode = Navigation.Mode.None };
-            tabButtons[i - 1] = b;
         }
 
         Image cover = Img(book, "Cover", JournalArt.Get("J_Cover"), Vector2.zero, new Vector2(BookW, BookH));
@@ -115,12 +109,16 @@ public static class JournalUIBuilder
         rc.anchoredPosition = new Vector2(426f, 5f);
         CanvasGroup rightGroup = rc.gameObject.AddComponent<CanvasGroup>();
         rightGroup.blocksRaycasts = false;
+        RectTransform notesL = Layer(lc, "Notes"), notesR = Layer(rc, "Notes");
+        RectTransform questsL = Layer(lc, "Quests"), questsR = Layer(rc, "Quests");
+        questsL.gameObject.SetActive(false);
+        questsR.gameObject.SetActive(false);
 
         // ---------------- left page
-        TMP_Text fieldNote = Hand(lc, "FieldNote", 34f, Graphite, new Vector2(-268f, 362f), new Vector2(560f, 50f), TextAlignmentOptions.Left, 4f);
+        TMP_Text fieldNote = Hand(notesL, "FieldNote", 34f, Graphite, new Vector2(-268f, 362f), new Vector2(560f, 50f), TextAlignmentOptions.Left, 4f);
         fieldNote.rectTransform.pivot = new Vector2(0f, 0.5f);
 
-        RectTransform sketchSection = NewRect(lc, "FieldSketch");
+        RectTransform sketchSection = NewRect(notesL, "FieldSketch");
         Heading(sketchSection, "Field sketch", 322f);
         RectTransform area = NewRect(sketchSection, "Diagram");
         area.anchoredPosition = new Vector2(0f, 48f);
@@ -135,23 +133,23 @@ public static class JournalUIBuilder
         sketch.preserveAspect = true;
         sketchRt.gameObject.SetActive(false);
 
-        TMP_Text caption = Txt(lc, "Caption", 24f, Soft, Vector2.zero, new Vector2(744f, 60f), TextAlignmentOptions.TopLeft, 18f,
+        TMP_Text caption = Txt(notesL, "Caption", 24f, Soft, Vector2.zero, new Vector2(744f, 60f), TextAlignmentOptions.TopLeft, 18f,
             new Vector2(0f, 1f), new Vector2(Margin, -178f));
 
-        RectTransform p1Row = NewRect(lc, "Margin_P1");
+        RectTransform p1Row = NewRect(notesL, "Margin_P1");
         TMP_Text marginP1 = MarginRow(p1Row, "UI_Icon_Burst", P1Color, new Vector2(Margin + 32f, -284f), 690f);
-        RectTransform p2Row = NewRect(lc, "Margin_P2");
+        RectTransform p2Row = NewRect(notesL, "Margin_P2");
         TMP_Text marginP2 = MarginRow(p2Row, "UI_Icon_Tether", P2Color, new Vector2(Margin + 32f, -350f), 690f);
 
         // ---------------- right page
-        Image ideaCard = Img(rc, "BigIdea", JournalArt.Get("J_BigIdea"), new Vector2(0f, 290f));
+        Image ideaCard = Img(notesR, "BigIdea", JournalArt.Get("J_BigIdea"), new Vector2(0f, 290f));
         Txt(ideaCard.rectTransform, "Heading", 20f, Teal, Vector2.zero, new Vector2(300f, 24f), TextAlignmentOptions.TopLeft, 0f, new Vector2(0f, 1f), new Vector2(-232f, 41f)).text = "BIG IDEA";
         TMP_Text bigIdea = Txt(ideaCard.rectTransform, "Text", 26f, Ink, Vector2.zero, new Vector2(480f, 84f), TextAlignmentOptions.TopLeft, 18f, new Vector2(0f, 1f), new Vector2(-232f, 15f));
 
-        Heading(rc, "Wren's notes", 166f);
-        TMP_Text notes = Txt(rc, "Notes", 26f, Ink, Vector2.zero, new Vector2(570f, 210f), TextAlignmentOptions.TopLeft, 19f, new Vector2(0f, 1f), new Vector2(Margin, 112f));
+        Heading(notesR, "Wren's notes", 166f);
+        TMP_Text notes = Txt(notesR, "Notes", 26f, Ink, Vector2.zero, new Vector2(570f, 210f), TextAlignmentOptions.TopLeft, 19f, new Vector2(0f, 1f), new Vector2(Margin, 112f));
 
-        RectTransform doodleRt = NewRect(rc, "Doodle");
+        RectTransform doodleRt = NewRect(notesR, "Doodle");
         doodleRt.anchoredPosition = new Vector2(296f, 10f);
         doodleRt.sizeDelta = new Vector2(180f, 220f);
         RectTransform doodleLines = NewRect(doodleRt, "Lines");
@@ -162,11 +160,11 @@ public static class JournalUIBuilder
         JournalDoodle doodle = doodleRt.gameObject.AddComponent<JournalDoodle>();
         doodle.EditorSetup(doodleSketch, doodleNote);
 
-        Image scrap = Img(rc, "LookCloser", JournalArt.Get("J_Scrap"), new Vector2(0f, -200f));
+        Image scrap = Img(notesR, "LookCloser", JournalArt.Get("J_Scrap"), new Vector2(0f, -200f));
         TMP_Text lookCloser = Txt(scrap.rectTransform, "Text", 22f, Ink, Vector2.zero, new Vector2(716f, 156f), TextAlignmentOptions.MidlineLeft, 15f,
             new Vector2(0f, 0.5f), new Vector2(Margin + 14f, 2f));
 
-        RectTransform funRow = NewRect(rc, "FunFact");
+        RectTransform funRow = NewRect(notesR, "FunFact");
         Img(funRow, "Star", JournalArt.Get("J_Star"), new Vector2(Margin + 16f, -340f));
         TMP_Text funFact = Hand(funRow, "Text", 28f, Soft, new Vector2(Margin + 42f, -342f), new Vector2(700f, 70f), TextAlignmentOptions.MidlineLeft, -1.5f);
         funFact.rectTransform.pivot = new Vector2(0f, 0.5f);
@@ -175,6 +173,8 @@ public static class JournalUIBuilder
         funFact.fontSizeMax = 28f;
         funFact.fontSizeMin = 20f;
         funFact.lineSpacing = -18f;
+
+        QuestsSpread quests = BuildQuests(questsL, questsR, map);
 
         // ---------------- turning page, rings, title, close
         Image flapImg = Img(book, "TurningPage", JournalArt.Get("J_PageFlap"), new Vector2(14f, 5f));
@@ -199,13 +199,15 @@ public static class JournalUIBuilder
         close.colors = cb;
 
         // Tab name labels: separate objects drawn above the book (a tab's own child would sit under the cover).
-        for (int i = 1; i < tabDefs.Length; i++)
+        JournalTab[] tabs = new JournalTab[tabDefs.Length];
+        for (int i = 0; i < tabDefs.Length; i++)
         {
             Image label = Img(book, "TabLabel_" + tabDefs[i].name, JournalArt.Get("J_TipLabel"),
-                new Vector2(BookW * 0.5f - 28f - 8f - 82f, tabRects[i].anchoredPosition.y));
+                new Vector2(BookW * 0.5f - 28f - 8f - 82f, tabImages[i].rectTransform.anchoredPosition.y));
             Txt(label.rectTransform, "Text", 24f, Ink, new Vector2(-1f, 2f), new Vector2(150f, 40f), TextAlignmentOptions.Center).text = tabDefs[i].name;
             label.gameObject.SetActive(false);
-            tabButtons[i - 1].gameObject.AddComponent<JournalTab>().EditorSetup(label.gameObject);
+            tabs[i] = tabImages[i].gameObject.AddComponent<JournalTab>();
+            tabs[i].EditorSetup(label.gameObject, tabImages[i], tabIcons[i], JournalArt.Get("J_TabOn"), JournalArt.Get("J_Tab"));
         }
 
         // ---------------- footer under the book:  hold to close        • o o        [E] [Enter]  Next page ▸
@@ -252,9 +254,164 @@ public static class JournalUIBuilder
         panel.EditorSetupText(title, fieldNote, bigIdea, notes, lookCloser, funFact, marginP1, marginP2, caption);
         panel.EditorSetupSections(ideaCard.gameObject, scrap.gameObject, funRow.gameObject, p1Row.gameObject, p2Row.gameObject,
             sketchSection.gameObject, diagram, sketch, doodle);
-        panel.EditorSetupBook(group, book, leftGroup, rightGroup, flap, close, tabButtons);
+        panel.EditorSetupBook(group, book, leftGroup, rightGroup, flap, close, tabs);
+        panel.EditorSetupSpreads(notesL.gameObject, notesR.gameObject, questsL.gameObject, questsR.gameObject, quests);
         panel.EditorSetupBar(dots, JournalArt.Get("J_DotOn"), JournalArt.Get("J_DotOff"), badges, keys, prompt, arrow.gameObject, hint, fill, PromptRight);
         return panel;
+    }
+
+    // ------------------------------------------------------------------ Quests spread (approved mock-up: mock_quests_v2)
+
+    private static readonly Color32 Faded = new Color32(150, 140, 124, 255), NowRed = new Color32(178, 68, 58, 255);
+
+    private static QuestsSpread BuildQuests(RectTransform left, RectTransform right, RegionMapData map)
+    {
+        QuestsSpread q = left.parent.parent.gameObject.AddComponent<QuestsSpread>(); // on the Book, beside the pages
+
+        // ---- left page: the story so far
+        Heading(left, "The story so far", 322f);
+        RectTransform hl = NewRect(left, "NowHighlight");  // under the checklist text
+        RawImage highlight = hl.gameObject.AddComponent<RawImage>();
+        highlight.color = new Color32(232, 178, 70, 110);
+        highlight.raycastTarget = false;
+
+        Image goalNote = Img(left, "Goal", JournalArt.Get("J_BigIdea"), new Vector2(0f, 190f));
+        Txt(goalNote.rectTransform, "Heading", 20f, Teal, Vector2.zero, new Vector2(300f, 24f), TextAlignmentOptions.TopLeft, 0f,
+            new Vector2(0f, 1f), new Vector2(-232f, 47f)).text = "CURRENT GOAL";
+        TMP_Text goal = Txt(goalNote.rectTransform, "Text", 26f, Ink, Vector2.zero, new Vector2(470f, 86f), TextAlignmentOptions.TopLeft, 18f,
+            new Vector2(0f, 1f), new Vector2(-232f, 23f));
+
+        TMP_Text[] steps = new TMP_Text[6];
+        for (int i = 0; i < steps.Length; i++)
+        {
+            steps[i] = Txt(left, "Step" + (i + 1), 26f, Ink, Vector2.zero, new Vector2(560f, 36f), TextAlignmentOptions.MidlineLeft, 0f,
+                new Vector2(0f, 0.5f), new Vector2(-324f, 65f - 46f * i));
+            steps[i].textWrappingMode = TextWrappingModes.NoWrap;
+        }
+        TMP_Text now = Hand(left, "NowNote", 34f, NowRed, Vector2.zero, new Vector2(120f, 46f), TextAlignmentOptions.Left, 6f);
+        now.rectTransform.pivot = new Vector2(0f, 0.5f);
+        now.text = "now!";
+
+        TMP_Text optHeading = Hand(left, "OptionalHeading", 30f, Graphite, new Vector2(Margin, -214f), new Vector2(500f, 44f), TextAlignmentOptions.Left, -1.5f);
+        optHeading.rectTransform.pivot = new Vector2(0f, 0.5f);
+        optHeading.text = "...and if there's time:";
+        TMP_Text[] optional = new TMP_Text[3];
+        Image[] optDots = new Image[3];
+        for (int i = 0; i < optional.Length; i++)
+        {
+            float y = -258f - 40f * i;
+            optDots[i] = Img(left, "OptionalDot" + (i + 1), JournalArt.Get("J_DotOff"), new Vector2(Margin + 16f, y));
+            optional[i] = Txt(left, "Optional" + (i + 1), 24f, Soft, Vector2.zero, new Vector2(600f, 32f), TextAlignmentOptions.MidlineLeft, 0f,
+                new Vector2(0f, 0.5f), new Vector2(-324f, y));
+            optional[i].textWrappingMode = TextWrappingModes.NoWrap;
+        }
+        SketchGraphic leftSketch = Layer(left, "Pencil").gameObject.AddComponent<SketchGraphic>(); // over the text: ticks, cross-outs
+        leftSketch.raycastTarget = false;
+        now.transform.SetAsLastSibling();
+        q.EditorSetupLeft(map, goal, steps, optional, optDots, JournalArt.Get("J_DotOn"), JournalArt.Get("J_DotOff"), leftSketch, highlight, now);
+
+        // ---- right page: where we are
+        Heading(right, "Where we are", 322f);
+        TMP_Text place = Hand(right, "Location", 38f, Graphite, new Vector2(Margin, 273f), new Vector2(620f, 52f), TextAlignmentOptions.Left, -2f);
+        place.rectTransform.pivot = new Vector2(0f, 0.5f);
+        TMP_Text room = Hand(right, "Room", 30f, Soft, new Vector2(Margin + 20f, 229f), new Vector2(600f, 44f), TextAlignmentOptions.Left, -2f);
+        room.rectTransform.pivot = new Vector2(0f, 0.5f);
+
+        // Pencil route of the region's rooms: one circle per map room, spread along the page.
+        RectTransform routeRoot = Layer(right, "Route");
+        int n = map != null ? map.rooms.Count : 0;
+        float step = n > 1 ? Mathf.Min(92f, 644f / (n - 1)) : 0f;
+        Vector2[] points = new Vector2[n];
+        RawImage[] washes = new RawImage[n];
+        TMP_Text[] numbers = new TMP_Text[n];
+        for (int k = 0; k < n; k++)
+        {
+            points[k] = new Vector2(-324f + k * step, 169f - 10f * Mathf.Sin(k * 1.3f));
+            RectTransform w = NewRect(routeRoot, "Wash" + (k + 1));
+            w.anchoredPosition = points[k];
+            w.sizeDelta = new Vector2(32f, 32f);
+            washes[k] = w.gameObject.AddComponent<RawImage>();
+            washes[k].color = new Color32(80, 150, 90, 130);
+            washes[k].raycastTarget = false;
+        }
+        SketchGraphic routeSketch = Layer(routeRoot, "Pencil").gameObject.AddComponent<SketchGraphic>();
+        routeSketch.raycastTarget = false;
+        for (int k = 0; k < n; k++)
+        {
+            numbers[k] = Hand(routeRoot, "Room" + (k + 1), 28f, Graphite, points[k] + new Vector2(0f, 1f), new Vector2(30f, 34f), TextAlignmentOptions.Center, 0f);
+            numbers[k].text = (k + 1).ToString();
+        }
+        TMP_Text here = Hand(routeRoot, "YouAreHere", 26f, NowRed, Vector2.zero, new Vector2(170f, 36f), TextAlignmentOptions.Left, -2f);
+        here.text = "you are here";
+
+        // Progress rows: label | the pack's bar (or the three part icons) | count.
+        string[] labels = { "Rooms solved", "Motion Shards", "Machine parts", "Journal entries read", "Village projects" };
+        TMP_Text[] countTexts = new TMP_Text[5];
+        Image[] fills = new Image[4];
+        int fillIndex = 0;
+        System.Collections.Generic.List<Image> partIcons = new System.Collections.Generic.List<Image>();
+        System.Collections.Generic.List<int> partRooms = new System.Collections.Generic.List<int>();
+        for (int i = 0; i < labels.Length; i++)
+        {
+            float y = 63f - 42f * i;
+            Txt(right, "Label" + (i + 1), 26f, Ink, Vector2.zero, new Vector2(330f, 34f), TextAlignmentOptions.MidlineLeft, 0f,
+                new Vector2(0f, 0.5f), new Vector2(Margin, y)).text = labels[i];
+            countTexts[i] = Txt(right, "Count" + (i + 1), 26f, Ink, Vector2.zero, new Vector2(110f, 34f), TextAlignmentOptions.MidlineRight, 0f,
+                new Vector2(1f, 0.5f), new Vector2(-Margin, y));
+            if (i == 2)
+            {
+                for (int k = 0; map != null && k < map.rooms.Count; k++)
+                {
+                    if (!map.HasPart(k)) continue;
+                    Image icon = Img(right, "Part" + (partIcons.Count + 1), PartIcon(map.rooms[k].partName), new Vector2(-8f + 60f * partIcons.Count, y), new Vector2(24f, 24f));
+                    icon.preserveAspect = true;
+                    partIcons.Add(icon);
+                    partRooms.Add(k);
+                }
+                continue;
+            }
+            Image empty = Img(right, "Bar" + (i + 1), JournalArt.Get("J_BarEmpty"), Vector2.zero);
+            empty.rectTransform.pivot = new Vector2(0f, 0.5f);
+            empty.rectTransform.anchoredPosition = new Vector2(-20f, y);
+            Image fill = Img(empty.rectTransform, "Fill", JournalArt.Get("J_BarFull"), Vector2.zero);
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+            fills[fillIndex++] = fill;
+        }
+
+        Image tipScrap = Img(right, "Tip", JournalArt.Get("J_TipScrap"), new Vector2(0f, -218f));
+        TMP_Text tip = Txt(tipScrap.rectTransform, "Text", 22f, Ink, Vector2.zero, new Vector2(716f, 130f), TextAlignmentOptions.MidlineLeft, 15f,
+            new Vector2(0f, 0.5f), new Vector2(Margin + 14f, 0f));
+
+        Image buttonImg = Img(right, "ReadJournal", JournalArt.Get("J_Button"), new Vector2(0f, -351f));
+        buttonImg.raycastTarget = true;
+        Txt(buttonImg.rectTransform, "Label", 24f, Ink, new Vector2(14f, 2f), new Vector2(290f, 40f), TextAlignmentOptions.Center).text = "Read this room's journal";
+        Button read = buttonImg.gameObject.AddComponent<Button>();
+        read.navigation = new Navigation { mode = Navigation.Mode.None };
+        ColorBlock cb = read.colors;
+        cb.highlightedColor = new Color(1f, 0.95f, 0.85f);
+        cb.pressedColor = new Color(0.82f, 0.76f, 0.66f);
+        read.colors = cb;
+
+        q.EditorSetupRight(place, room, routeRoot.gameObject, routeSketch, points, numbers, washes, here, fills, countTexts,
+            partIcons.ToArray(), partRooms.ToArray(), tipScrap.gameObject, tip, read);
+        return q;
+    }
+
+    private static Sprite PartIcon(string partName)
+    {
+        string icon = partName == "Flywheel" ? "UI_Icon_Flywheel" : partName == "Counterweight" ? "UI_Icon_Weight"
+                    : partName == "Bearing" ? "UI_Icon_Bearing" : "UI_Icon_Gear";
+        return AssetDatabase.LoadAssetAtPath<Sprite>($"{Kit}/{icon}.png");
+    }
+
+    // A full-page child (both spreads live in the same page content group).
+    private static RectTransform Layer(RectTransform parent, string name)
+    {
+        RectTransform rt = NewRect(parent, name);
+        Stretch(rt);
+        return rt;
     }
 
     /// <summary>Lets the journal's side tabs open the HUD menu bar's screens (built after the journal).</summary>

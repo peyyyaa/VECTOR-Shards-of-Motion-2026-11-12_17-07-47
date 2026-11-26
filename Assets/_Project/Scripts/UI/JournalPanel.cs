@@ -7,18 +7,20 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// The Motion Journal: Wren Alder's field journal, opened over the paused game when a player reads a Journal stone
-/// (or from the pause menu / Objectives screen). One page of the entry at a time, laid out as a two-page spread:
-///   Left page:  Wren's field note (handwritten, top corner), "Field sketch": the hand-drawn force diagram (or the
-///               room sketch), its caption, and the two players' margin comments.
-///   Right page: the Big Idea on a pinned note, Wren's notes with a doodle in the margin, Look Closer (the formulas)
-///               on a darker torn scrap, and the fun fact as a handwritten aside.
-/// Empty sections are hidden.
+/// The Motion Journal: Wren Alder's field journal, opened over the paused game. Two spreads, chosen by the side tabs:
+///   Notes  (a Journal stone, the pause menu's Journal button): one page of the entry at a time.
+///     Left page:  Wren's field note (handwritten, top corner), "Field sketch": the hand-drawn force diagram (or the
+///                 room sketch), its caption, and the two players' margin comments.
+///     Right page: the Big Idea on a pinned note, Wren's notes with a doodle in the margin, Look Closer (the formulas)
+///                 on a darker torn scrap, and the fun fact as a handwritten aside. Empty sections are hidden.
+///   Quests (the HUD's Quests tile, OpenQuests): the story so far and where you are (QuestsSpread).
+/// While the book is open, the Notes and Quests tabs turn the book to that spread (Notes shows the current room's
+/// entry if the book was opened on Quests; greyed out where there is none). Items, Map and Settings close the book
+/// and open that screen.
 ///
 /// While open the game is paused (MenuFreeze, keeping the players' controls for this menu) and the HUD menu bar hides.
-/// Controls (either player): TAP Interact = next page (closes on the last page), HOLD Interact = close,
-/// Esc / gamepad B = close. Mouse: the close button, and the side tabs (Quests, Items, Map, Settings) close the
-/// journal and open that screen.
+/// Controls (either player): Notes: TAP Interact = next page (closes on the last page); Quests: TAP Interact = close;
+/// HOLD Interact = close; Esc / gamepad B = close. Mouse: the close button and the tabs.
 ///
 /// Feel: the book pops open; turning a page folds a blank page over the spine while the content fades; the force
 /// sketch then draws itself. Animations use unscaled time.
@@ -59,10 +61,17 @@ public class JournalPanel : MonoBehaviour
     [Tooltip("Blank page that folds over the spine when turning.")]
     [SerializeField] private RectTransform flap;
 
+    [Header("Spreads")]
+    [SerializeField] private GameObject notesLeft;
+    [SerializeField] private GameObject notesRight;
+    [SerializeField] private GameObject questsLeft;
+    [SerializeField] private GameObject questsRight;
+    [SerializeField] private QuestsSpread quests;
+
     [Header("Mouse")]
     [SerializeField] private Button closeButton;
-    [Tooltip("Side tabs, in order: Quests, Items, Map, Settings.")]
-    [SerializeField] private Button[] tabs = new Button[0];
+    [Tooltip("Side tabs, in order: Notes, Quests, Items, Map, Settings.")]
+    [SerializeField] private JournalTab[] tabs = new JournalTab[0];
     [SerializeField] private HudMenuBar menu;
 
     [Header("Bottom bar")]
@@ -89,6 +98,10 @@ public class JournalPanel : MonoBehaviour
     private const string LookCloserHeading = "<size=90%><color=#604624>LOOK CLOSER</color></size>\n";
     private const float DotSpacing = 36f;
 
+    public enum Spread { Notes, Quests }
+
+    private Spread spread, nextSpread;
+    private bool open;
     private JournalEntry entry;
     private int page;
     private float openTimer = float.MaxValue;
@@ -102,23 +115,41 @@ public class JournalPanel : MonoBehaviour
     private readonly List<float> holdTimes = new List<float>();
     private readonly List<bool> tracking = new List<bool>();
 
-    /// <summary>The stone whose entry is showing, or null when closed.</summary>
+    /// <summary>The stone whose entry is showing in the Notes spread (null on Quests opened from the HUD, or when closed).</summary>
     public JournalStone Source { get; private set; }
-    public bool IsOpen => Source != null;
-    public bool HasNextPage => entry != null && page < entry.pages.Count - 1;
+    public bool IsOpen => open;
+    public bool HasNextPage => spread == Spread.Notes && entry != null && page < entry.pages.Count - 1;
 
+    /// <summary>Opens the book on a stone's entry (Notes spread).</summary>
     public void Open(JournalStone source, JournalEntry journalEntry)
     {
-        if (!listening) Listen();
-        if (!IsOpen) frozeHere = MenuFreeze.Freeze(keepControlsForMenu: true); // pause the game; Interact still reaches the journal
         Source = source;
         entry = journalEntry;
         page = 0;
+        Begin(Spread.Notes);
+    }
+
+    /// <summary>Opens the book on the Quests spread (the HUD's Quests tile).</summary>
+    public void OpenQuests()
+    {
+        if (open) { ShowSpread(Spread.Quests); return; }
+        Source = null;
+        entry = null;
+        page = 0;
+        Begin(Spread.Quests);
+    }
+
+    private void Begin(Spread first)
+    {
+        if (!listening) Listen();
+        if (!open) frozeHere = MenuFreeze.Freeze(keepControlsForMenu: true); // pause the game; Interact still reaches the journal
+        open = true;
+        spread = nextSpread = first;
         openFrame = Time.frameCount; // the press that opened the journal must not also turn the page
         FindReaders();
         transform.SetAsLastSibling(); // above HUD made at run time (the shard counter); nothing else opens while it's up
         gameObject.SetActive(true);
-        EventSystem.current?.SetSelectedGameObject(null); // Enter (P2's Interact) must never "click" a button
+        Deselect(); // Enter (P2's Interact) must never "click" a button
 
         openTimer = 0f;
         turnTimer = float.MaxValue;
@@ -126,7 +157,7 @@ public class JournalPanel : MonoBehaviour
         fadeTimer = float.MaxValue;
         SetContentAlpha(1f);
         if (flap != null) flap.gameObject.SetActive(false);
-        ShowPage(openTime * 0.6f);
+        ShowCurrent(openTime * 0.6f);
         ApplyOpen(0f);
     }
 
@@ -136,16 +167,41 @@ public class JournalPanel : MonoBehaviour
         if (!HasNextPage) { Hide(); return false; }
         if (turnTimer < turnTime) FinishTurn(); // tapping fast: finish the current turn first
         page++;
+        StartTurn(spread);
+        return true;
+    }
+
+    /// <summary>Turns the book to the Notes or Quests spread (the side tabs, Quests' "Read this room's journal").</summary>
+    public void ShowSpread(Spread target)
+    {
+        if (!open) return;
+        if (turnTimer < turnTime) FinishTurn();
+        if (target == spread) return;
+        if (target == Spread.Notes && entry == null)
+        {
+            JournalStone stone = quests != null ? quests.RoomStone : null;   // opened on Quests: show this room's entry
+            JournalEntry e = stone != null ? stone.EntryForMenu() : null;
+            if (e == null) return;
+            Source = stone;
+            entry = e;
+            page = 0;
+        }
+        StartTurn(target);
+    }
+
+    private void StartTurn(Spread target)
+    {
+        nextSpread = target;
         turnTimer = 0f;
         swapped = false;
         fadeTimer = float.MaxValue;
         SetContentAlpha(0f);
         if (flap != null) flap.gameObject.SetActive(true);
-        return true;
     }
 
     public void Hide()
     {
+        open = false;
         Source = null;
         entry = null;
         if (book != null) book.localScale = Vector3.one;
@@ -171,7 +227,7 @@ public class JournalPanel : MonoBehaviour
 
     private void OnDisable()
     {
-        if (IsOpen) { Source = null; entry = null; }
+        if (open) { open = false; Source = null; entry = null; }
         Unfreeze(); // never leave the game paused (scene change, panel destroyed)
     }
 
@@ -181,12 +237,14 @@ public class JournalPanel : MonoBehaviour
     {
         listening = true;
         if (closeButton != null) closeButton.onClick.AddListener(() => { Deselect(); Hide(); });
-        for (int i = 0; i < tabs.Length; i++)
-        {
-            if (tabs[i] == null) continue;
-            HudMenuBar.Screen screen = (HudMenuBar.Screen)i;
-            tabs[i].onClick.AddListener(() => OpenTab(screen));
-        }
+        Button[] buttons = tabs.Select(t => t != null ? t.GetComponent<Button>() : null).ToArray();
+        if (buttons.Length > 0 && buttons[0] != null) buttons[0].onClick.AddListener(() => { Deselect(); ShowSpread(Spread.Notes); });
+        if (buttons.Length > 1 && buttons[1] != null) buttons[1].onClick.AddListener(() => { Deselect(); ShowSpread(Spread.Quests); });
+        if (buttons.Length > 2 && buttons[2] != null) buttons[2].onClick.AddListener(() => OpenTab(HudMenuBar.Screen.Inventory));
+        if (buttons.Length > 3 && buttons[3] != null) buttons[3].onClick.AddListener(() => OpenTab(HudMenuBar.Screen.Map));
+        if (buttons.Length > 4 && buttons[4] != null) buttons[4].onClick.AddListener(() => OpenTab(HudMenuBar.Screen.Settings));
+        if (quests != null && quests.ReadJournalButton != null)
+            quests.ReadJournalButton.onClick.AddListener(() => { Deselect(); ShowSpread(Spread.Notes); });
     }
 
     // A side tab: close the journal (which unpauses), then open that screen (which pauses again).
@@ -241,6 +299,7 @@ public class JournalPanel : MonoBehaviour
             else
             {
                 tracking[i] = false;
+                if (spread == Spread.Quests) { Hide(); return; }
                 NextPage();
                 if (!IsOpen) return;
                 LayoutBottomBar();
@@ -269,7 +328,7 @@ public class JournalPanel : MonoBehaviour
         float half = turnTime * 0.5f;
         if (flap == null)
         {
-            if (!swapped) { ShowPage(0f); swapped = true; }
+            if (!swapped) { spread = nextSpread; ShowCurrent(0f); swapped = true; }
         }
         else if (turnTimer < half)
         {
@@ -279,7 +338,7 @@ public class JournalPanel : MonoBehaviour
         }
         else
         {
-            if (!swapped) { ShowPage(half + contentFadeTime * 0.5f); swapped = true; }
+            if (!swapped) { spread = nextSpread; ShowCurrent(half + contentFadeTime * 0.5f); swapped = true; }
             // Phase 2: it lands on the left side.
             float s = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((turnTimer - half) / half));
             SetFlap(new Vector2(1f, 0.5f), -Spine, s);
@@ -290,7 +349,7 @@ public class JournalPanel : MonoBehaviour
 
     private void FinishTurn()
     {
-        if (!swapped) { ShowPage(0f); swapped = true; }
+        if (!swapped) { spread = nextSpread; ShowCurrent(0f); swapped = true; }
         turnTimer = float.MaxValue;
         if (flap != null) flap.gameObject.SetActive(false);
         fadeTimer = 0f; // content fades back in
@@ -319,6 +378,27 @@ public class JournalPanel : MonoBehaviour
     }
 
     // ------------------------------------------------------------------ content
+
+    private void ShowCurrent(float diagramDelay)
+    {
+        bool notes = spread == Spread.Notes;
+        if (notesLeft != null) notesLeft.SetActive(notes);
+        if (notesRight != null) notesRight.SetActive(notes);
+        if (questsLeft != null) questsLeft.SetActive(!notes);
+        if (questsRight != null) questsRight.SetActive(!notes);
+        if (notes) ShowPage(diagramDelay);
+        else
+        {
+            if (quests != null) quests.Refresh();
+            Set(titleText, "Quests");
+            foreach (Image d in dots) if (d != null) d.gameObject.SetActive(false);
+            LayoutBottomBar();
+        }
+        for (int i = 0; i < tabs.Length; i++)
+            if (tabs[i] != null) tabs[i].Selected = i == (notes ? 0 : 1);
+        if (tabs.Length > 0 && tabs[0] != null)
+            tabs[0].Available = entry != null || (quests != null && quests.RoomStone != null);
+    }
 
     private void ShowPage(float diagramDelay)
     {
@@ -359,7 +439,7 @@ public class JournalPanel : MonoBehaviour
     private void LayoutBottomBar()
     {
         bool more = HasNextPage;
-        if (holdHint != null) holdHint.gameObject.SetActive(more);
+        if (holdHint != null) holdHint.gameObject.SetActive(more && spread == Spread.Notes);
         if (promptArrow != null) promptArrow.SetActive(more);
         if (promptLabel == null) return;
 
@@ -427,10 +507,15 @@ public class JournalPanel : MonoBehaviour
     }
 
     public void EditorSetupBook(CanvasGroup canvasGroup, RectTransform bookRect, CanvasGroup left, CanvasGroup right, RectTransform flapPage,
-        Button close, Button[] sideTabs)
+        Button close, JournalTab[] sideTabs)
     {
         group = canvasGroup; book = bookRect; leftContent = left; rightContent = right; flap = flapPage;
         closeButton = close; tabs = sideTabs;
+    }
+
+    public void EditorSetupSpreads(GameObject notesL, GameObject notesR, GameObject questsL, GameObject questsR, QuestsSpread questsSpread)
+    {
+        notesLeft = notesL; notesRight = notesR; questsLeft = questsL; questsRight = questsR; quests = questsSpread;
     }
 
     public void EditorSetupMenu(HudMenuBar hudMenu) => menu = hudMenu;

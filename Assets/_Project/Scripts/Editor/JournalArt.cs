@@ -17,6 +17,7 @@ using UnityEngine.TextCore.LowLevel;
 ///   J_Ribbon       - the title ribbon (Headers 4, shortened by repeating its plain middle).
 ///   J_BigIdea      - the curled note the Big Idea is written on.   J_Scrap - the darker torn scrap for Look Closer.
 ///   J_Tab/J_TabOn, J_Ring, J_Badge, J_Star, J_Divider, J_DotOn/Off, J_Key, J_CloseBg/J_CloseX, J_TipLabel, tab icons.
+///   Quests spread: J_BarEmpty/J_BarFull (progress bar), J_TipScrap (Wren's tip), J_Button (arrow-tag button).
 /// Licence: Humble Paper UI may be used and modified but not redistributed, so these PNGs are gitignored (their .meta
 /// files are committed so references survive); each machine needs the pack in Assets/ThirdParty/HumblePaperUI,
 /// including its "Folding & Cutout" folder (Paper UI Pack/Folding & Cutout: 1 Paper, 2 Headers, 4 Notification).
@@ -56,7 +57,7 @@ public static class JournalArt
     {
         EnsureHandFont();
         EnsureTitleFont();
-        if (!redraw && Get("J_TipLabel") != null && Get("J_PageL") != null) return true;
+        if (!redraw && Get("J_TipLabel") != null && Get("J_PageL") != null && Get("J_Button") != null) return true;
         Directory.CreateDirectory(Folder);
         try
         {
@@ -85,6 +86,11 @@ public static class JournalArt
             Save("J_IconGear", Load("Content/2 Icons/1.png").Trim(), Center);
             Px tip = new Px(80, 26, Cream); RoundCorners(tip);
             Save("J_TipLabel", Shadow(tip, 2, 3, Under), Center);
+            // Quests spread
+            Save("J_BarEmpty", Bar(120, false), Center);
+            Save("J_BarFull", Bar(120, true), Center);
+            Save("J_TipScrap", Shadow(Torn(384, 80, 0.35f, "trb", 21).Tint(0.93f), 3, 3, UnderDark), Center);
+            Save("J_Button", Button(180), Center);
         }
         catch (FileNotFoundException e)
         {
@@ -186,6 +192,38 @@ public static class JournalArt
         for (int x = 96; x < width - 96; x += 24) im.Over(mid.Crop(0, 0, Mathf.Min(24, width - 96 - x), src.H), x, 0);
         im.Over(left, 0, 0);
         im.Over(right, width - 96, 0);
+        return im;
+    }
+
+    // The pack's thin progress bar (Progress Bars 13 | 14 | 15: a 1 px teal frame with slashes, see-through inside),
+    // made 2 px taller by doubling its two inside rows (the frame stays 1 px). Full: the inside filled with teal;
+    // JournalPanel shows it over the empty one as a Filled image, cut to the fraction.
+    private static Px Bar(int width, bool full)
+    {
+        Px l = Load("Content/3 Progress Bars/13.png").Trim(), m = Load("Content/3 Progress Bars/14.png").Trim(), r = Load("Content/3 Progress Bars/15.png").Trim();
+        int h = l.H;
+        Px strip = new Px(width, h, new Color32(0, 0, 0, 0));
+        for (int x = l.W; x < width - r.W; x += m.W) strip.Over(m.Crop(0, 0, Mathf.Min(m.W, width - r.W - x), h), x, 0);
+        strip.Over(l, 0, 0);
+        strip.Over(r, width - r.W, 0);
+        int[] rows = { 0, 1, 1, 2, 2, 3 };
+        Px tall = new Px(width, rows.Length, new Color32(0, 0, 0, 0));
+        for (int y = 0; y < rows.Length; y++) tall.Paste(strip.Crop(0, rows[y], width, 1), 0, y);
+        if (full)
+            for (int y = 1; y < rows.Length - 1; y++)
+                for (int x = 1; x < width - 1; x++)
+                    if (tall.C[y * width + x].a == 0) tall.Set(x, y, new Color32(30, 140, 100, 255));
+        return tall;
+    }
+
+    // The pack's arrow-tag button (Buttons 0: knob, plain band, green chevrons), lengthened by repeating a plain column.
+    private static Px Button(int width)
+    {
+        Px b = Load("Content/4 Buttons/0.png");
+        Px im = new Px(width, b.H, new Color32(0, 0, 0, 0));
+        for (int x = 28; x < width - 30; x += 8) im.Over(b.Crop(40, 0, Mathf.Min(8, width - 30 - x), b.H), x, 0);
+        im.Over(b.Crop(0, 0, 28, b.H), 0, 0);
+        im.Over(b.Crop(b.W - 30, 0, 30, b.H), width - 30, 0);
         return im;
     }
 

@@ -79,6 +79,9 @@ A complete, playable game:
   dimmed game; hand-drawn force sketches (SketchGraphic, ForceDiagramView: per-axis scale, friction limit dashed, ΣF
   circled), Caveat handwriting (OFL) for scribbles, UnifrakturCook blackletter (OFL) for title and page headings, margin doodles, side tabs to Quests/Items/Map/Settings.
   Layout in JournalUIBuilder. New optional entry fields: fieldNote, sketchNote, doodle, doodleNote, force limit.
+- **Quests spread** in the journal (QuestsSpread): current goal, story checklist, optional goals, where we are (room
+  route), progress bars, Wren's tip, "Read this room's journal". The HUD's Quests tile opens it; Notes/Quests tabs
+  turn the book. Replaces the old ObjectivesPanel (removed).
 - Title screen v2: PixelLab forest-ruin painting (Art/Title), village crystal floating in the arch, P1/P2 framing it.
 - Village core: 3 screens with PixelLab buildings (adapted: Art/Village; sources in Art/Village/Source), chibi Wren/Bram/Mira
   (idle + action, NpcActivity), dialogue, VillageAmbience (birds, smoke, embers, sway, pollen, motes),

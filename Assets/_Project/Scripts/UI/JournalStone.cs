@@ -104,6 +104,16 @@ public class JournalStone : MonoBehaviour, IInteractable
 
     private bool openedFromMenu;
 
+    /// <summary>This stone's entry for a journal that's already open elsewhere (the Quests spread's Notes tab):
+    /// marks it read and, like OpenFromMenu, doesn't close it for distance. Null without an entry.</summary>
+    public JournalEntry EntryForMenu()
+    {
+        if (entry == null) return null;
+        MarkRead(entry);
+        openedFromMenu = true;
+        return RuntimeEntry();
+    }
+
     // The entry as shown: its pages, then Wren's sketch of the room (a clue: how things connect), then his tip
     // once it's unlocked. Built at run time; the asset isn't changed.
     private JournalEntry RuntimeEntry()

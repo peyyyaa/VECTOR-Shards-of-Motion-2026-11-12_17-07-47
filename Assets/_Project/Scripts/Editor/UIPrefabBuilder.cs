@@ -89,7 +89,7 @@ public static class UIPrefabBuilder
         Stretch(labels);
         labels.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false; // UIRoot fades labels while the journal is open
 
-        JournalPanel panel = JournalUIBuilder.Build(root.transform); // the Motion Journal (layout: JournalUIBuilder)
+        JournalPanel panel = JournalUIBuilder.Build(root.transform, MapTool.EnsureData()); // the Motion Journal (layout: JournalUIBuilder)
         panel.gameObject.SetActive(false); // shown when a Journal stone is read
 
         // Game shell: pause menu (Esc / Start) with its settings panel, and the EventSystem menus need.
@@ -101,7 +101,7 @@ public static class UIPrefabBuilder
         DialoguePanel dialogue = DialogueUIBuilder.Build(root.transform); // villagers' conversations (NpcTalk)
         dialogue.transform.SetAsFirstSibling(); // drawn under the menus (pause, journal, map): later siblings draw on top
         StoryHudBuilder.Build(root.transform, MapTool.EnsureData()); // room titles, goal note, story toasts, player cards (under the dialogue box)
-        HudMenuBar menu = HudMenuBuilder.Build(root.transform, MapTool.EnsureData(), pauseMenu, settingsPanel, dialogue.transform); // top-right menu icons + Objectives / Inventory screens
+        HudMenuBar menu = HudMenuBuilder.Build(root.transform, MapTool.EnsureData(), pauseMenu, settingsPanel, panel, dialogue.transform); // top-right menu icons (Quests opens the journal) + Inventory screen
         JournalUIBuilder.ConnectMenu(panel, menu); // the journal's side tabs open those screens
         HudBuilder.SolvedBanner(root.transform, MapTool.EnsureData()); // "room solved" ribbon at the top of the screen
         HudBuilder.SceneTransitionPrefab(new[] { MapTool.EnsureData() }); // Resources/SceneTransition (title card between scenes)
