@@ -11,7 +11,7 @@ built and approved; everything else here is planned, not built yet.
 | ↳ Notes | Physics concepts, discoveries, sketches, ability explanations, Wren's notes (one entry per room) | Book spread | Built |
 | ↳ Quests | Current goal, story checklist, optional goals, where we are, region progress, Wren's tip | Book spread | Built |
 | ↳ Profile / Achievements | Milestones, accomplishments, things earned or unlocked (only if needed) | Book spread | Later, if needed |
-| **Map** | The region map (Keeper's map) | Standalone map screen, **not** in the book | Planned (old map screen works meanwhile) |
+| **Map** | The region map (Keeper's map) | Standalone map screen, **not** in the book: painted map + side card (concept A) | Built |
 | **Settings** | Sound, Display, Controls, Game (Wren's tips) | Standalone panel: **sidebar of four categories + content pane** | Designing |
 | **Inventory** | Items carried (Motion Shards, machine parts, key items) | Standalone interface, if kept | Planned (old panel works meanwhile) |
 | **Pause** | Resume, restart room, journal, map, settings, return to village, quit | **Compact centred panel in grouped tiers** (see below) | Designing |
@@ -84,9 +84,12 @@ panel because you change things in it. None of them copies the book's binding, p
 
 ### Per-interface layout (planned)
 - **Journal:** the approved book. Its tabs are the book's own sections (Notes, Quests, and Profile / Achievements if added).
-- **Map:** a full-screen parchment map sheet with torn or deckled edges and a decorative border. It has the region's
-  painted map art, pixel markers (rooms, shards, parts, the village, you-are-here), labels on paper tags, a compass, and
-  a small legend card. It has a title ribbon but no binding, pages or tabs.
+- **Map (built, concept A):** a framed paper panel with the "Map" ribbon. Left: the region's painting on a torn
+  parchment sheet, with a live layer drawn from the save (dashed path from Alderbrook, numbered cream discs, moss ticks
+  for solved rooms, paper name banners, "?" until reached, red pin and "you are here", a parchment haze over unexplored
+  land, clouds over locked regions, Wren's Caveat notes, a blackletter title scroll). Right: a darker torn card for the
+  selected place (its part of the painting, solved / shards / machine part / journal with large icons, Travel here, totals).
+  Left / Right step along the path; Enter / A goes to Travel here, again travels; Esc / B steps back, then closes.
 - **Settings:** a single framed paper panel (flourish frame) with a ribbon header. Category tags sit along the top, and
   each row reads clearly as label, then control. Controls are pixel sliders, toggles and arrow selectors built from the
   pack's button and bar pieces. It must work fully with keyboard, gamepad and mouse.

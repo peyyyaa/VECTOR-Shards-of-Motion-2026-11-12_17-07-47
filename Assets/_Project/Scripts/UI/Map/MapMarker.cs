@@ -4,76 +4,102 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 /// <summary>
-/// One room on the map screen: a ring marker (a Button), the room's name, and a small row with its progress
-/// (shards x/y, journal read, machine part found). Reached rooms are inked and can be selected; unreached rooms are
-/// faint (the Button's disabled colour), unnamed and skipped by keyboard/gamepad navigation. The furthest room
-/// reached gets a red pin. The selected marker gently pulses. Built by Tools > Shards of Motion > Create UI Prefabs.
+/// One place on the painted map (a room, or Alderbrook): a disc with the room number (a Button), a name banner, and the
+/// red pin with "you are here" on the room the players are in.
+///   Reached, not solved - cream disc, ink number.   Solved - moss disc, cream number, tick badge.
+///   Not reached         - faint, "?" for a name, can't be selected.
+/// Selected: the disc lifts and gently pulses, the gold outlined ring and cursor show (MenuFocus on the same object),
+/// the name banner turns gold and the place draws above its neighbours. Selecting a place shows it on the side card
+/// (MapPanel.Describe); pressing it moves to the card's Travel button. Built by PaperMenuBuilder.Map (Create UI Prefabs);
+/// placed from RegionMapData's painting positions.
 /// </summary>
-public class MapMarker : MonoBehaviour, ISelectHandler, IPointerEnterHandler
+public class MapMarker : MonoBehaviour, ISelectHandler, IDeselectHandler
 {
     [SerializeField] private Button button;
-    [SerializeField] private GameObject pin;
-    [SerializeField] private GameObject details;     // name + progress row
-    [SerializeField] private TMP_Text nameText;
-    [SerializeField] private TMP_Text shardText;
-    [SerializeField] private Image journalIcon;
-    [SerializeField] private Image partIcon;
-    [Tooltip("Small check shown once the room is solved (left through its exit into the next room).")]
+    [SerializeField] private Image disc;
+    [SerializeField] private Sprite discNormal;
+    [SerializeField] private Sprite discSolved;
+    [SerializeField] private TMP_Text number;
     [SerializeField] private GameObject solvedMark;
+    [SerializeField] private GameObject pin;
+    [SerializeField] private RectTransform banner;
+    [SerializeField] private TMP_Text bannerText;
+    [Header("Selected")]
+    [SerializeField, Min(1f)] private float lift = 1.15f;
+    [Tooltip("How much the selected place grows and shrinks (pulse), and how fast (cycles per second).")]
+    [SerializeField, Min(0f)] private float pulse = 0.05f;
+    [SerializeField, Min(0f)] private float pulseSpeed = 1.2f;
+    [SerializeField] private Color bannerSelected = new Color(1f, 0.8f, 0.42f);
 
-    private const float Dim = 0.3f; // icons for things not found / not read yet
+    private static readonly Color Ink = new Color32(52, 40, 30, 255), Faint = new Color32(160, 146, 124, 255);
+    private static readonly Color Cream = new Color32(244, 236, 216, 255), InkDark = new Color32(30, 22, 16, 255);
     private MapPanel panel;
     private int index;
+    private bool reached, solved, selected;
 
     public Button Button => button;
+    public int Index => index;
 
-    public void Init(MapPanel owner, int roomIndex)
+    /// <summary>index: the room (0-based), or -1 for Alderbrook.</summary>
+    public void Init(MapPanel owner, int placeIndex)
     {
         panel = owner;
-        index = roomIndex;
-        button.onClick.AddListener(() => panel.Travel(index));
+        index = placeIndex;
+        button.onClick.AddListener(() => panel.Choose(index));
     }
 
-    /// <summary>Shows this room's state from the save.</summary>
-    public void Show(RegionMapData map, bool furthest)
+    /// <summary>Shows the place's state: reached (else faint, "?", not selectable), solved, the players' current place.</summary>
+    public void Show(string name, bool isReached, bool isSolved, bool current)
     {
-        RegionMapData.RoomInfo room = map.rooms[index];
-        bool reached = map.IsReached(index);
+        reached = isReached;
+        solved = isReached && isSolved;
         button.interactable = reached;
-        pin.SetActive(furthest);
-        details.SetActive(reached);
-        if (solvedMark != null) solvedMark.SetActive(reached && map.IsSolved(index));
-        if (!reached) return;
-
-        nameText.text = room.displayName;
-        shardText.text = $"{Mathf.Min(map.ShardsFound(index), room.shards)}/{room.shards}";
-        journalIcon.gameObject.SetActive(map.HasJournal(index));
-        journalIcon.color = new Color(1f, 1f, 1f, map.JournalRead(index) ? 1f : Dim);
-        partIcon.gameObject.SetActive(map.HasPart(index));
-        partIcon.color = new Color(1f, 1f, 1f, map.PartFound(index) ? 1f : Dim);
+        if (discSolved != null) disc.sprite = solved ? discSolved : discNormal;
+        disc.color = reached ? Color.white : new Color(1f, 1f, 1f, 0.55f);
+        if (number != null) number.color = !reached ? Faint : solved ? Cream : Ink;
+        if (solvedMark != null) solvedMark.SetActive(solved);
+        if (pin != null) pin.SetActive(current);
+        if (bannerText != null)
+        {
+            bannerText.text = reached ? name : "?";
+            banner.sizeDelta = new Vector2(bannerText.GetPreferredValues(bannerText.text).x + 36f, banner.sizeDelta.y);
+        }
+        SetSelected(false);
     }
 
-    public void OnSelect(BaseEventData eventData) => panel.Describe(index);
-
-    // Mouse: hovering a reached room selects it (so its details show), like moving there with the keys.
-    public void OnPointerEnter(PointerEventData eventData)
+    public void OnSelect(BaseEventData eventData)
     {
-        if (button.interactable) EventSystem.current?.SetSelectedGameObject(gameObject);
+        SetSelected(true);
+        transform.SetAsLastSibling(); // above the neighbouring places and their banners
+        panel.Describe(index);
+    }
+
+    public void OnDeselect(BaseEventData eventData) => SetSelected(false);
+
+    private void SetSelected(bool on)
+    {
+        selected = on;
+        transform.localScale = Vector3.one * (on ? lift : 1f);
+        if (bannerText == null) return;
+        bannerText.color = !reached ? Faint : on ? InkDark : Ink;
+        banner.GetComponent<Image>().color = !reached ? new Color(1f, 1f, 1f, 0.6f) : on ? bannerSelected : Color.white;
     }
 
     private void Update()
     {
-        bool selected = EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject;
-        float s = selected ? 1.12f + 0.06f * Mathf.Sin(Time.unscaledTime * 6f) : 1f; // the game may be paused: unscaled time
-        button.transform.localScale = new Vector3(s, s, 1f);
+        if (!selected) return;
+        float s = lift + pulse * 0.5f * (1f + Mathf.Sin(Time.unscaledTime * pulseSpeed * Mathf.PI * 2f)); // unscaled: time is stopped
+        transform.localScale = Vector3.one * s;
     }
+
+    private void OnDisable() => SetSelected(false);
 
 #if UNITY_EDITOR
-    public void EditorSetup(Button b, GameObject pinObject, GameObject detailsObject, TMP_Text roomName, TMP_Text shards, Image journal, Image part)
+    public void EditorSetup(Button b, Image discImage, Sprite normal, Sprite solvedSprite, TMP_Text num, GameObject solvedObject, GameObject pinObject,
+        RectTransform bannerRect, TMP_Text bannerLabel)
     {
-        button = b; pin = pinObject; details = detailsObject; nameText = roomName; shardText = shards; journalIcon = journal; partIcon = part;
+        button = b; disc = discImage; discNormal = normal; discSolved = solvedSprite; number = num; solvedMark = solvedObject; pin = pinObject;
+        banner = bannerRect; bannerText = bannerLabel;
     }
-
-    public void EditorSetupSolved(GameObject mark) => solvedMark = mark;
 #endif
 }

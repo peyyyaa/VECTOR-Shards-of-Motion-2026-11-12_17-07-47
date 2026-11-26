@@ -86,6 +86,10 @@ A complete, playable game:
   tiers with big block buttons and in-place confirmation (ConfirmAction); Settings with four categories (Sound,
   Display, Controls, Game) and a pane, keyboard comparison of both players and a gamepad diagram from the real
   bindings. One selection look (MenuFocus); highlight colours in Data/UI/MenuTheme.asset.
+- **Map screen redesign** (PaperMenuBuilder.Map + MapPanel): the region's painting (Art/Map/Map_Region1_Painted.png)
+  on a torn parchment sheet with a live layer (dashed path, numbered discs, moss ticks, name banners, red pin, haze over
+  unexplored land, clouds over locked regions, Wren's notes); side card with the place's crop of the painting, solved /
+  shards / part / journal and Travel here. Positions in painting pixels in Region1_Map.asset (MapTool fills defaults).
 - Title screen v2: PixelLab forest-ruin painting (Art/Title), village crystal floating in the arch, P1/P2 framing it.
 - Village core: 3 screens with PixelLab buildings (adapted: Art/Village; sources in Art/Village/Source), chibi Wren/Bram/Mira
   (idle + action, NpcActivity), dialogue, VillageAmbience (birds, smoke, embers, sway, pollen, motes),

@@ -143,104 +143,84 @@ public static class MapTool
 
     // ------------------------------------------------------------------ the map screen (part of UI_Canvas)
 
+    private const string PaintedPath = ArtFolder + "/Map_Region1_Painted.png";
+
     /// <summary>Builds the map screen under the canvas (hidden). Called by UIPrefabBuilder.</summary>
     public static MapPanel BuildPanel(Transform canvas)
     {
         RegionMapData data = EnsureData();
-        if (data.mapArt == null || ArtSprite("Map_Marker") == null || ArtSprite("Map_Check") == null) Draw(data);
-
-        RectTransform root = MenuUIBuilder.Fullscreen(canvas, "MapPanel", new Color(0f, 0f, 0f, 0.6f));
-        RectTransform card = MenuUIBuilder.Card(root, "Card", Vector2.zero, new Vector2(1640f, 1000f), "UI_Page");
-        MenuUIBuilder.Text(card, "Heading", data.regionName, 56f, MenuUIBuilder.Green, new Vector2(0f, 445f), new Vector2(1000f, 70f));
-        TMP_Text totals = MenuUIBuilder.Text(card, "Totals", "", 30f, Ink, new Vector2(0f, 395f), new Vector2(1300f, 44f));
-
-        Vector2 size = (Vector2)data.mapSize * Scale;
-        RectTransform mapRt = MenuUIBuilder.Rect(card, "Map", new Vector2(0f, 20f), size);
-        Image art = mapRt.gameObject.AddComponent<Image>();
-        art.sprite = data.mapArt;
-        art.raycastTarget = false;
-        Vector2 M(Vector2 p) => (p - (Vector2)data.mapSize * 0.5f) * Scale;
-
-        MenuUIBuilder.Text(mapRt, "Village", data.villageName, 26f, Ink, M(data.villagePosition) + new Vector2(0f, -66f), new Vector2(240f, 36f));
-
-        foreach (RegionMapData.LockedRegion region in data.lockedRegions)
-        {
-            RectTransform g = MenuUIBuilder.Rect(mapRt, region.name, M(region.area.center), region.area.size * Scale);
-            Img(g, "Lock", KitSprite("UI_Icon_Lock"), new Vector2(0f, 42f), new Vector2(36f, 36f));
-            MenuUIBuilder.Text(g, "Name", region.name, 30f, Ink, Vector2.zero, new Vector2(g.sizeDelta.x, 40f));
-            MenuUIBuilder.Text(g, "Soon", "coming soon", 24f, InkSoft, new Vector2(0f, -32f), new Vector2(g.sizeDelta.x, 32f));
-        }
-
-        MapMarker[] markers = new MapMarker[data.rooms.Count];
-        for (int i = 0; i < data.rooms.Count; i++) markers[i] = Marker(mapRt, data.rooms[i], M(data.rooms[i].mapPosition), i);
-
-        TMP_Text info = MenuUIBuilder.Text(card, "Info", "", 28f, Ink, new Vector2(0f, -355f), new Vector2(1500f, 40f));
-        Button back = MenuUIBuilder.Button(card, "Back", "Back", new Vector2(-160f, -430f), 260f);
-        TMP_Text hint = MenuUIBuilder.Text(card, "Hint", "", 26f, InkSoft, new Vector2(200f, -430f), new Vector2(400f, 40f), TextAlignmentOptions.Left);
-
-        MapPanel panel = root.gameObject.AddComponent<MapPanel>();
-        panel.EditorSetup(data, markers, totals, info, hint, back);
-        root.gameObject.SetActive(false);
-        return panel;
+        if (data.mapArt == null || ArtSprite("Map_Shard") == null || ArtSprite("Map_Check") == null) Draw(data); // the card's icons
+        EnsurePaintedLayout(data);
+        return PaperMenuBuilder.Map(canvas, data);
     }
 
-    // One room: the ring (Button + MapMarker; pulses when selected), the pin, and the name + progress row.
-    private static MapMarker Marker(RectTransform map, RegionMapData.RoomInfo room, Vector2 at, int index)
+    /// <summary>
+    /// The painted map: imports the painting (smooth, uncompressed, no mipmaps) and fills the painting positions, label
+    /// offsets, card crops, locked areas and notes from the approved mock-up, where they're still empty. Your edits stay.
+    /// </summary>
+    public static void EnsurePaintedLayout(RegionMapData d)
     {
-        RectTransform root = MenuUIBuilder.Rect(map, $"Room{index + 1}", at, Vector2.zero);
-
-        RectTransform ring = Img(root, "Marker", ArtSprite("Map_Marker"), Vector2.zero, new Vector2(13f, 13f) * Scale);
-        Image ringImage = ring.GetComponent<Image>();
-        ringImage.raycastTarget = true; // clickable
-        Button button = ring.gameObject.AddComponent<Button>();
-        button.targetGraphic = ringImage;
-        ColorBlock c = button.colors;
-        c.normalColor = Color.white;
-        c.highlightedColor = new Color(1f, 0.9f, 0.7f);
-        c.selectedColor = new Color(1f, 0.8f, 0.45f);
-        c.pressedColor = new Color(0.85f, 0.75f, 0.6f);
-        c.disabledColor = new Color(1f, 1f, 1f, 0.35f); // unreached: faint
-        c.fadeDuration = 0.05f;
-        button.colors = c;
-
-        RectTransform pin = Img(root, "Pin", KitSprite("UI_Seal"), new Vector2(26f, 26f), new Vector2(48f, 48f));
-        RectTransform check = Img(root, "Solved", ArtSprite("Map_Check"), new Vector2(-22f, 20f), new Vector2(9f, 9f) * Scale);
-
-        RectTransform details = MenuUIBuilder.Rect(root, "Details", Vector2.zero, Vector2.zero);
-        Vector2 row; float start; Vector2 namePos, namePivot; TextAlignmentOptions align;
-        switch (room.label)
+        if (AssetImporter.GetAtPath(PaintedPath) is TextureImporter imp)
         {
-            case RegionMapData.LabelSide.Above:
-                row = new Vector2(0f, 34f); start = -65f; namePos = new Vector2(0f, 50f); namePivot = new Vector2(0.5f, 0f); align = TextAlignmentOptions.Bottom; break;
-            case RegionMapData.LabelSide.Right:
-                row = new Vector2(26f, 12f); start = 0f; namePos = new Vector2(26f, -2f); namePivot = new Vector2(0f, 1f); align = TextAlignmentOptions.TopLeft; break;
-            case RegionMapData.LabelSide.Left:
-                row = new Vector2(-26f, 12f); start = -130f; namePos = new Vector2(-26f, -2f); namePivot = new Vector2(1f, 1f); align = TextAlignmentOptions.TopRight; break;
-            default:
-                row = new Vector2(0f, -34f); start = -65f; namePos = new Vector2(0f, -50f); namePivot = new Vector2(0.5f, 1f); align = TextAlignmentOptions.Top; break;
+            bool change = imp.textureType != TextureImporterType.Sprite || imp.filterMode != FilterMode.Bilinear || imp.mipmapEnabled
+                          || imp.textureCompression != TextureImporterCompression.Uncompressed || imp.maxTextureSize < 2048;
+            if (change)
+            {
+                imp.textureType = TextureImporterType.Sprite;
+                imp.spriteImportMode = SpriteImportMode.Single;
+                imp.filterMode = FilterMode.Bilinear;
+                imp.mipmapEnabled = false;
+                imp.textureCompression = TextureImporterCompression.Uncompressed;
+                imp.maxTextureSize = 2048;
+                imp.SaveAndReimport();
+            }
         }
-        // Progress row: [shard] 2/3  [journal]  [part]   (130 px wide)
-        Img(details, "Shard", ArtSprite("Map_Shard"), row + new Vector2(start + 10.5f, 0f), new Vector2(7f, 9f) * Scale);
-        TMP_Text shards = MenuUIBuilder.Text(details, "Shards", "0/3", 24f, Ink, row + new Vector2(start + 47f, 0f), new Vector2(40f, 30f));
-        Image journal = Img(details, "Journal", KitSprite("UI_Icon_Book"), row + new Vector2(start + 85f, 0f), new Vector2(24f, 24f)).GetComponent<Image>();
-        Image part = Img(details, "Part", ArtSprite("Map_Part"), row + new Vector2(start + 116.5f, 0f), new Vector2(9f, 9f) * Scale).GetComponent<Image>();
+        if (d.paintedArt == null) d.paintedArt = AssetDatabase.LoadAssetAtPath<Sprite>(PaintedPath);
+        if (d.paintedArt == null) Debug.LogWarning($"Map: no painting at {PaintedPath}; the map screen will be blank.");
 
-        TMP_Text name = MenuUIBuilder.Text(details, "Name", room.displayName, 24f, Ink, namePos, new Vector2(210f, 56f), align);
-        name.rectTransform.pivot = namePivot;
-        name.rectTransform.anchoredPosition = namePos;
-
-        MapMarker marker = ring.gameObject.AddComponent<MapMarker>();
-        marker.EditorSetup(button, pin.gameObject, details.gameObject, name, shards, journal, part);
-        marker.EditorSetupSolved(check.gameObject);
-        return marker;
-    }
-
-    private static RectTransform Img(RectTransform parent, string name, Sprite sprite, Vector2 pos, Vector2 size)
-    {
-        RectTransform rt = MenuUIBuilder.Rect(parent, name, pos, size);
-        Image img = rt.gameObject.AddComponent<Image>();
-        img.sprite = sprite;
-        img.raycastTarget = false;
-        return rt;
+        if (d.villagePaint == Vector2.zero)
+        {
+            d.villagePaint = new Vector2(215f, 870f);
+            d.villageLabelOffset = new Vector2(-20f, -120f);
+            d.villageCrop = new Rect(40f, 640f, 260f, 260f);
+        }
+        (Vector2 at, Vector2 label, Rect crop)[] rooms =
+        {
+            (new Vector2(470f, 905f), new Vector2(0f, 46f),    new Rect(310f, 790f, 215f, 180f)),
+            (new Vector2(520f, 755f), new Vector2(95f, -22f),  new Rect(330f, 625f, 215f, 180f)),
+            (new Vector2(690f, 770f), new Vector2(0f, 50f),    new Rect(580f, 600f, 215f, 180f)),
+            (new Vector2(905f, 655f), new Vector2(10f, 60f),   new Rect(830f, 560f, 270f, 200f)),
+            (new Vector2(640f, 520f), new Vector2(40f, 46f),   new Rect(640f, 380f, 240f, 200f)),
+            (new Vector2(480f, 520f), new Vector2(-50f, -44f), new Rect(260f, 400f, 240f, 180f)),
+            (new Vector2(380f, 335f), new Vector2(-15f, -46f), new Rect(190f, 230f, 215f, 180f)),
+            (new Vector2(450f, 250f), new Vector2(135f, -40f), new Rect(250f, 30f, 430f, 300f)),
+        };
+        for (int i = 0; i < d.rooms.Count && i < rooms.Length; i++)
+        {
+            RegionMapData.RoomInfo r = d.rooms[i];
+            if (r.paintPosition != Vector2.zero) continue;
+            r.paintPosition = rooms[i].at;
+            r.labelOffset = rooms[i].label;
+            r.cardCrop = rooms[i].crop;
+        }
+        (Rect area, Vector2 label)[] locked =
+        {
+            (new Rect(1150f, 30f, 427f, 450f), new Vector2(1330f, 230f)),   // The Gravity Divide (top right)
+            (new Rect(1150f, 500f, 427f, 470f), new Vector2(1330f, 700f)),  // The Mechanical Depths (bottom right)
+        };
+        for (int i = 0; i < d.lockedRegions.Count && i < locked.Length; i++)
+        {
+            if (d.lockedRegions[i].paintArea.width > 0f) continue;
+            d.lockedRegions[i].paintArea = locked[i].area;
+            d.lockedRegions[i].labelPaint = locked[i].label;
+        }
+        if (d.notes == null || d.notes.Count == 0)
+            d.notes = new List<RegionMapData.MapNote>
+            {
+                new RegionMapData.MapNote { text = "mind the current!", paintPosition = new Vector2(1000f, 860f), angle = -8f },
+                new RegionMapData.MapNote { text = "the great tree?", paintPosition = new Vector2(600f, 140f), angle = -3f, centred = true, faint = true },
+            };
+        EditorUtility.SetDirty(d);
+        AssetDatabase.SaveAssets();
     }
 }

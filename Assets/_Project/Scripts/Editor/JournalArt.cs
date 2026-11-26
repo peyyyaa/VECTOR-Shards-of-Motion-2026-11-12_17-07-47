@@ -64,7 +64,7 @@ public static class JournalArt
         accent = PaperMenuBuilder.EnsureTheme().accent;
         string accentKey = ColorUtility.ToHtmlStringRGB(accent);
         bool accentChanged = EditorPrefs.GetString(AccentPref, "") != accentKey;   // art was drawn with another accent
-        if (!redraw && !accentChanged && Get("J_TipLabel") != null && Get("J_PageL") != null && Get("J_Button") != null && Get("M_Pad") != null) return true;
+        if (!redraw && !accentChanged && Get("J_TipLabel") != null && Get("J_PageL") != null && Get("J_Button") != null && Get("M_Pad") != null && Get("M_MapScroll") != null && Get("M_MapTick") != null) return true;
         EditorPrefs.SetString(AccentPref, accentKey);
         Directory.CreateDirectory(Folder);
         try
@@ -116,6 +116,19 @@ public static class JournalArt
             Save("M_BarFull", Bar(150, true), Center);
             Save("M_Rule", Rule(264), Center);
             Save("M_Pad", Gamepad(), Center);
+            // Map screen (MapTool)
+            Save("M_PanelMap", PaperPanel(MapPanelW, MapPanelH), TopLeft);
+            Save("M_MapSheet", Shadow(Torn(MapSheetW, MapSheetH, 0.35f, "tlbr", 12).Tint(0.98f), 3, 4, Under), TopLeft);
+            Save("M_MapCard", Shadow(Torn(224, MapSheetH, 0.3f, "tlbr", 5).Tint(0.9f).Crop(0, 0, MapCardW, MapSheetH), 3, 4, UnderDark), TopLeft);
+            Save("M_Banner", Banner(), Center, new Vector4(5, 3, 5, 3));
+            Save("M_MapDisc", Disc(18, 8.6f, 2f, new Color32(244, 236, 216, 255), new Color32(52, 40, 30, 255)), Center);
+            // Solved: the pack's teal fill, recoloured to the accent by Save.
+            Save("M_MapDiscSolved", Disc(18, 8.6f, 2f, new Color32(13, 144, 104, 255), new Color32(52, 40, 30, 255)), Center);
+            Save("M_MapRing", MapRing(), Center);
+            Save("M_MapTick", MapTick(), Center);
+            Save("M_MapArrow", MapArrow(), Center);
+            Save("M_MapPin", Pin(), new Vector2(0.5f, 0f));
+            Save("M_MapScroll", Scroll(), Center, new Vector4(13, 5, 13, 5));
         }
         catch (FileNotFoundException e)
         {
@@ -255,6 +268,122 @@ public static class JournalArt
     // ------------------------------------------------------------------ menu pieces (Pause, Settings)
 
     public const int PausePanelW = 330, PausePanelH = 300, SettingsPanelW = 620, SettingsPanelH = 340;
+    public const int MapPanelW = 880, MapPanelH = 450, MapSheetW = 608, MapSheetH = 384, MapCardW = 220;
+
+    // A small paper name banner with notched ends (cream, brown outline), 9-sliced so it fits any name.
+    private static Px Banner()
+    {
+        const int w = 30, h = 15;
+        Color32 fill = new Color32(240, 230, 206, 240), line = new Color32(110, 86, 52, 255);
+        Px im = new Px(w, h, new Color32(0, 0, 0, 0));
+        for (int y = 1; y < h - 1; y++)
+        {
+            int notch = Mathf.RoundToInt(4f - Mathf.Abs(y - 7) * 4f / 6f);
+            int xl = notch, xr = w - 1 - notch;
+            for (int x = xl; x <= xr; x++) im.Set(x, y, (y == 1 || y == h - 2 || x == xl || x == xr) ? line : fill);
+        }
+        return im;
+    }
+
+    // A filled disc (or ring, with a clear fill) with an outline, size x size, anti-aliasing off (pixel art).
+    private static Px Disc(int size, float radius, float thickness, Color32 fill, Color32 line)
+    {
+        Px im = new Px(size, size, new Color32(0, 0, 0, 0));
+        float c = (size - 1) / 2f;
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                if (d > radius) continue;
+                im.Set(x, y, d > radius - thickness ? line : fill);
+            }
+        return im;
+    }
+
+    // Selection ring: a white band (tinted by the theme's focus colour) between two ink lines, so it reads on light and
+    // dark parts of the painting. 32 px: sits a couple of pixels outside the 18 px disc.
+    private static Px MapRing()
+    {
+        const int size = 32; const float radius = 15.4f;
+        Px im = new Px(size, size, new Color32(0, 0, 0, 0));
+        Color32 ink = new Color32(40, 30, 22, 255), band = new Color32(255, 255, 255, 255);
+        float c = (size - 1) / 2f;
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                if (d > radius || d <= radius - 4.2f) continue;
+                im.Set(x, y, d > radius - 1.1f || d <= radius - 3.1f ? ink : band);
+            }
+        return im;
+    }
+
+    // Solved badge: a cream tick on a dark (accent) disc with an ink outline, 13 px.
+    private static Px MapTick()
+    {
+        const int size = 13;
+        Px im = new Px(size, size, new Color32(0, 0, 0, 0));
+        Color32 ink = new Color32(40, 30, 22, 255), fill = new Color32(8, 96, 68, 255), cream = new Color32(244, 236, 216, 255);
+        float c = (size - 1) / 2f;
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                if (d <= 6.4f) im.Set(x, y, d > 5.3f ? ink : fill);
+            }
+        int[,] tick = { { 3, 6 }, { 4, 7 }, { 5, 8 }, { 6, 7 }, { 7, 6 }, { 8, 5 }, { 9, 4 } };
+        for (int i = 0; i < tick.GetLength(0); i++) { im.Set(tick[i, 0], tick[i, 1], cream); im.Set(tick[i, 0], tick[i, 1] - 1, cream); }
+        return im;
+    }
+
+    // The map's cursor: the menu arrow with an ink outline (white inside, tinted by the theme), 7 x 11.
+    private static Px MapArrow()
+    {
+        Px im = new Px(7, 11, new Color32(0, 0, 0, 0));
+        Color32 ink = new Color32(40, 30, 22, 255), white = new Color32(255, 255, 255, 255);
+        for (int y = 0; y < 11; y++)
+            for (int x = 0; x <= Mathf.Min(y, 10 - y) && x < 7; x++)
+            {
+                bool edge = x == 0 || x == Mathf.Min(y, 10 - y) || y == 0 || y == 10;
+                im.Set(x, y, edge ? ink : white);
+            }
+        return im;
+    }
+
+    // "You are here" pin: a red head on a short dark needle (pivot at the needle's tip).
+    private static Px Pin()
+    {
+        Px im = new Px(9, 17, new Color32(0, 0, 0, 0));
+        Color32 red = new Color32(178, 68, 58, 255), dark = new Color32(110, 40, 34, 255), shine = new Color32(226, 140, 120, 255);
+        for (int y = 0; y < 9; y++)
+            for (int x = 0; x < 9; x++)
+            {
+                float d = Mathf.Sqrt((x - 4f) * (x - 4f) + (y - 4f) * (y - 4f));
+                if (d <= 4.4f) im.Set(x, y, d > 3.4f ? dark : red);
+            }
+        im.Set(3, 2, shine);
+        for (int y = 9; y < 17; y++) im.Set(4, y, dark);
+        return im;
+    }
+
+    // The map title's scroll: a cream band with rolled ends, 9-sliced (the ends stay, the band stretches).
+    private static Px Scroll()
+    {
+        const int w = 40, h = 26;
+        Color32 band = new Color32(240, 230, 206, 245), roll = new Color32(226, 212, 184, 255), line = new Color32(110, 86, 52, 255);
+        Px im = new Px(w, h, new Color32(0, 0, 0, 0));
+        for (int y = 3; y <= 22; y++)
+            for (int x = 7; x <= 32; x++) im.Set(x, y, (y == 3 || y == 22) ? line : band);
+        foreach (int cx in new[] { 6, 33 })
+            for (int y = 3; y <= 22; y++)
+                for (int x = cx - 6; x <= cx + 6; x++)
+                {
+                    float dx = (x - cx) / 6.5f, dy = (y - 12.5f) / 10f;
+                    float d = dx * dx + dy * dy;
+                    if (d <= 1f) im.Set(x, y, d > 0.72f ? line : roll);
+                }
+        return im;
+    }
 
     // A framed paper sheet: the pack's cream 9-slice (Paper 1-9) with the flourish frame, and its darker sheet
     // (Paper 18-26) showing beneath, offset 5,6 (the pack's stacked-paper look).

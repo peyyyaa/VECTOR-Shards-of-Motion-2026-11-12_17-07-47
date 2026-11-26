@@ -386,6 +386,210 @@ public static class PaperMenuBuilder
         line.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg);
     }
 
+    // ==================================================================== Map
+
+    private static readonly Color32 MapInk = new Color32(52, 40, 30, 255), Pencil = new Color32(96, 82, 64, 255), PencilSoft = new Color32(130, 116, 96, 255);
+    private static readonly Color32 PinRed = new Color32(178, 68, 58, 255), Frame = new Color32(240, 230, 206, 255);
+
+    /// <summary>
+    /// The map screen (approved mock-up mock_map_A3): framed paper panel with the "Map" ribbon; on the left the region's
+    /// painting on a torn parchment sheet (markers, path, haze, clouds, notes, title scroll); on the right a darker torn
+    /// card for the selected place. Card-local canvas pixels (the card is 1760 x 900, its centre the origin).
+    /// </summary>
+    public static MapPanel Map(Transform canvas, RegionMapData data)
+    {
+        Prepare();
+        TMP_FontAsset hand = JournalArt.EnsureHandFont();
+        RectTransform root = MenuUIBuilder.Fullscreen(canvas, "MapPanel", (Color)Dim);
+        RectTransform card = Card(root, JournalArt.MapPanelW, JournalArt.MapPanelH, "M_PanelMap");
+        card.anchoredPosition = new Vector2(0f, -14f);
+        float half = JournalArt.MapPanelH;
+        Title(card, "Map", half);
+
+        // ---- the painting on its torn sheet
+        TopLeft(Img(card, "Sheet", JournalArt.Get("M_MapSheet"), Vector2.zero, null).rectTransform, new Vector2(40f, -100f));
+        RectTransform window = MenuUIBuilder.Rect(card, "Window", Vector2.zero, new Vector2((JournalArt.MapSheetW - 16) * 2f, (JournalArt.MapSheetH - 16) * 2f));
+        TopLeft(window, new Vector2(56f, -116f));
+        window.gameObject.AddComponent<RectMask2D>(); // the painting is a little taller than the sheet: trim its bottom
+
+        Sprite art = data.paintedArt;
+        Vector2 artSize = art != null ? art.rect.size : new Vector2(1577f, 997f);
+        float k = window.sizeDelta.x / artSize.x;                       // painting px -> canvas px
+        Vector2 L(Vector2 p) => new Vector2(p.x * k, -p.y * k);         // painting px (top-left origin) -> painting local
+        Image paintingImage = Img(window, "Painting", art, Vector2.zero, artSize * k);
+        RectTransform painting = paintingImage.rectTransform;
+        TopLeft(painting, Vector2.zero);
+        paintingImage.preserveAspect = false;
+
+        RawImage haze = Layer<RawImage>(painting, "Haze");
+        RawImage[] clouds = new RawImage[data.lockedRegions.Count];
+        for (int i = 0; i < clouds.Length; i++)
+        {
+            RectTransform c = MenuUIBuilder.Rect(painting, "Clouds " + data.lockedRegions[i].name, Vector2.zero, Vector2.zero);
+            TopLeft(c, Vector2.zero);
+            clouds[i] = c.gameObject.AddComponent<RawImage>();
+            clouds[i].raycastTarget = false;
+        }
+        SketchGraphic path = Layer<SketchGraphic>(painting, "Path");
+
+        // Locked regions: lock, name and "not yet explored", over their clouds.
+        foreach (RegionMapData.LockedRegion region in data.lockedRegions)
+        {
+            RectTransform g = MenuUIBuilder.Rect(painting, "Locked " + region.name, Vector2.zero, Vector2.zero);
+            TopLeft(g, L(region.labelPaint));
+            g.pivot = new Vector2(0.5f, 0.5f);
+            Image lockIcon = Img(g, "Lock", AssetDatabase.LoadAssetAtPath<Sprite>($"{Kit}/UI_Icon_Lock.png"), new Vector2(0f, 52f), new Vector2(40f, 40f));
+            lockIcon.preserveAspect = true;
+            Hand(g, "Name", region.name.Replace("The ", ""), 40f, Pencil, Vector2.zero, -2f, hand);
+            Hand(g, "Not yet", "not yet explored", 28f, PencilSoft, new Vector2(0f, -34f), 1f, hand);
+        }
+
+        // Wren's notes.
+        foreach (RegionMapData.MapNote note in data.notes)
+        {
+            TMP_Text t = Hand(painting, "Note", note.text, note.faint ? 28f : 30f, note.faint ? PencilSoft : new Color32(52, 44, 36, 255), Vector2.zero, note.angle, hand);
+            RectTransform rt = t.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(note.centred ? 0.5f : 0f, 0.5f);
+            t.alignment = note.centred ? TextAlignmentOptions.Center : TextAlignmentOptions.MidlineLeft;
+            rt.anchoredPosition = L(note.paintPosition);
+        }
+
+        // The title scroll.
+        RectTransform scroll = MenuUIBuilder.Rect(painting, "Title Scroll", Vector2.zero, Vector2.zero);
+        TopLeft(scroll, L(new Vector2(790f, 48f)));
+        scroll.pivot = new Vector2(0.5f, 0.5f);
+        Image scrollImage = scroll.gameObject.AddComponent<Image>();
+        scrollImage.sprite = JournalArt.Get("M_MapScroll");
+        scrollImage.type = Image.Type.Sliced;
+        scrollImage.raycastTarget = false;
+        TMP_Text regionTitle = Txt(scroll, "Title", data.regionName, 34f, MapInk, new Vector2(0f, 1f), new Vector2(700f, 48f));
+        if (blackletter != null) regionTitle.font = blackletter;
+        scroll.sizeDelta = new Vector2(regionTitle.GetPreferredValues(data.regionName).x + 64f, 52f);
+
+        // Markers last, so their banners and pins draw over everything else.
+        MapMarker village = MapPlace(painting, "Alderbrook", L(data.villagePaint), data.villageLabelOffset, null, hand);
+        MapMarker[] markers = new MapMarker[data.rooms.Count];
+        for (int i = 0; i < markers.Length; i++)
+            markers[i] = MapPlace(painting, $"Room{i + 1}", L(data.rooms[i].paintPosition), data.rooms[i].labelOffset, (i + 1).ToString(), hand);
+        village.transform.SetAsLastSibling();
+
+        // ---- the side card (top-left 1284, 100 in from the card corner = x 404 .. 844, y 350 .. -418 from its centre)
+        TopLeft(Img(card, "Side Card", JournalArt.Get("M_MapCard"), Vector2.zero, null).rectTransform, new Vector2(1284f, -100f));
+        const float cx = 624f;
+        TMP_Text cardTitle = Txt(card, "Place", "", 28f, MapInk, new Vector2(cx, 302f), new Vector2(400f, 40f));
+        cardTitle.enableAutoSizing = true; cardTitle.fontSizeMax = 28f; cardTitle.fontSizeMin = 20f;
+
+        Vector2 box = new Vector2(320f, 220f);
+        Image frame = Img(card, "Picture Frame", null, new Vector2(cx, 154f), box + new Vector2(12f, 12f));
+        frame.color = (Color)Frame;
+        frame.gameObject.AddComponent<Outline>().effectColor = (Color)Leader;
+        frame.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -1.5f);
+        RectTransform pic = MenuUIBuilder.Rect(frame.rectTransform, "Picture", Vector2.zero, box);
+        RawImage picture = pic.gameObject.AddComponent<RawImage>();
+        picture.raycastTarget = false;
+
+        // Rows: big icons (36 px), label, value on the right; 50 px apart.
+        RectTransform rows = MenuUIBuilder.Rect(card, "Rows", Vector2.zero, Vector2.zero);
+        (string icon, string label)[] rowSpec =
+        {
+            ($"{MapArt}/Map_Check.png", "Solved"), ($"{MapArt}/Map_Shard.png", "Motion Shards"),
+            ($"{MapArt}/Map_Part.png", "Machine part"), ($"{Kit}/UI_Icon_Book.png", "Journal"),
+        };
+        TMP_Text[] values = new TMP_Text[rowSpec.Length];
+        for (int i = 0; i < rowSpec.Length; i++)
+        {
+            float y = -i * 50f;
+            Image ic = Img(rows, rowSpec[i].label + " Icon", AssetDatabase.LoadAssetAtPath<Sprite>(rowSpec[i].icon), new Vector2(464f, y), new Vector2(36f, 36f));
+            ic.preserveAspect = true;
+            Txt(rows, rowSpec[i].label, rowSpec[i].label, 28f, MapInk, new Vector2(496f, y), new Vector2(180f, 40f), TextAlignmentOptions.MidlineLeft, new Vector2(0f, 0.5f), new Vector2(496f, y));
+            values[i] = Txt(rows, rowSpec[i].label + " Value", "", 28f, Soft, new Vector2(814f, y), new Vector2(150f, 40f), TextAlignmentOptions.MidlineRight, new Vector2(1f, 0.5f), new Vector2(814f, y));
+            values[i].enableAutoSizing = true; values[i].fontSizeMax = 28f; values[i].fontSizeMin = 18f;
+        }
+
+        Button travel = Block(card, "Travel", "Travel here", new Vector2(cx, -228f), new Vector2(360f, 60f), true, 30f, Cream, out TMP_Text travelLabel);
+        travel.targetGraphic = travel.GetComponent<Image>();
+        TMP_Text travelNote = Txt(card, "Travel Note", "", 22f, Soft, new Vector2(cx, -282f), new Vector2(400f, 30f));
+        TMP_Text totals = Txt(card, "Totals", "", 24f, MapInk, new Vector2(cx, -350f), new Vector2(400f, 34f));
+
+        Footer(card, -half - 36f, new[] { ("← →", "along the path"), ("Enter / A", "choose"), ("Esc / B", "close") });
+
+        MapPanel panel = root.gameObject.AddComponent<MapPanel>();
+        panel.EditorSetup(data, painting, paintingImage, village, markers, path, haze, clouds);
+        panel.EditorSetupCard(cardTitle, picture, box, rows.gameObject, values, travel, travelLabel, travelNote, totals);
+        root.gameObject.SetActive(false);
+        return panel;
+    }
+
+    private const string MapArt = "Assets/_Project/Art/Map";
+
+    // One place: the disc (Button + MapMarker + MenuFocus), its number, the gold ring and cursor when selected, the moss
+    // tick, the red pin with "you are here", and the name banner (child "Banner", moved by MapPanel to the label offset).
+    private static MapMarker MapPlace(RectTransform painting, string name, Vector2 at, Vector2 labelOffset, string number, TMP_FontAsset hand)
+    {
+        RectTransform rt = MenuUIBuilder.Rect(painting, name, Vector2.zero, new Vector2(36f, 36f));
+        TopLeft(rt, at);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        Image disc = rt.gameObject.AddComponent<Image>();
+        disc.sprite = JournalArt.Get("M_MapDisc");
+        Button b = rt.gameObject.AddComponent<Button>();
+        b.transition = Selectable.Transition.None;
+        b.targetGraphic = disc;
+
+        RectTransform banner = MenuUIBuilder.Rect(rt, "Banner", new Vector2(labelOffset.x, -labelOffset.y), new Vector2(120f, 30f));
+        Image bannerImage = banner.gameObject.AddComponent<Image>();
+        bannerImage.sprite = JournalArt.Get("M_Banner");
+        bannerImage.type = Image.Type.Sliced;
+        bannerImage.raycastTarget = false;
+        TMP_Text bannerText = Txt(banner, "Label", name, 22f, MapInk, new Vector2(0f, 1f), Vector2.zero);
+        Stretch(bannerText.rectTransform);
+
+        TMP_Text num = number == null ? null : Txt(rt, "Number", number, 30f, MapInk, new Vector2(0f, 1f), new Vector2(36f, 36f));
+        Image ring = Img(rt, "FocusRing", JournalArt.Get("M_MapRing"), Vector2.zero, new Vector2(64f, 64f));
+        ring.enabled = false;
+        Image arrow = Img(rt, "Cursor", JournalArt.Get("M_MapArrow"), new Vector2(-48f, 0f), new Vector2(14f, 22f));
+        arrow.enabled = false;
+        Image tick = Img(rt, "Solved", JournalArt.Get("M_MapTick"), new Vector2(17f, 17f), new Vector2(26f, 26f)); // badge on the upper-right edge
+
+        Image pin = Img(rt, "Pin", JournalArt.Get("M_MapPin"), new Vector2(0f, 16f), null);
+        pin.rectTransform.pivot = new Vector2(0.5f, 0f);
+        TMP_Text here = Hand(pin.rectTransform, "You are here", "you are here", 30f, PinRed, new Vector2(18f, 44f), 3f, hand);
+        here.rectTransform.pivot = new Vector2(0f, 0.5f);
+        here.alignment = TextAlignmentOptions.MidlineLeft;
+        pin.gameObject.SetActive(false);
+
+        rt.gameObject.AddComponent<MenuFocus>().EditorSetup(theme, MenuFocus.Style.Ring, ring, arrow, false, num, false, disc);
+        MapMarker marker = rt.gameObject.AddComponent<MapMarker>();
+        marker.EditorSetup(b, disc, JournalArt.Get("M_MapDisc"), JournalArt.Get("M_MapDiscSolved"), num, tick.gameObject, pin.gameObject, banner, bannerText);
+        return marker;
+    }
+
+    // Wren's handwriting (Caveat), slightly tilted; falls back to Jersey if the font is missing.
+    private static TMP_Text Hand(RectTransform parent, string name, string text, float px, Color32 colour, Vector2 pos, float angle, TMP_FontAsset hand)
+    {
+        TMP_Text t = Txt(parent, name, text, px, colour, pos, new Vector2(420f, px + 10f));
+        if (hand != null) t.font = hand;
+        t.rectTransform.localRotation = Quaternion.Euler(0f, 0f, angle);
+        return t;
+    }
+
+    // An overlay that covers its parent exactly (no clicks).
+    private static T Layer<T>(RectTransform parent, string name) where T : Graphic
+    {
+        RectTransform rt = MenuUIBuilder.Rect(parent, name, Vector2.zero, Vector2.zero);
+        Stretch(rt);
+        T g = rt.gameObject.AddComponent<T>();
+        g.raycastTarget = false;
+        return g;
+    }
+
+    // Anchors and pivot at the parent's top-left, placed at pos from there.
+    private static void TopLeft(RectTransform rt, Vector2 pos)
+    {
+        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0f, 1f);
+        rt.anchoredPosition = pos;
+    }
+
     // ==================================================================== shared
 
     // The framed paper card (its sprite includes the darker sheet beneath; pivot top-left), w x h art px.

@@ -10,6 +10,11 @@ using UnityEngine;
 ///
 /// Asset: Assets/_Project/Data/Map/Region1_Map.asset, created by Tools > Shards of Motion > Map > Draw Region Map.
 /// Edit names / counts here freely; after moving markers (Map Position), run Draw Region Map again so the path follows.
+///
+/// Painted map (the map screen): Painted Art is the region's illustration; each room's Paint Position (painting pixels,
+/// 0,0 = top left) places its marker, Label Offset its name banner (screen pixels from the marker), Card Crop the part of
+/// the painting shown on the side card. Locked regions and Wren's notes are placed the same way.
+/// Change them here and the map screen follows at once (no rebuild needed).
 /// </summary>
 [CreateAssetMenu(menuName = "Shards of Motion/Region Map", fileName = "Region_Map")]
 public class RegionMapData : ScriptableObject
@@ -36,6 +41,13 @@ public class RegionMapData : ScriptableObject
         public Vector2 mapPosition;
         [Tooltip("Where the room's name sits next to its marker.")]
         public LabelSide label = LabelSide.Below;
+        [Header("Painted map")]
+        [Tooltip("Marker position on the painting, in painting pixels (0,0 = top left).")]
+        public Vector2 paintPosition;
+        [Tooltip("The name banner's centre, in screen pixels from the marker (x right, y down).")]
+        public Vector2 labelOffset = new Vector2(0f, 46f);
+        [Tooltip("The part of the painting shown on the side card, in painting pixels (x, y from the top left; width, height).")]
+        public Rect cardCrop;
     }
 
     [Serializable]
@@ -44,6 +56,24 @@ public class RegionMapData : ScriptableObject
         public string name;
         [Tooltip("Fogged area on the map art, in map pixels.")]
         public Rect area;
+        [Tooltip("Painted map: the area under cloud, in painting pixels (x, y from the top left; width, height).")]
+        public Rect paintArea;
+        [Tooltip("Painted map: where the lock and name sit, in painting pixels.")]
+        public Vector2 labelPaint;
+    }
+
+    /// <summary>One of Wren's handwritten notes on the painted map.</summary>
+    [Serializable]
+    public class MapNote
+    {
+        public string text;
+        [Tooltip("Painting pixels (0,0 = top left); the note's left edge (or centre when Centred).")]
+        public Vector2 paintPosition;
+        [Tooltip("Tilt in degrees.")]
+        public float angle;
+        public bool centred;
+        [Tooltip("Faint (about unexplored land).")]
+        public bool faint;
     }
 
     [Tooltip("Region id used by the save and GameFlow (e.g. Region1).")]
@@ -59,6 +89,16 @@ public class RegionMapData : ScriptableObject
     public Vector2 villagePosition = new Vector2(34f, 52f);
     public List<RoomInfo> rooms = new List<RoomInfo>();
     public List<LockedRegion> lockedRegions = new List<LockedRegion>();
+    [Header("Painted map")]
+    [Tooltip("The region's illustration, shown by the map screen (rooms and notes are placed on it in painting pixels).")]
+    public Sprite paintedArt;
+    [Tooltip("Alderbrook's marker on the painting (painting pixels, 0,0 = top left).")]
+    public Vector2 villagePaint;
+    [Tooltip("Alderbrook's name banner, in screen pixels from its marker (x right, y down).")]
+    public Vector2 villageLabelOffset = new Vector2(0f, -110f);
+    [Tooltip("The part of the painting shown on the side card for Alderbrook.")]
+    public Rect villageCrop;
+    public List<MapNote> notes = new List<MapNote>();
 
     // ------------------------------------------------------------------ progress, read from the save
 
