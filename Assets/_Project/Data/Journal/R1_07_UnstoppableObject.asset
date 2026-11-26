@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: R1_07_UnstoppableObject
   m_EditorClassIdentifier: Assembly-CSharp::JournalEntry
   title: "7 \xB7 Unstoppable Object"
+  fieldNote: 
   pages:
   - bigIdea: "Momentum p = m\xB7v. A moving thing keeps its momentum until something
       takes it away."
@@ -38,8 +39,12 @@ MonoBehaviour:
         direction: 1
         kind: 2
         unit: N
+        limit: 0
       caption: Moving right at 5 m/s; only 4.4 N pushes back.
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   - bigIdea: "Stopping takes an impulse: J = F\xB7\u0394t = \u0394p. Stop it fast
       and the force is huge."
     notes: "Friction would take the stone's 15 kg\xB7m/s away slowly, over seconds.
@@ -58,6 +63,9 @@ MonoBehaviour:
       forces: []
       caption: 
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   tip: 'One of you sends the stone into the culvert with a Burst; the other waits
     by the lever on the culvert roof. The stop block only stays up for a moment:
     pull the lever just before the stone gets there.'

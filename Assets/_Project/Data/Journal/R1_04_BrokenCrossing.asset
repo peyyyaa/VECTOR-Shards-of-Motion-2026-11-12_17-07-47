@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: R1_04_BrokenCrossing
   m_EditorClassIdentifier: Assembly-CSharp::JournalEntry
   title: "4 \xB7 Broken Crossing"
+  fieldNote: 
   pages:
   - bigIdea: "Momentum is mass times velocity: p = m\xB7v. It's how much \"oomph\"
       a moving thing carries."
@@ -37,8 +38,12 @@ MonoBehaviour:
         direction: 0
         kind: 5
         unit: "N\xB7s"
+        limit: 0
       caption: "Same impulse, same momentum: 15 kg\xB7m/s for any crate."
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   - bigIdea: Friction takes momentum away every second. Heavy crates lose it faster.
     notes: "Here's the catch: the heavy crate leaves with the same 15 kg\xB7m/s,
       but friction grips it three times harder, so it's stopped before it reaches
@@ -62,8 +67,12 @@ MonoBehaviour:
         direction: 1
         kind: 2
         unit: N
+        limit: 0
       caption: "Friction: \u221229.4 kg\xB7m/s every second for the heavy crate."
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   - bigIdea: 'Momentum adds up: push something that''s already moving and the impulses
       stack.'
     notes: "The sluice still works. Its current pushes gently but never stops, and
@@ -88,13 +97,18 @@ MonoBehaviour:
         direction: 0
         kind: 1
         unit: N
+        limit: 0
       - label: Friction
         newtons: 9.8
         direction: 1
         kind: 2
         unit: N
+        limit: 0
       caption: "Net 15.2 N: +15.2 kg\xB7m/s every second."
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   tip: Walls only break for crates, and only for enough momentum. The heavy crate
     loses its momentum too fast; the light one keeps it. For the second wall, open
     the sluice so the current helps your Burst.

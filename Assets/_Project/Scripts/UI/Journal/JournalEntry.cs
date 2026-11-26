@@ -9,11 +9,14 @@ using UnityEngine;
 ///
 /// Writing guide: Big Idea = one plain sentence anyone can follow. Notes = Wren's voice, first person.
 /// Look Closer = the formulas with this room's real numbers (one per line). Keep each page short.
+/// In Notes, wrap a key phrase in &lt;mark&gt;...&lt;/mark&gt; to give it a watercolour highlight.
 /// </summary>
 [CreateAssetMenu(menuName = "Shards of Motion/Journal Entry")]
 public class JournalEntry : ScriptableObject
 {
     public string title = "Journal";
+    [Tooltip("Optional. Wren's handwritten note in the top corner of the left page, e.g. \"Room 1 · the old crate\".")]
+    public string fieldNote;
     public List<JournalPage> pages = new List<JournalPage>();
     [Tooltip("Wren's tip for this room. After players have spent a while in the room, the journal stone glows and " +
              "this tip is added as the last page. One or two short sentences that point the way without solving it.")]
@@ -39,6 +42,12 @@ public class JournalPage
     public ForceDiagram diagram = new ForceDiagram();
     [Tooltip("Optional picture shown in the diagram card instead of a force diagram (e.g. Wren's room sketch).")]
     public Sprite sketch;
+    [Tooltip("Optional. A short handwritten remark next to the force sketch, with an arrow to the object (\"won't budge!\").")]
+    public string sketchNote;
+    [Tooltip("The little pencil doodle beside Wren's notes. Auto picks one; None leaves the margin empty.")]
+    public JournalDoodle.Kind doodle = JournalDoodle.Kind.Auto;
+    [Tooltip("Optional handwritten caption under the doodle (\"also not moving.\").")]
+    public string doodleNote;
 }
 
 /// <summary>A free-body diagram: one object and the forces acting on it, drawn to scale on the page.</summary>
@@ -66,4 +75,7 @@ public class DiagramForce
     public Kind kind = Kind.Push;
     [Tooltip("Unit shown after the number.")]
     public string unit = "N";
+    [Tooltip("Optional. The most this force could be (e.g. static friction's limit μ·N). Drawn as a dashed extension " +
+             "past the arrow, with a note. 0 = none.")]
+    [Min(0f)] public float limit = 0f;
 }

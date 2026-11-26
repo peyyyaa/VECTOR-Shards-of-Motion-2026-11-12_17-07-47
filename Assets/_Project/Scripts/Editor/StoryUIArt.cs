@@ -7,7 +7,9 @@ using UnityEngine;
 /// Art/UI/Story. Two kinds:
 ///   Cut from Humble Paper UI (Assets/ThirdParty/HumblePaperUI; licence: use and modify OK, no redistribution, so the
 ///   repository must stay private), shown at 2x (50 PPU against the canvas's 100: 1 art pixel = 2 canvas pixels):
-///     Paper_Card   - the dialogue box's front sheet (an upright card with rounded corners), 9-sliced (24 px borders).
+///     Paper_Card   - the dialogue box's front sheet (an upright card with rounded corners), 9-sliced (24 px borders):
+///                    also the goal note, story toasts and player cards.
+///     Banner       - the curved ribbon with green chevron tails: room titles.
 ///   Drawn in code (32 PPU world sprite):
 ///     Bang         - a parchment speech bubble with a red "!" (over villagers with something new to say).
 /// Re-run with Tools > Shards of Motion > UI Kit > 3. Build Story UI Art (the builders make missing pieces themselves).
@@ -30,6 +32,8 @@ public static class StoryUIArt
         bool ok = true;
         if (redraw || Get("Paper_Card") == null)
             ok &= Cut("Paper/7 Dialogue Box/1.png", "Paper_Card", 16, 48, 639, 175, new Vector4(24, 24, 24, 24));
+        if (redraw || Get("Banner") == null)
+            ok &= Cut("Content/10 Banners & Headers/Plain/1.png", "Banner", 0, 16, 575, 159, Vector4.zero);
         if (redraw || Get("Bang") == null)
         {
             var (px, w, h) = Bang();

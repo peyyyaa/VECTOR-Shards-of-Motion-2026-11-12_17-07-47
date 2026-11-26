@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: R1_03_TogetherWeMove
   m_EditorClassIdentifier: Assembly-CSharp::JournalEntry
   title: "3 \xB7 Together We Move"
+  fieldNote: 
   pages:
   - bigIdea: Forces on the same object add up. Two small forces can beat one big
       friction.
@@ -39,18 +40,24 @@ MonoBehaviour:
         direction: 0
         kind: 1
         unit: N
+        limit: 0
       - label: Push
         newtons: 12
         direction: 0
         kind: 0
         unit: N
+        limit: 0
       - label: Friction
         newtons: 29.4
         direction: 1
         kind: 2
         unit: N
+        limit: 0
       caption: '12 + 24 = 36 N forward against 29.4 N: it moves.'
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   - bigIdea: 'Inertia rides along: things keep doing what they were doing until a
       force changes it.'
     notes: Watch the crate on the ferry. When the ferry starts, the crate lags behind
@@ -75,9 +82,13 @@ MonoBehaviour:
         direction: 0
         kind: 2
         unit: N
+        limit: 0
       caption: As the ferry starts right, friction is the only force pulling the
         crate along.
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   tip: 'The ferry sails when it carries at least 85 N of cargo (people don''t count),
     and waits a moment so you can hop on. The stone crate is too heavy for one of
     you: push and pull it together. At the far side, climb the crate.'

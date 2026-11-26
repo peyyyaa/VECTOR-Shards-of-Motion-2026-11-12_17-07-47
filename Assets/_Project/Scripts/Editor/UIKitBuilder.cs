@@ -108,6 +108,17 @@ public static class UIKitBuilder
         Debug.Log("UI Kit: sprites written to " + KitFolder + ".");
     }
 
+    /// <summary>
+    /// Draws only the kit icons that are missing (icons added after the kit was built, e.g. the HUD menu bar's),
+    /// without redrawing anything else. Called by the UI builders, so Create UI Prefabs works without a kit rebuild.
+    /// </summary>
+    public static void EnsureIcons()
+    {
+        Directory.CreateDirectory(KitFolder);
+        foreach (KeyValuePair<string, string[]> icon in Icons)
+            if (!File.Exists($"{KitFolder}/UI_Icon_{icon.Key}.png")) Save("UI_Icon_" + icon.Key, Stamp(icon.Value), Vector4.zero);
+    }
+
     // Parchment page (9-slice, centre TILED, not stretched):
     //  - centre: flat paper with sparse, low-contrast 1-px flecks (tiles seamlessly);
     //  - border: aged edges that darken toward the outline (dithered), rounded corners;
@@ -361,6 +372,23 @@ public static class UIKitBuilder
                             "..T..T...T..", "...T....T...", "TTTTTTTT....", "............", "............", "............" } },
         { "Lock", new[] { "....OOOO....", "...O....O...", "...O....O...", "..OOOOOOOO..", "..OYYYYYYO..", "..OYYOOYYO..",
                           "..OYYOOYYO..", "..OYYYYYYO..", "..OOOOOOOO..", "............", "............", "............" } },
+        // HUD menu bar (Map, Inventory satchel, Settings gear, Pause) and the inventory's key items.
+        { "Map", new[] { "............", "OOOOOOOOOOOO", "OPPPOMMMOPPO", "OPGPOMMMOPPO", "OPPGOMGMOPPO", "OPPGOGMGOPPO",
+            "OPPPGMMMGPPO", "OPPPOMMMOGRO", "OPPPOMMMORRO", "OPPPOMMMOPPO", "OOOOOOOOOOOO", "............" } },
+        { "Bag", new[] { "............", "....OOOO....", "...O....O...", "..OOOOOOOO..", ".OBBBBBBBBO.", ".OBBOOOOBBO.",
+            ".OBBOYYOBBO.", ".OBBBOOBBBO.", ".OBBBBBBBBO.", ".OBBBBBBBBO.", "..OOOOOOOO..", "............" } },
+        { "Gear", new[] { "............", ".....OO.....", "..O.OOOO.O..", "...OOOOOO...", "..OOOOOOOO..", ".OOOO..OOOO.",
+            ".OOOO..OOOO.", "..OOOOOOOO..", "...OOOOOO...", "..O.OOOO.O..", ".....OO.....", "............" } },
+        { "Pause", new[] { "............", "............", "..OOO..OOO..", "..OBO..OBO..", "..OBO..OBO..", "..OBO..OBO..",
+            "..OBO..OBO..", "..OBO..OBO..", "..OBO..OBO..", "..OOO..OOO..", "............", "............" } },
+        { "Flywheel", new[] { "...OOOOOO...", "..OIIIIIIO..", ".OIO.OO.OIO.", "OIO..OO..OIO", "OIOO.OO.OOIO", "OIOOOBBOOOIO",
+            "OIOOOBBOOOIO", "OIOO.OO.OOIO", "OIO..OO..OIO", ".OIO.OO.OIO.", "..OIIIIIIO..", "...OOOOOO..." } },
+        { "Weight", new[] { "............", "....OOOO....", "....O..O....", "...OOOOOO...", "..OIIIIIIO..", "..OIWWIIIO..",
+            ".OIIIIIIIIO.", ".OIIIIIIIIO.", "OIIIIIIIIIIO", "OIIIIIIIIIIO", "OOOOOOOOOOOO", "............" } },
+        { "Bearing", new[] { "...OOOOOO...", "..OIIIIIIO..", ".OIOWOOWOIO.", "OIOW....WOIO", "OIO..OO..OIO", "OIW.O..O.WIO",
+            "OIW.O..O.WIO", "OIO..OO..OIO", "OIOW....WOIO", ".OIOWOOWOIO.", "..OIIIIIIO..", "...OOOOOO..." } },
+        { "GreatShard", new[] { ".....OO.....", "....OCTO....", "....OCTO....", "...OCWTTO...", "...OCWTTO...", "..OCCWTTTO..",
+            "..OCCTTTTO..", "..OCCTTTTO..", "...OCTTTO...", "...OCTTTO...", "....OCTO....", ".....OO....." } },
     };
 
     private static Color32[,] Stamp(string[] rows)

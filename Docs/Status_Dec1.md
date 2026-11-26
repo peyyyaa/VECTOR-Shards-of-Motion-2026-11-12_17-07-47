@@ -72,6 +72,13 @@ A complete, playable game:
   - All three share one style and one art tool: `HeartEngineArt` (small pieces drawn in code + Legacy Fantasy cuts in
     Art/Finale/HeartEngine) and Room9Dressing's helpers (planks, beams, lanterns).
 - Game shell: save system (auto, one slot), title screen, pause menu, settings, dev tools.
+- **HUD menu bar** (top right, under the shard counter; mouse): Map | Journal (ObjectivesPanel: area, goal, progress,
+  story checklist, Wren's tip) | Inventory (InventoryPanel: shards, machine parts, Great Shard) | Settings | Pause.
+  Built by Create UI Prefabs (HudMenuBuilder); the new panels freeze the game through MenuFreeze.
+- **Motion Journal redesign** (Wren's field journal): Humble Paper UI book (JournalArt, gitignored PNGs) over the paused,
+  dimmed game; hand-drawn force sketches (SketchGraphic, ForceDiagramView: per-axis scale, friction limit dashed, ΣF
+  circled), Caveat handwriting (OFL) for scribbles, UnifrakturCook blackletter (OFL) for title and page headings, margin doodles, side tabs to Quests/Items/Map/Settings.
+  Layout in JournalUIBuilder. New optional entry fields: fieldNote, sketchNote, doodle, doodleNote, force limit.
 - Title screen v2: PixelLab forest-ruin painting (Art/Title), village crystal floating in the arch, P1/P2 framing it.
 - Village core: 3 screens with PixelLab buildings (adapted: Art/Village; sources in Art/Village/Source), chibi Wren/Bram/Mira
   (idle + action, NpcActivity), dialogue, VillageAmbience (birds, smoke, embers, sway, pollen, motes),

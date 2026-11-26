@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: R1_06_WeightOfCooperation
   m_EditorClassIdentifier: Assembly-CSharp::JournalEntry
   title: "6 \xB7 Weight of Cooperation"
+  fieldNote: 
   pages:
   - bigIdea: "Weight is a force: W = m\xB7g. On a balance lift the heavier side goes
       down and lifts the other."
@@ -37,14 +38,19 @@ MonoBehaviour:
         direction: 3
         kind: 3
         unit: N
+        limit: 0
       - label: Normal
         newtons: 58.9
         direction: 2
         kind: 4
         unit: N
+        limit: 0
       caption: 'Resting on a pan: it pushes up exactly as hard as the weight pulls
         down.'
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   - bigIdea: 'Equal weights balance. Balanced forces mean nothing changes: that''s
       equilibrium.'
     notes: 'Both of you on one pan weigh exactly as much as the big crate on the
@@ -67,13 +73,18 @@ MonoBehaviour:
         direction: 1
         kind: 1
         unit: N
+        limit: 0
       - label: Your side
         newtons: 58.9
         direction: 0
         kind: 1
         unit: N
+        limit: 0
       caption: 'The rope is pulled 58.9 N each way: balanced, so it stays still.'
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   - bigIdea: 'The pan pushes up on you: the normal force. On a moving lift it changes,
       so you feel heavier or lighter.'
     notes: 'Standing still, the pan pushes up with exactly your weight. When the
@@ -98,13 +109,18 @@ MonoBehaviour:
         direction: 3
         kind: 3
         unit: N
+        limit: 0
       - label: Normal
         newtons: 33
         direction: 2
         kind: 4
         unit: N
+        limit: 0
       caption: "Speeding up upward: the normal force wins by m\xB7a."
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   tip: One of you stands on the plate so the other can ride the west lift up to the
     gallery. Load BOTH crates onto the pan up there, then both of you get on the
     low pan and pull its lever. Equal weights won't move.

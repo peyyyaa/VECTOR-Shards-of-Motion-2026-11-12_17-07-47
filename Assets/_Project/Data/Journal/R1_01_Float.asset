@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: R1_01_Float
   m_EditorClassIdentifier: Assembly-CSharp::JournalEntry
   title: Float
+  fieldNote: 
   pages:
   - bigIdea: Less gravity means a slower fall, so you stay in the air longer and
       go further.
@@ -38,8 +39,12 @@ MonoBehaviour:
         direction: 3
         kind: 3
         unit: N
+        limit: 0
       caption: Normally 29.4 N. While floating, only 4.9 N.
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   tip: 
   sketch: {fileID: 0}
   sketchCaption: 

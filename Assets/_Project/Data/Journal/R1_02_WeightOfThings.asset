@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: R1_02_WeightOfThings
   m_EditorClassIdentifier: Assembly-CSharp::JournalEntry
   title: "2 \xB7 Weight of Things"
+  fieldNote: 
   pages:
   - bigIdea: "Mass is how much stuff something has. Weight is how hard gravity pulls
       on it: W = m\xB7g."
@@ -38,13 +39,18 @@ MonoBehaviour:
         direction: 2
         kind: 4
         unit: N
+        limit: 0
       - label: Weight
         newtons: 58.9
         direction: 3
         kind: 3
         unit: N
+        limit: 0
       caption: On a scale, the support force equals the weight. That's what it reads.
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   - bigIdea: "The same force moves a light object more: a = net force \xF7 m."
     notes: "A quick test without a scale: push it. Friction grips each crate with
       \u03BC\xB7m\xB7g, so heavier crates grip harder. If one of you can move it
@@ -68,13 +74,18 @@ MonoBehaviour:
         direction: 0
         kind: 0
         unit: N
+        limit: 0
       - label: Friction
         newtons: 19.6
         direction: 1
         kind: 2
         unit: N
+        limit: 0
       caption: "Net force 4.4 N, so a = 4.4 \xF7 2 = 2.2 m/s\xB2."
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   - bigIdea: "One burst, different speeds: \u0394v = J \xF7 m. Lighter crates go
       faster and slide further."
     notes: "Careful near the acid. A burst that nudges the heavy crate sends the
@@ -99,8 +110,12 @@ MonoBehaviour:
         direction: 0
         kind: 5
         unit: "N\xB7s"
+        limit: 0
       caption: "\u0394v = 15 \xF7 3 = 5 m/s, then it slides about 1.3 m."
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   tip: 'Not sure which crate is which? Weigh it on the test scale by the door, or
     push it: if one of you can move it alone, it''s the light one. The light crate
     waits in the niche above the door; the Tether can reach it from the high step.'

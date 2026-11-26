@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: R1_08_HeartOfTheForest
   m_EditorClassIdentifier: Assembly-CSharp::JournalEntry
   title: "8 \xB7 Heart of the Forest"
+  fieldNote: 
   pages:
   - bigIdea: A Burst gives every mass the same momentum. A slope gives every mass
       the same speed.
@@ -31,22 +32,21 @@ MonoBehaviour:
     marginP2: Heavier is better? For once!
     diagram:
       show: 1
-      objectLabel: 'Cart
+      objectLabel: 'Loaded cart
 
         4 kg'
       forces:
-      - label: Weight
-        newtons: 117.7
-        direction: 3
-        kind: 3
-        unit: N
       - label: Momentum
         newtons: 50
         direction: 0
         kind: 5
         unit: "kg\xB7m/s"
+        limit: 0
       caption: 'Twice the mass, the same speed: twice the momentum.'
     sketch: {fileID: 0}
+    sketchNote: 13 m/s, loaded or empty!
+    doodle: 0
+    doodleNote: 
   - bigIdea: 'Wind it slowly, let it go: the hammer''s momentum passes to the cart.'
     notes: 'P2 winds the hammer up through its pulley, click by click: the ratchet
       holds it each time the cord goes back. From the balcony, P1 lets it go. It
@@ -72,6 +72,9 @@ MonoBehaviour:
       forces: []
       caption: 
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   tip: 'Load the cart before you send it: the heavier cart is the one that brings
     the momentum. One of you works the lift and the chute, the other sends the cart
     round again. Watch the column: at the top, the engine wakes.'

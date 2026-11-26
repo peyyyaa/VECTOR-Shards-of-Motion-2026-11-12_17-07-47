@@ -391,14 +391,14 @@ public static class JournalTool
             diagram = new ForceDiagram
             {
                 show = true,
-                objectLabel = "Cart\n4 kg",
-                forces = new List<DiagramForce>
+                objectLabel = "Loaded cart\n4 kg",
+                forces = new List<DiagramForce> // a motion sketch, not a free-body diagram: momentum only, no forces mixed in
                 {
-                    new DiagramForce { label = "Weight", newtons = 117.7f, direction = DiagramForce.Direction.Down, kind = DiagramForce.Kind.Weight },
                     new DiagramForce { label = "Momentum", newtons = 50f, unit = "kg·m/s", direction = DiagramForce.Direction.Right, kind = DiagramForce.Kind.Impulse },
                 },
                 caption = "Twice the mass, the same speed: twice the momentum.",
             },
+            sketchNote = "13 m/s, loaded or empty!",
         });
 
         e.pages.Add(new JournalPage
@@ -604,6 +604,7 @@ public static class JournalTool
     {
         JournalEntry e = ScriptableObject.CreateInstance<JournalEntry>();
         e.title = "1 · The First Exchange";
+        e.fieldNote = "Room 1 · the old crate";
         e.tip = "One of you stands on the small plate to hold the lift up while the other rides to the high perch. " +
                 "Up there, slide the keystone onto its plate. The heavy crate on the ledge won't move for pushing: give it a Burst.";
 
@@ -612,7 +613,7 @@ public static class JournalTool
             bigIdea = "Things stay still (or keep moving) until a net force changes them.",
             notes = "Day one at the ruins. That crate has not moved in a hundred years, and two of us leaning on it " +
                     $"didn't change its mind. Not because it's \"heavy\", exactly: {Fric("friction")} pushes back just as hard as " +
-                    $"we {Push("push")}, so the forces cancel. Net force zero, motion zero. Newton's First Law, in stone.",
+                    $"we {Push("push")}, so the forces cancel. Net force zero, motion zero. <mark>Newton's First Law</mark>, in stone.",
             lookCloser = $"Friction can grip with up to  f = μ·m·g = (1/3) × 3 kg × 29.43 m/s² ≈ {Fric("29.4 N")}\n" +
                          $"Two pushes: 12 N + 12 N = {Push("24 N")} < {Fric("29.4 N")}, so friction wins.\n" +
                          $"The tether alone: {Pull("24 N")}. Same story.",
@@ -626,10 +627,13 @@ public static class JournalTool
                 forces = new List<DiagramForce>
                 {
                     new DiagramForce { label = "Two pushes", newtons = 24f, direction = DiagramForce.Direction.Right, kind = DiagramForce.Kind.Push },
-                    new DiagramForce { label = "Friction", newtons = 24f, direction = DiagramForce.Direction.Left, kind = DiagramForce.Kind.Friction },
+                    new DiagramForce { label = "Friction", newtons = 24f, direction = DiagramForce.Direction.Left, kind = DiagramForce.Kind.Friction, limit = 29.43f },
                 },
                 caption = "Balanced: friction matches the push (up to 29.4 N). Net force = 0.",
             },
+            sketchNote = "won't budge!",
+            doodle = JournalDoodle.Kind.Beetle,
+            doodleNote = "also not moving.",
         });
 
         e.pages.Add(new JournalPage

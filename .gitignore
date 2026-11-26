@@ -119,3 +119,6 @@ InitTestScene*.unity*
 /[Aa]ssets/ThirdParty/HumblePaperUI/
 /[Aa]ssets/ThirdParty/HumblePaperUI.meta
 /[Aa]ssets/_Project/Art/UI/Story/Paper_Card.png
+/[Aa]ssets/_Project/Art/UI/Story/Banner.png
+# Motion Journal art composed from Humble Paper UI by JournalArt (same licence rule; .meta files are committed).
+/[Aa]ssets/_Project/Art/UI/Journal/*.png

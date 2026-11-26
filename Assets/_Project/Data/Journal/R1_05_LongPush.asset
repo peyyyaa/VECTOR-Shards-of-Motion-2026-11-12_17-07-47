@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: R1_05_LongPush
   m_EditorClassIdentifier: Assembly-CSharp::JournalEntry
   title: "5 \xB7 Long Push"
+  fieldNote: 
   pages:
   - bigIdea: Friction pushes back against sliding. How hard depends on the surface
       and on how hard it's pressed.
@@ -39,13 +40,18 @@ MonoBehaviour:
         direction: 0
         kind: 0
         unit: N
+        limit: 0
       - label: Friction
         newtons: 19.6
         direction: 1
         kind: 2
         unit: N
+        limit: 0
       caption: 'On stone: 12 N can''t beat 19.6 N of friction.'
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   - bigIdea: Less friction, longer slide. Friction is what stops a sliding thing.
     notes: A Burst gives any 2 kg crate the same speed. After that, only friction
       slows it down, so the floor decides how far it goes. On wet stone it barely
@@ -69,8 +75,12 @@ MonoBehaviour:
         direction: 1
         kind: 2
         unit: N
+        limit: 0
       caption: 'On wet stone: only 2.9 N slows it down.'
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   - bigIdea: Same push, different crate. A Burst gives every crate the same momentum,
       so the light one leaves twice as fast.
     notes: 'The old gate wants 80 N on the moss, so both crates must rest there:
@@ -95,8 +105,12 @@ MonoBehaviour:
         direction: 1
         kind: 5
         unit: "N\xB7s"
+        limit: 0
       caption: "Same impulse, half the mass: \u0394v = 15 \xF7 1 = 15 m/s."
     sketch: {fileID: 0}
+    sketchNote: 
+    doodle: 0
+    doodleNote: 
   tip: 'Both crates must end on the moss. Run the light one along and let it glide;
     a Burst sends it flying past. Nobody can get behind the heavy one in the alcove:
     pull it out first, then Burst it west. The moss will catch it.'

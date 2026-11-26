@@ -3,8 +3,8 @@ using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// A Motion Journal stone: a small object in the world that players read with Interact.
-/// Interact opens its entry in the journal. While open, the journal itself reads Interact
-/// (tap = next page / close on the last page, hold = close). It also closes when both players walk away.
+/// Interact opens its entry in the journal, which pauses the game. While open, the journal itself reads Interact
+/// (tap = next page / close on the last page, hold = close). It also closes if both players are somehow far away.
 /// Either player can read or turn pages.
 ///
 /// Wren's tip: if the entry has a Tip, then after the time set in Settings (Wren's tips) in this room the stone glows,
@@ -34,6 +34,9 @@ public class JournalStone : MonoBehaviour, IInteractable
     private JournalEntry withTip;
 
     private bool HasTip => entry != null && !string.IsNullOrWhiteSpace(entry.tip);
+
+    /// <summary>Wren's tip for this room once it's ready (shown by the Objectives screen), else null.</summary>
+    public string ReadyTip => tipReady && HasTip ? entry.tip : null;
 
     public string InteractVerb => !IsShowingMe ? (tipReady ? "Tip!" : "Read") : (Journal.HasNextPage ? "Next page" : "Close");
 
@@ -78,7 +81,16 @@ public class JournalStone : MonoBehaviour, IInteractable
 
     public static bool IsRead(JournalEntry e) => e != null && SaveSystem.HasEvent(ReadEventId(e));
 
-    private static void MarkRead(JournalEntry e) { if (e != null) SaveSystem.MarkEvent(ReadEventId(e)); }
+    /// <summary>Raised the first time an entry is read (StoryToasts: "New journal entry").</summary>
+    public static event System.Action<JournalEntry> FirstRead;
+
+    private static void MarkRead(JournalEntry e)
+    {
+        if (e == null) return;
+        bool first = !IsRead(e);
+        SaveSystem.MarkEvent(ReadEventId(e));
+        if (first) FirstRead?.Invoke(e);
+    }
 
     /// <summary>Opens this stone's entry from the pause menu ("re-read this room's journal"), wherever the players are.</summary>
     public void OpenFromMenu()
@@ -102,6 +114,7 @@ public class JournalStone : MonoBehaviour, IInteractable
 
         withTip = ScriptableObject.CreateInstance<JournalEntry>();
         withTip.title = entry.title;
+        withTip.fieldNote = entry.fieldNote;
         withTip.pages.AddRange(entry.pages);
         if (withSketch)
             withTip.pages.Add(new JournalPage

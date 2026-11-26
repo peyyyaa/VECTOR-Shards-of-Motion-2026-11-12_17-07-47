@@ -1,27 +1,34 @@
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 /// <summary>
-/// The Motion Journal: a field notebook (Wren Alder's journal) that opens over the game when a player
-/// reads a Journal stone. Shows one page at a time: title ribbon, force diagram and margin notes (left page),
-/// Big Idea, Wren's notes, Look Closer formulas and a fun fact (right page). Empty sections are hidden.
+/// The Motion Journal: Wren Alder's field journal, opened over the paused game when a player reads a Journal stone
+/// (or from the pause menu / Objectives screen). One page of the entry at a time, laid out as a two-page spread:
+///   Left page:  Wren's field note (handwritten, top corner), "Field sketch": the hand-drawn force diagram (or the
+///               room sketch), its caption, and the two players' margin comments.
+///   Right page: the Big Idea on a pinned note, Wren's notes with a doodle in the margin, Look Closer (the formulas)
+///               on a darker torn scrap, and the fun fact as a handwritten aside.
+/// Empty sections are hidden.
 ///
-/// Controls while open (either player): TAP Interact = next page (closes on the last page),
-/// HOLD Interact = close from any page. Walking away also closes it (see JournalStone).
-/// The bottom bar shows both players' real Interact keys, page dots and a "hold to close" hint.
+/// While open the game is paused (MenuFreeze, keeping the players' controls for this menu) and the HUD menu bar hides.
+/// Controls (either player): TAP Interact = next page (closes on the last page), HOLD Interact = close,
+/// Esc / gamepad B = close. Mouse: the close button, and the side tabs (Quests, Items, Map, Settings) close the
+/// journal and open that screen.
 ///
-/// Feel: the book pops open from the spine; turning a page folds a blank page over the spine while
-/// the content fades; the diagram's arrows then grow out of the object one by one.
-///
-/// Part of the UI_Canvas prefab (built by Tools > Shards of Motion > Create UI Prefabs). Starts inactive.
-/// Animations use unscaled time.
+/// Feel: the book pops open; turning a page folds a blank page over the spine while the content fades; the force
+/// sketch then draws itself. Animations use unscaled time.
+/// Part of the UI_Canvas prefab (Tools > Shards of Motion > Create UI Prefabs; layout in JournalUIBuilder). Starts inactive.
 /// </summary>
 public class JournalPanel : MonoBehaviour
 {
     [Header("Text")]
     [SerializeField] private TMP_Text titleText;
+    [SerializeField] private TMP_Text fieldNoteText;
     [SerializeField] private TMP_Text bigIdeaText;
     [SerializeField] private TMP_Text notesText;
     [SerializeField] private TMP_Text lookCloserText;
@@ -36,28 +43,39 @@ public class JournalPanel : MonoBehaviour
     [SerializeField] private GameObject funFactRow;
     [SerializeField] private GameObject marginP1Row;
     [SerializeField] private GameObject marginP2Row;
+    [Tooltip("The 'Field sketch' heading and the area the diagram or room sketch is drawn in.")]
     [SerializeField] private GameObject diagramCard;
     [SerializeField] private ForceDiagramView diagram;
-    [Tooltip("Shows a page's sketch (e.g. Wren's room sketch) in the diagram card instead of a force diagram.")]
+    [Tooltip("Shows a page's sketch (e.g. Wren's room sketch) instead of a force diagram.")]
     [SerializeField] private Image sketchImage;
+    [SerializeField] private JournalDoodle doodle;
 
-    [Header("Pages")]
+    [Header("Book")]
     [SerializeField] private CanvasGroup group;
+    [Tooltip("The book itself (pops open); the dim overlay behind it stays put.")]
+    [SerializeField] private RectTransform book;
     [SerializeField] private CanvasGroup leftContent;
     [SerializeField] private CanvasGroup rightContent;
     [Tooltip("Blank page that folds over the spine when turning.")]
     [SerializeField] private RectTransform flap;
-    [SerializeField] private RectTransform pageCurl;
+
+    [Header("Mouse")]
+    [SerializeField] private Button closeButton;
+    [Tooltip("Side tabs, in order: Quests, Items, Map, Settings.")]
+    [SerializeField] private Button[] tabs = new Button[0];
+    [SerializeField] private HudMenuBar menu;
 
     [Header("Bottom bar")]
     [SerializeField] private Image[] dots = new Image[0];
+    [SerializeField] private Sprite dotOn;
+    [SerializeField] private Sprite dotOff;
     [SerializeField] private RectTransform[] keyBadges = new RectTransform[2];
     [SerializeField] private TMP_Text[] keyTexts = new TMP_Text[2];
     [SerializeField] private TMP_Text promptLabel;
     [SerializeField] private GameObject promptArrow;
     [SerializeField] private TMP_Text holdHint;
     [SerializeField] private Image holdFill;
-    [SerializeField] private float promptRight = 335f;
+    [SerializeField] private float promptRight = 840f;
 
     [Header("Timing")]
     [SerializeField] private float openTime = 0.3f;
@@ -66,8 +84,10 @@ public class JournalPanel : MonoBehaviour
     [Tooltip("Hold Interact this long to close the journal.")]
     [SerializeField] private float holdToClose = 0.5f;
 
-    private static readonly Color DotOn = new Color32(74, 47, 28, 255), DotOff = new Color32(74, 47, 28, 70);
-    private const float Spine = 20f; // half the gap between the pages
+    private const float Spine = 14f; // half the gap between the pages
+    private const string Mark = "<mark=#E8B24661>"; // watercolour-ish highlighter for <mark> in Notes
+    private const string LookCloserHeading = "<size=90%><color=#604624>LOOK CLOSER</color></size>\n";
+    private const float DotSpacing = 36f;
 
     private JournalEntry entry;
     private int page;
@@ -76,6 +96,8 @@ public class JournalPanel : MonoBehaviour
     private bool swapped = true;
     private float fadeTimer = float.MaxValue;
     private int openFrame = -1;
+    private bool frozeHere;
+    private bool listening;
     private PlayerInputReader[] readers = new PlayerInputReader[0];
     private readonly List<float> holdTimes = new List<float>();
     private readonly List<bool> tracking = new List<bool>();
@@ -87,12 +109,16 @@ public class JournalPanel : MonoBehaviour
 
     public void Open(JournalStone source, JournalEntry journalEntry)
     {
+        if (!listening) Listen();
+        if (!IsOpen) frozeHere = MenuFreeze.Freeze(keepControlsForMenu: true); // pause the game; Interact still reaches the journal
         Source = source;
         entry = journalEntry;
         page = 0;
         openFrame = Time.frameCount; // the press that opened the journal must not also turn the page
         FindReaders();
+        transform.SetAsLastSibling(); // above HUD made at run time (the shard counter); nothing else opens while it's up
         gameObject.SetActive(true);
+        EventSystem.current?.SetSelectedGameObject(null); // Enter (P2's Interact) must never "click" a button
 
         openTimer = 0f;
         turnTimer = float.MaxValue;
@@ -122,8 +148,9 @@ public class JournalPanel : MonoBehaviour
     {
         Source = null;
         entry = null;
-        transform.localScale = Vector3.one;
+        if (book != null) book.localScale = Vector3.one;
         gameObject.SetActive(false);
+        Unfreeze();
     }
 
     // Kept for older callers: shows a simple one-page entry.
@@ -134,6 +161,43 @@ public class JournalPanel : MonoBehaviour
         e.pages.Add(new JournalPage { notes = body });
         Open(source, e);
     }
+
+    private void Unfreeze()
+    {
+        if (!frozeHere) return;
+        frozeHere = false;
+        MenuFreeze.Unfreeze();
+    }
+
+    private void OnDisable()
+    {
+        if (IsOpen) { Source = null; entry = null; }
+        Unfreeze(); // never leave the game paused (scene change, panel destroyed)
+    }
+
+    // ------------------------------------------------------------------ mouse
+
+    private void Listen()
+    {
+        listening = true;
+        if (closeButton != null) closeButton.onClick.AddListener(() => { Deselect(); Hide(); });
+        for (int i = 0; i < tabs.Length; i++)
+        {
+            if (tabs[i] == null) continue;
+            HudMenuBar.Screen screen = (HudMenuBar.Screen)i;
+            tabs[i].onClick.AddListener(() => OpenTab(screen));
+        }
+    }
+
+    // A side tab: close the journal (which unpauses), then open that screen (which pauses again).
+    private void OpenTab(HudMenuBar.Screen screen)
+    {
+        Deselect();
+        Hide();
+        if (menu != null) menu.OpenScreen(screen);
+    }
+
+    private static void Deselect() => EventSystem.current?.SetSelectedGameObject(null);
 
     // ------------------------------------------------------------------ per frame
 
@@ -146,16 +210,18 @@ public class JournalPanel : MonoBehaviour
         if (turnTimer < turnTime) { turnTimer += dt; ApplyTurn(); }
         if (fadeTimer < contentFadeTime) { fadeTimer += dt; SetContentAlpha(Mathf.Clamp01(fadeTimer / contentFadeTime)); }
 
-        if (pageCurl != null) // the folded corner wiggles while there's another page
-        {
-            float s = HasNextPage ? 1f + 0.08f * Mathf.Max(0f, Mathf.Sin(Time.unscaledTime * 5f)) : 1f;
-            pageCurl.localScale = new Vector3(s, s, 1f);
-        }
-
+        if (Time.frameCount != openFrame && BackPressed()) { Hide(); return; }
         ReadInput(dt);
     }
 
+    private static bool BackPressed()
+    {
+        return (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+               || Gamepad.all.Any(g => g.buttonEast.wasPressedThisFrame || g.startButton.wasPressedThisFrame);
+    }
+
     // Tap (press and release before Hold To Close) = next page; hold = close. Either player.
+    // Reads the Menu values: gameplay input is suspended while the journal pauses the game.
     private void ReadInput(float dt)
     {
         float longest = 0f;
@@ -163,10 +229,10 @@ public class JournalPanel : MonoBehaviour
         {
             PlayerInputReader r = readers[i];
             if (r == null) continue;
-            if (r.InteractPressedThisFrame && Time.frameCount != openFrame) { tracking[i] = true; holdTimes[i] = 0f; }
+            if (r.MenuGrabPressedThisFrame && Time.frameCount != openFrame) { tracking[i] = true; holdTimes[i] = 0f; }
             if (!tracking[i]) continue;
 
-            if (r.InteractHeld)
+            if (r.MenuGrabHeld)
             {
                 holdTimes[i] += dt;
                 if (holdTimes[i] >= holdToClose) { Hide(); return; }
@@ -191,10 +257,10 @@ public class JournalPanel : MonoBehaviour
 
     private void ApplyOpen(float t)
     {
-        // Pops open from the spine: width overshoots slightly, then settles.
+        // Pops open from the spine: width overshoots slightly, then settles. The dim behind just fades in.
         float x = Mathf.LerpUnclamped(0.25f, 1f, BackOut(t));
         float y = Mathf.Lerp(0.92f, 1f, Mathf.SmoothStep(0f, 1f, t));
-        transform.localScale = new Vector3(x, y, 1f);
+        if (book != null) book.localScale = new Vector3(x, y, 1f);
         if (group != null) group.alpha = Mathf.Clamp01(t * 2.5f);
     }
 
@@ -233,7 +299,7 @@ public class JournalPanel : MonoBehaviour
     private void SetFlap(Vector2 pivot, float x, float scaleX)
     {
         flap.pivot = pivot;
-        flap.anchoredPosition = new Vector2(x, 0f);
+        flap.anchoredPosition = new Vector2(x, flap.anchoredPosition.y);
         flap.localScale = new Vector3(Mathf.Max(0.001f, scaleX), 1f, 1f);
         Image img = flap.GetComponent<Image>();
         if (img != null) img.color = Color.Lerp(new Color(0.78f, 0.74f, 0.68f), Color.white, scaleX); // darker when edge-on
@@ -258,43 +324,47 @@ public class JournalPanel : MonoBehaviour
     {
         JournalPage p = entry.pages.Count > 0 ? entry.pages[Mathf.Clamp(page, 0, entry.pages.Count - 1)] : new JournalPage();
         Set(titleText, entry.title);
+        Set(fieldNoteText, entry.fieldNote, fieldNoteText != null ? fieldNoteText.gameObject : null);
         Set(bigIdeaText, p.bigIdea, bigIdeaCard);
-        Set(notesText, p.notes);
+        Set(notesText, p.notes != null ? p.notes.Replace("<mark>", Mark) : null);
         Set(lookCloserText, p.lookCloser, lookCloserCard);
+        if (!string.IsNullOrWhiteSpace(p.lookCloser)) lookCloserText.text = LookCloserHeading + p.lookCloser; // one block, centred on the scrap
         Set(funFactText, p.funFact, funFactRow);
         Set(marginP1Text, p.marginP1, marginP1Row);
         Set(marginP2Text, p.marginP2, marginP2Row);
         Set(captionText, p.diagram != null ? p.diagram.caption : "");
         bool hasSketch = p.sketch != null && sketchImage != null;
         if (diagramCard != null) diagramCard.SetActive(hasSketch || (p.diagram != null && p.diagram.show));
-        if (diagram != null) diagram.Draw(hasSketch ? null : p.diagram, diagramDelay);
+        if (diagram != null) diagram.Draw(hasSketch ? null : p.diagram, diagramDelay, p.sketchNote);
         if (sketchImage != null)
         {
             sketchImage.gameObject.SetActive(hasSketch);
             if (hasSketch) sketchImage.sprite = p.sketch;
         }
+        if (doodle != null) doodle.Draw(p.doodle, p.doodleNote, page);
 
         int count = Mathf.Max(1, entry.pages.Count);
         for (int i = 0; i < dots.Length; i++)
         {
             if (dots[i] == null) continue;
             dots[i].gameObject.SetActive(count > 1 && i < count);
-            dots[i].color = i == page ? DotOn : DotOff;
+            dots[i].sprite = i == page ? dotOn : dotOff;
+            RectTransform dr = dots[i].rectTransform; // centred under the spine, whatever the page count
+            dr.anchoredPosition = new Vector2((i - (Mathf.Min(count, dots.Length) - 1) * 0.5f) * DotSpacing, dr.anchoredPosition.y);
         }
         LayoutBottomBar();
     }
 
-    // Right-aligned: [P1 key] [P2 key]  Next page ▸   (or "Close" on the last page)
+    // Right-aligned under the book: [P1 key] [P2 key]  Next page ▸   (or "Close" on the last page)
     private void LayoutBottomBar()
     {
         bool more = HasNextPage;
-        if (pageCurl != null) pageCurl.gameObject.SetActive(more);
         if (holdHint != null) holdHint.gameObject.SetActive(more);
         if (promptArrow != null) promptArrow.SetActive(more);
         if (promptLabel == null) return;
 
         promptLabel.text = more ? "Next page" : "Close";
-        float x = promptRight - (more ? 32f : 0f);
+        float x = promptRight - (more ? 30f : 0f);
         float w = promptLabel.GetPreferredValues(promptLabel.text).x;
         RectTransform lr = promptLabel.rectTransform;
         lr.sizeDelta = new Vector2(w + 4f, lr.sizeDelta.y);
@@ -309,7 +379,7 @@ public class JournalPanel : MonoBehaviour
             badge.gameObject.SetActive(r != null);
             if (r == null || keyTexts[i] == null) continue;
             keyTexts[i].text = r.InteractDisplayName;
-            float bw = Mathf.Max(44f, keyTexts[i].GetPreferredValues(keyTexts[i].text).x + 30f);
+            float bw = Mathf.Max(44f, keyTexts[i].GetPreferredValues(keyTexts[i].text).x + 26f);
             badge.sizeDelta = new Vector2(bw, badge.sizeDelta.y);
             badge.anchoredPosition = new Vector2(x, badge.anchoredPosition.y);
             x -= bw + 8f;
@@ -340,24 +410,36 @@ public class JournalPanel : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    public void EditorSetup(TMP_Text title, TMP_Text bigIdea, TMP_Text notes, TMP_Text lookCloser, TMP_Text funFact,
-        TMP_Text marginP1, TMP_Text marginP2, TMP_Text caption,
-        GameObject bigIdeaSection, GameObject lookCloserSection, GameObject funFactSection,
-        GameObject marginP1Section, GameObject marginP2Section, GameObject diagramSection, ForceDiagramView diagramView,
-        CanvasGroup canvasGroup, CanvasGroup left, CanvasGroup right, RectTransform flapPage, RectTransform curl)
+    public void EditorSetupText(TMP_Text title, TMP_Text fieldNote, TMP_Text bigIdea, TMP_Text notes, TMP_Text lookCloser, TMP_Text funFact,
+        TMP_Text marginP1, TMP_Text marginP2, TMP_Text caption)
     {
-        titleText = title; bigIdeaText = bigIdea; notesText = notes; lookCloserText = lookCloser; funFactText = funFact;
-        marginP1Text = marginP1; marginP2Text = marginP2; captionText = caption;
-        bigIdeaCard = bigIdeaSection; lookCloserCard = lookCloserSection; funFactRow = funFactSection;
-        marginP1Row = marginP1Section; marginP2Row = marginP2Section; diagramCard = diagramSection; diagram = diagramView;
-        group = canvasGroup; leftContent = left; rightContent = right; flap = flapPage; pageCurl = curl;
+        titleText = title; fieldNoteText = fieldNote; bigIdeaText = bigIdea; notesText = notes; lookCloserText = lookCloser;
+        funFactText = funFact; marginP1Text = marginP1; marginP2Text = marginP2; captionText = caption;
     }
 
-    public void EditorSetupSketch(Image sketch) => sketchImage = sketch;
-
-    public void EditorSetupBar(Image[] pageDots, RectTransform[] badges, TMP_Text[] keys, TMP_Text label, GameObject arrow, TMP_Text hint, Image fill)
+    public void EditorSetupSections(GameObject bigIdeaSection, GameObject lookCloserSection, GameObject funFactSection,
+        GameObject marginP1Section, GameObject marginP2Section, GameObject diagramSection, ForceDiagramView diagramView,
+        Image sketch, JournalDoodle pageDoodle)
     {
-        dots = pageDots; keyBadges = badges; keyTexts = keys; promptLabel = label; promptArrow = arrow; holdHint = hint; holdFill = fill;
+        bigIdeaCard = bigIdeaSection; lookCloserCard = lookCloserSection; funFactRow = funFactSection;
+        marginP1Row = marginP1Section; marginP2Row = marginP2Section; diagramCard = diagramSection; diagram = diagramView;
+        sketchImage = sketch; doodle = pageDoodle;
+    }
+
+    public void EditorSetupBook(CanvasGroup canvasGroup, RectTransform bookRect, CanvasGroup left, CanvasGroup right, RectTransform flapPage,
+        Button close, Button[] sideTabs)
+    {
+        group = canvasGroup; book = bookRect; leftContent = left; rightContent = right; flap = flapPage;
+        closeButton = close; tabs = sideTabs;
+    }
+
+    public void EditorSetupMenu(HudMenuBar hudMenu) => menu = hudMenu;
+
+    public void EditorSetupBar(Image[] pageDots, Sprite on, Sprite off, RectTransform[] badges, TMP_Text[] keys, TMP_Text label,
+        GameObject arrow, TMP_Text hint, Image fill, float right)
+    {
+        dots = pageDots; dotOn = on; dotOff = off; keyBadges = badges; keyTexts = keys; promptLabel = label;
+        promptArrow = arrow; holdHint = hint; holdFill = fill; promptRight = right;
     }
 #endif
 }

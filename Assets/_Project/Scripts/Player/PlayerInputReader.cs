@@ -54,6 +54,9 @@ public class PlayerInputReader : MonoBehaviour
     /// <summary>This player's Interact key/button, for menus ("grab"), even while gameplay is suspended.</summary>
     public bool MenuGrabPressedThisFrame => Ready() && interact.WasPressedThisFrame();
 
+    /// <summary>This player's Interact key/button is down, for menus (the journal's hold-to-close), even while gameplay is suspended.</summary>
+    public bool MenuGrabHeld => Ready() && interact.IsPressed();
+
     private bool Gameplay() => !GameplaySuspended && Ready();
 
     /// <summary>The Interact key/button for THIS player's controls (e.g., "E", "Enter", "Y"), for prompts.</summary>
@@ -61,6 +64,9 @@ public class PlayerInputReader : MonoBehaviour
 
     /// <summary>The Jump key/button for THIS player's controls (e.g., "W", "Up Arrow", "A"), for hints.</summary>
     public string JumpDisplayName => DisplayName(jump, "Jump");
+
+    /// <summary>The Ability key/button for THIS player's controls, for hints (the player cards).</summary>
+    public string AbilityDisplayName => DisplayName(ability, "Ability");
 
     private string DisplayName(InputAction action, string fallback)
     {
