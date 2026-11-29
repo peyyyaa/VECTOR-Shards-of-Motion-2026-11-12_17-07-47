@@ -42,6 +42,7 @@ public static class Room1VisualPass
             Debug.LogError("Room 1 Visual Pass: run Tools > Shards of Motion > Recolor > Build All first.");
             return;
         }
+        if (!ForestDecor.Ensure()) { Debug.LogError("Room 1 Visual Pass: tree art is missing (see above). Nothing was changed."); return; }
 
         GameObject root = PrefabUtility.LoadPrefabContents(RoomPrefab);
         try
@@ -208,6 +209,18 @@ public static class Room1VisualPass
         Hanging(decor, "TX Village Props - Grass 07", 3.7f, 0.0f);                     // under the float ledge
         Prop(decor, village, "TX Village Props - Rock 02", 8.6f, -4.5f, "Props", 0);
         Prop(decor, village, "TX Village Props - Rock 03", -2.2f, -4.5f, "Props", 0);
+
+        // Trees in depth (ForestDecor). Far: pale pines in front of the painting, bases hidden by the floor.
+        Color far = new Color(0.92f, 0.97f, 1f), mid = new Color(0.9f, 0.95f, 0.95f);
+        ForestDecor.Far(decor, ForestDecor.XL, -6.6f, -5.1f, far);            // behind the perch
+        ForestDecor.Far(decor, ForestDecor.Dead, -2.8f, -5.1f, far);          // bare trunk between the lift and the shrine
+        ForestDecor.Far(decor, ForestDecor.L, 1.9f, -5.1f, far, flip: true);  // behind the crate ledge
+        ForestDecor.Far(decor, ForestDecor.M, 7.0f, -5.1f, far);              // behind the gate
+        // Mid: darker pines behind the start and the exit.
+        ForestDecor.Mid(decor, ForestDecor.XS, -8.0f, -4.6f, mid);            // under the perch, behind the start
+        ForestDecor.Mid(decor, ForestDecor.M, 8.6f, -4.6f, mid);              // past the gate, by the doorway
+        // Near: a dark crown over the top-right corner (above the gate: nothing to read up there).
+        ForestDecor.NearCrown(decor, 1.6f, new Color(0.8f, 0.9f, 0.92f));
         // Banner on its own post (Banner Pillar) near the exit, instead of hanging on a wall.
         SpriteRenderer post = Prop(decor, village, "TX Village Props - Banner Pillar", 6.9f, -4.5f, "Props", -2);
         SpriteRenderer banner = Visual(decor, "Banner", forest["TX Village Props - Banner"], "Props", -1, false);

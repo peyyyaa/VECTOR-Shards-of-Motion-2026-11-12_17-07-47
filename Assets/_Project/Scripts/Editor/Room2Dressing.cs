@@ -15,8 +15,20 @@ public static class Room2Dressing
     [MenuItem("Tools/Shards of Motion/Room 2/2. Apply Visual Pass")]
     public static void Apply()
     {
+        if (!ForestDecor.Ensure()) { Debug.LogError("Room 2 visuals: tree art is missing (see above). Nothing was changed."); return; }
         bool ok = RoomDresser.Dress(Room2Path, ctx =>
         {
+            // Trees in depth (ForestDecor). Far: pale pines in front of the painting, bases hidden by the floor.
+            Color far = new Color(0.9f, 0.95f, 0.98f), mid = new Color(0.87f, 0.92f, 0.94f);
+            ForestDecor.Far(ctx.Decor, ForestDecor.M, -8.6f, -5.1f, far);              // behind the niche
+            ForestDecor.Far(ctx.Decor, ForestDecor.XL, -5.4f, -5.1f, far);             // behind the steps
+            ForestDecor.Far(ctx.Decor, ForestDecor.L, 1.4f, -5.1f, far, flip: true);   // behind the 25 N and 55 N scales
+            ForestDecor.Far(ctx.Decor, ForestDecor.Dead, 5.2f, -5.1f, far);            // bare trunk by the lamp
+            // Mid: one darker pine rising out of the acid pit (its base is under the acid).
+            ForestDecor.Mid(ctx.Decor, ForestDecor.S, 7.4f, -5.0f, mid);
+            // Near: a dark crown over the top-right corner, in front of the wall above the gate (gate top is 1.5).
+            ForestDecor.NearCrown(ctx.Decor, 1.6f, new Color(0.8f, 0.9f, 0.92f));
+
             // Background (darkened Village props, behind the play space): the old testing hall's furniture.
             // No crates back here, so nobody mistakes them for the real ones.
             ctx.BackProp("TX Village Props - Billboard", -7.4f, -4.5f);          // notice board behind the test scale
