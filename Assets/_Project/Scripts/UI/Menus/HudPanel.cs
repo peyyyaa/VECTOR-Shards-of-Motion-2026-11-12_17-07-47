@@ -33,8 +33,12 @@ public abstract class HudPanel : MonoBehaviour
         gameObject.SetActive(true);
         openedAt = Time.unscaledTime;
         Refresh();
-        EventSystem.current?.SetSelectedGameObject(close.gameObject);
+        EventSystem.current?.SetSelectedGameObject(null); // so reopening on the same object still sends Select
+        EventSystem.current?.SetSelectedGameObject(FirstSelection != null ? FirstSelection.gameObject : close.gameObject);
     }
+
+    /// <summary>What is selected when the panel opens (default: Close).</summary>
+    protected virtual Selectable FirstSelection => close;
 
     public void Close()
     {

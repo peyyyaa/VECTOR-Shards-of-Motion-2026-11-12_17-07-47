@@ -64,7 +64,7 @@ public static class JournalArt
         accent = PaperMenuBuilder.EnsureTheme().accent;
         string accentKey = ColorUtility.ToHtmlStringRGB(accent);
         bool accentChanged = EditorPrefs.GetString(AccentPref, "") != accentKey;   // art was drawn with another accent
-        if (!redraw && !accentChanged && Get("J_TipLabel") != null && Get("J_PageL") != null && Get("J_Button") != null && Get("M_Pad") != null && Get("M_MapScroll") != null && Get("M_MapTick") != null && Get("M_PanelFund") != null && Get("M_PanelEngine") != null) return true;
+        if (!redraw && !accentChanged && Get("J_TipLabel") != null && Get("J_PageL") != null && Get("J_Button") != null && Get("M_Pad") != null && Get("M_MapScroll") != null && Get("M_MapTick") != null && Get("M_PanelFund") != null && Get("M_PanelEngine") != null && Get("M_PanelInventory") != null) return true;
         EditorPrefs.SetString(AccentPref, accentKey);
         Directory.CreateDirectory(Folder);
         try
@@ -104,6 +104,7 @@ public static class JournalArt
             Save("M_PanelSettings", PaperPanel(SettingsPanelW, SettingsPanelH), TopLeft);
             Save("M_PanelFund", PaperPanel(FundPanelW, FundPanelH), TopLeft); // Village Fund ledger (PaperMenuBuilder.Fund)
             Save("M_PanelEngine", PaperPanel(EnginePanelW, EnginePanelH), TopLeft); // engine assembly screen (EngineAssemblyBuilder)
+            Save("M_PanelInventory", PaperPanel(InventoryPanelW, InventoryPanelH), TopLeft); // inventory (PaperMenuBuilder.Inventory)
             (Px green, Vector4 gb) = Block(true);
             (Px creamBlock, Vector4 cb) = Block(false);
             Save("M_BlockGreen", green, Center, gb);
@@ -270,7 +271,7 @@ public static class JournalArt
     // ------------------------------------------------------------------ menu pieces (Pause, Settings)
 
     public const int PausePanelW = 330, PausePanelH = 300, SettingsPanelW = 620, SettingsPanelH = 340, FundPanelW = 560, FundPanelH = 350,
-        EnginePanelW = 750, EnginePanelH = 480;
+        EnginePanelW = 750, EnginePanelH = 480, InventoryPanelW = 560, InventoryPanelH = 330;
     public const int MapPanelW = 880, MapPanelH = 450, MapSheetW = 608, MapSheetH = 384, MapCardW = 220;
 
     // A small paper name banner with notched ends (cream, brown outline), 9-sliced so it fits any name.

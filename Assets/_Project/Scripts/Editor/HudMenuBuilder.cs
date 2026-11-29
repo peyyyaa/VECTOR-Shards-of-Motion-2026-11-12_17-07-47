@@ -162,38 +162,6 @@ public static class HudMenuBuilder
                 notFound = "Still bound deep in the Heart of the Forest." },
         };
 
-        RectTransform root = MenuUIBuilder.Fullscreen(canvas, "InventoryPanel", new Color(0f, 0f, 0f, 0.55f));
-        RectTransform card = MenuUIBuilder.Card(root, "Card", Vector2.zero, new Vector2(1180f, 860f), "UI_Page");
-        MenuUIBuilder.Text(card, "Heading", "Inventory", 54f, MenuUIBuilder.Green, new Vector2(0f, 380f), new Vector2(600f, 70f));
-        MenuUIBuilder.Text(card, "Collectibles", "COLLECTIBLES", 26f, MenuUIBuilder.Green, new Vector2(0f, 318f), new Vector2(1060f, 34f), TextAlignmentOptions.Left);
-        MenuUIBuilder.Text(card, "Key Items", "KEY ITEMS", 26f, MenuUIBuilder.Green, new Vector2(0f, 178f), new Vector2(1060f, 34f), TextAlignmentOptions.Left);
-
-        float[] rowY = { 250f, 108f, 4f, -100f, -204f };
-        InventoryPanel.Row[] rows = new InventoryPanel.Row[rowY.Length];
-        for (int i = 0; i < rowY.Length; i++) rows[i] = ItemRow(card, $"Item {i + 1}", rowY[i]);
-
-        TMP_Text empty = MenuUIBuilder.Text(card, "Empty", "Your satchel is empty. Motion Shards and machine parts you find will appear here.",
-            26f, InkSoft, new Vector2(0f, -290f), new Vector2(1060f, 40f));
-        Button close = MenuUIBuilder.Button(card, "Close", "Close", new Vector2(0f, -375f), 260f);
-
-        InventoryPanel panel = root.gameObject.AddComponent<InventoryPanel>();
-        panel.EditorSetup(map, items, rows, empty, close);
-        root.gameObject.SetActive(false);
-        return panel;
-    }
-
-    // One row: a note card with the icon (72 px), name, one or two lines of description, and a count on the right.
-    private static InventoryPanel.Row ItemRow(RectTransform card, string name, float y)
-    {
-        RectTransform row = MenuUIBuilder.Card(card, name, new Vector2(0f, y), new Vector2(1060f, 98f));
-        RectTransform iconRt = MenuUIBuilder.Rect(row, "Icon", new Vector2(-470f, 0f), new Vector2(72f, 72f));
-        Image icon = iconRt.gameObject.AddComponent<Image>();
-        icon.preserveAspect = true;
-        icon.raycastTarget = false;
-        TMP_Text title = MenuUIBuilder.Text(row, "Name", "", 32f, MenuUIBuilder.Ink, new Vector2(-30f, 22f), new Vector2(800f, 38f), TextAlignmentOptions.Left);
-        TMP_Text detail = MenuUIBuilder.Text(row, "Detail", "", 22f, InkSoft, new Vector2(-30f, -16f), new Vector2(800f, 50f), TextAlignmentOptions.TopLeft);
-        detail.textWrappingMode = TextWrappingModes.Normal;
-        TMP_Text count = MenuUIBuilder.Text(row, "Count", "", 38f, MenuUIBuilder.Green, new Vector2(445f, 0f), new Vector2(120f, 50f), TextAlignmentOptions.Right);
-        return new InventoryPanel.Row { icon = icon, name = title, detail = detail, count = count };
+        return PaperMenuBuilder.Inventory(canvas, map, items); // grid + detail card in the Settings style
     }
 }

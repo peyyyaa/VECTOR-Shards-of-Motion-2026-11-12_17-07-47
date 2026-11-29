@@ -173,6 +173,78 @@ public static class PaperMenuBuilder
         return t;
     }
 
+    // ==================================================================== Inventory
+
+    /// <summary>
+    /// The Inventory in the Settings style: framed card, "Inventory" on the title ribbon, the close X, key hints under the
+    /// card. Left: a 3 x 2 grid of cream holders, one per item (focus ring + cursor when selected; the sixth stays empty).
+    /// Right: the detail card for the selected item. InventoryPanel fills it in from the save.
+    /// </summary>
+    public static InventoryPanel Inventory(Transform canvas, RegionMapData map, InventoryPanel.Item[] items)
+    {
+        Prepare();
+        RectTransform root = MenuUIBuilder.Fullscreen(canvas, "InventoryPanel", (Color)Dim);
+        int w = JournalArt.InventoryPanelW, h = JournalArt.InventoryPanelH;
+        RectTransform card = Card(root, w, h, "M_PanelInventory");
+        Title(card, "Inventory", h);
+
+        Image closeBg = Img(card, "Close", JournalArt.Get("J_CloseBg"), new Vector2(w - 24f, h - 28f), null);
+        closeBg.raycastTarget = true;
+        Img(closeBg.rectTransform, "X", JournalArt.Get("J_CloseX"), Vector2.zero, null);
+        Button close = closeBg.gameObject.AddComponent<Button>();
+        close.navigation = new Navigation { mode = Navigation.Mode.None };
+
+        // ---- grid: 3 x 2 holders
+        Txt(card, "Satchel", "Satchel", 26f, theme.accentText, new Vector2(-513f, 160f), new Vector2(190f, 34f), TextAlignmentOptions.MidlineLeft,
+            new Vector2(0f, 0.5f), new Vector2(-513f, 160f)); // just above the grid, left of the title ribbon
+        const float cell = 150f, gap = 18f;
+        InventoryPanel.Slot[] slots = new InventoryPanel.Slot[items.Length];
+        for (int i = 0; i < 6; i++)
+        {
+            Vector2 pos = new Vector2(-270f + (i % 3 - 1) * (cell + gap), 60f - (i / 3) * (cell + gap)); // the grid sits in the middle of the card
+            if (i >= items.Length)
+            {
+                Image empty = Img(card, "Holder_Empty", JournalArt.Get("M_BlockCream"), pos, new Vector2(cell, cell));
+                empty.type = Image.Type.Sliced;
+                empty.color = new Color(1f, 1f, 1f, 0.45f);
+                continue;
+            }
+            Button b = Block(card, "Holder_" + items[i].name, "", pos, new Vector2(cell, cell), false, 22f, Ink, out TMP_Text unused);
+            unused.gameObject.SetActive(false);
+            b.navigation = new Navigation { mode = Navigation.Mode.Automatic };
+            Image icon = Img((RectTransform)b.transform, "Icon", items[i].icon, new Vector2(0f, 6f), new Vector2(96f, 96f));
+            icon.preserveAspect = true;
+            TMP_Text count = Txt((RectTransform)b.transform, "Count", "", 30f, Ink, new Vector2(30f, -50f), new Vector2(76f, 32f), TextAlignmentOptions.Right); // inside the corner
+            slots[i] = new InventoryPanel.Slot { button = b, icon = icon, count = count };
+        }
+        TMP_Text emptyNote = Txt(card, "Empty", "Your satchel is empty. Shards and machine parts you find go here.", 22f, Soft,
+            new Vector2(-270f, -228f), new Vector2(500f, 30f));
+        emptyNote.enableAutoSizing = true; emptyNote.fontSizeMax = 22f; emptyNote.fontSizeMin = 16f;
+
+        // ---- detail card (right)
+        Image mat = Img(card, "Detail", null, new Vector2(290f, -50f), new Vector2(440f, 450f));
+        mat.color = new Color32(186, 160, 118, 70);
+        Image detailIcon = Img(card, "Detail Icon", null, new Vector2(290f, 92f), new Vector2(130f, 130f));
+        detailIcon.preserveAspect = true;
+        TMP_Text detailName = Txt(card, "Detail Name", "", 40f, Ink, new Vector2(290f, 2f), new Vector2(400f, 48f));
+        detailName.enableAutoSizing = true; detailName.fontSizeMax = 40f; detailName.fontSizeMin = 26f;
+        TMP_Text detailStatus = Txt(card, "Detail Status", "", 26f, theme.accentText, new Vector2(290f, -36f), new Vector2(400f, 32f));
+        Image divider = Img(card, "Detail Divider", null, new Vector2(290f, -62f), new Vector2(320f, 2f));
+        divider.color = new Color(Soft.r / 255f, Soft.g / 255f, Soft.b / 255f, 0.4f);
+        TMP_Text detailText = Txt(card, "Detail Text", "", 24f, Soft, new Vector2(290f, -168f), new Vector2(390f, 190f), TextAlignmentOptions.Top); // from the divider to the bottom
+        detailText.textWrappingMode = TextWrappingModes.Normal;
+        detailText.enableAutoSizing = true; detailText.fontSizeMax = 24f; detailText.fontSizeMin = 18f;
+        detailText.lineSpacing = 10f; // a little air between lines
+
+        Footer(card, -h - 56f, new[] { ("↑ ↓ ← →", "look"), ("Esc / B", "close") });
+
+        InventoryPanel panel = root.gameObject.AddComponent<InventoryPanel>();
+        panel.EditorSetup(map, items, new InventoryPanel.Row[0], emptyNote, close);
+        panel.EditorSetupGrid(slots, detailIcon, detailName, detailStatus, detailText);
+        root.gameObject.SetActive(false);
+        return panel;
+    }
+
     // ==================================================================== Village Fund (Bram's ledger)
 
     private const string ShardSprite = "Assets/_Project/Art/Sprites/Props/SP_MotionShard.png";

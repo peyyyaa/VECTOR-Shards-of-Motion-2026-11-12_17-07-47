@@ -1,8 +1,8 @@
 # UI & Menu Plan — The Little Laws
 
 How the game's menus and HUD are organised and how they share one visual identity. **Last updated: Nov 29.**
-Built and committed: Journal (Notes, Quests), Pause, Settings, Title screen, Map, the in-game HUD. Still to restyle:
-Inventory and the screens in section 5, which weren't part of the first plan.
+Built and committed: every screen in this plan (Journal, Pause, Settings, Title, Map, game HUD, Inventory) and the
+screens in section 5. Nothing left to restyle.
 
 ## 1. Menu structure
 
@@ -14,7 +14,7 @@ Inventory and the screens in section 5, which weren't part of the first plan.
 | ↳ Profile / Achievements | Milestones, accomplishments, things earned or unlocked | Book spread | **Dropped** (Nov 29) |
 | **Map** | The region map (Keeper's map) | Standalone map screen, **not** in the book: painted map + side card (concept A) | Built |
 | **Settings** | Sound, Display, Controls, Game (Wren's tips) | Standalone panel: **sidebar of four categories + content pane** | Built (`9c1ac8e`; title screen `5fba093`) |
-| **Inventory** | Items carried (Motion Shards, machine parts, key items) | Standalone interface | Planned, **last and first to cut** (old panel works) |
+| **Inventory** | Items carried (Motion Shards, machine parts, key items) | Standalone interface: Settings-style card, 3 × 2 grid of holders + detail card | Built (PaperMenuBuilder.Inventory) |
 | **Pause** | Resume, restart room, journal, map, settings, return to village, quit | **Compact centred panel in grouped tiers** (see below) | Built (`9c1ac8e`) |
 | **Game HUD** | Minimap, quest tracker, menu icons, ability medallions | Floating overlay, no paper (see section 2) | Built (`ea994e1`) |
 
