@@ -24,6 +24,8 @@ using UnityEngine.SceneManagement;
 ///     Room 8 part 2 (until the engine is awake). Adds a Cutscene_EngineHall trigger.
 ///   Cutscenes > Build First Part (Region 1): "A Piece of the Machine", played when the save's first machine part is
 ///     picked up (any room). Adds a Cutscene_FirstPart trigger.
+///   Cutscenes > Build Into the Ruins (Region 1): "The Shattered Grounds", a wordless pan across Room 1 the first time
+///     the players are there (after its title banner). Adds a Cutscene_IntoTheRuins trigger.
 ///   Dev > Cutscenes > Play Selected Cutscene (Play mode): plays the Cutscene asset selected in the Project window now,
 ///     whatever the save says (to review staging without replaying the puzzle).
 /// </summary>
@@ -142,6 +144,73 @@ public static class CutsceneTool
     private const string GreatShardPath = Folder + "/GreatShard.asset";
     private const string EngineHallPath = Folder + "/EngineHall.asset";
     private const string FirstPartPath = Folder + "/FirstPart.asset";
+    private const string IntoTheRuinsPath = Folder + "/IntoTheRuins.asset";
+
+    [MenuItem("Tools/Shards of Motion/Cutscenes/Build Into the Ruins (Region 1)")]
+    public static void BuildIntoTheRuins()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.name != "Region1_ShatteredGrounds")
+        {
+            Debug.LogError("Cutscenes: open the Region1_ShatteredGrounds scene first (the scene plays in Room 1). Nothing was changed.");
+            return;
+        }
+        foreach (string n in new[] { "Shard_Float", "Shard_Ledge", "Shard_Roof", "Journal_Room01" })
+            if (GameObject.Find(n) == null) Debug.LogWarning($"Cutscenes: '{n}' not found in Room 1: its glint will show at the room's centre.");
+        Cutscene c = LoadOrCreate(IntoTheRuinsPath);
+        c.seenEvent = "cutscene_into_the_ruins";
+        c.steps = IntoTheRuinsSteps();
+        EditorUtility.SetDirty(c);
+        AssetDatabase.SaveAssets();
+        // The first time the players are in Room 1, after its title banner (about 3.8 s).
+        AddTrigger(scene, "Cutscene_IntoTheRuins").EditorSetup(c, "", 3.8f, entering: "R1_Room01");
+        Selection.activeObject = c;
+        Debug.Log("Cutscenes: Into the Ruins is built (" + IntoTheRuinsPath + ") with its trigger in the Region 1 scene. SAVE THE SCENE (Ctrl+S). " +
+                  "To review it: Play From Room > Room 1, select the asset, Dev > Cutscenes > Play Selected Cutscene (Play mode).");
+    }
+
+    // "The Shattered Grounds" (Docs/Cutscene_Outline.md, scene 2), no words: a slow pan right to left across Room 1, each
+    // shard glinting as the camera passes (the floating one, the ledge, then high in the roof corner), then down to Wren's
+    // journal stone by the entrance, which pulses twice. Room 1: shards at (3.9, 1.1), (0.8, -0.4) and (-8.4, 3.25), the
+    // stone at (-8.7, -4.2); at zoom 2 the camera stays within x -5..5, y -2.8..2.8.
+    private static List<Cutscene.Step> IntoTheRuinsSteps()
+    {
+        Color warm = new Color(1f, 0.85f, 0.55f);
+        List<Cutscene.Step> steps = new List<Cutscene.Step>
+        {
+            Step(Cutscene.StepType.Letterbox, 0.6f, flag: true),
+            Step(Cutscene.StepType.Camera, 0f, point: new Vector2(4.6f, 0.7f), value: 2f),
+            Step(Cutscene.StepType.Camera, 4.2f, point: new Vector2(0.4f, -0.3f), value: 2f, wait: false),
+            Step(Cutscene.StepType.Wait, 0.7f),
+        };
+        steps.AddRange(Glint("Glint_Float", "Shard_Float", Cyan));
+        steps.Add(Step(Cutscene.StepType.Wait, 1.6f));
+        steps.AddRange(Glint("Glint_Ledge", "Shard_Ledge", Cyan));
+        steps.Add(Step(Cutscene.StepType.Wait, 0.6f));
+        // Up into the roof corner.
+        steps.Add(Step(Cutscene.StepType.Camera, 3f, point: new Vector2(-5f, 2.5f), value: 2f));
+        steps.AddRange(Glint("Glint_Roof", "Shard_Roof", Cyan));
+        steps.Add(Step(Cutscene.StepType.Wait, 0.5f));
+        // Down to the journal stone: it pulses twice.
+        steps.Add(Step(Cutscene.StepType.Camera, 2.4f, point: new Vector2(-5f, -2.8f), value: 2f));
+        for (int i = 0; i < 2; i++)
+        {
+            steps.Add(Step(Cutscene.StepType.Light, 0.45f, target: "Stone", point: new Vector2(0f, 0.6f), value: 1.8f, count: 3, color: warm, anchor: "Journal_Room01"));
+            steps.Add(Step(Cutscene.StepType.Light, 0.7f, target: "Stone", point: new Vector2(0f, 0.6f), value: 0.2f, count: 3, color: warm, anchor: "Journal_Room01"));
+        }
+        steps.Add(Step(Cutscene.StepType.Wait, 0.4f));
+        steps.Add(Step(Cutscene.StepType.CameraHome, 2f));
+        steps.Add(Step(Cutscene.StepType.Letterbox, 0.6f, flag: false));
+        return steps;
+    }
+
+    // A quick flare of light on an object (up fast, down slower) with a few sparks.
+    private static IEnumerable<Cutscene.Step> Glint(string light, string anchor, Color color) => new[]
+    {
+        Step(Cutscene.StepType.Sparks, 1.2f, point: Vector2.zero, count: 6, color: color, anchor: anchor, wait: false),
+        Step(Cutscene.StepType.Light, 0.25f, target: light, point: Vector2.zero, value: 2.2f, count: 2, color: color, anchor: anchor),
+        Step(Cutscene.StepType.Light, 0.6f, target: light, point: Vector2.zero, value: 0f, count: 2, color: color, anchor: anchor),
+    };
     private const string EngineBlueprint = "Assets/_Project/Art/Engine/Engine_Base.png";
     private static readonly Color Gold = new Color(1f, 0.84f, 0.47f);
 

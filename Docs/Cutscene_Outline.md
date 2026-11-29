@@ -1,7 +1,13 @@
 # Cutscene Outline — Shards of Motion
 
-A first outline of short story scenes ("cutscenes") to shape the story. **Draft for the team to mark up:** change
-anything, cross out scenes, rewrite lines. Nothing is built yet.
+A first outline of short story scenes ("cutscenes") to shape the story.
+
+**Status (Nov 30): all seven scenes are built** (Tools > Shards of Motion > Cutscenes > Build …; assets in
+`Assets/_Project/Data/Cutscenes`, steps editable in the Inspector; Dev > Cutscenes > Play Selected Cutscene reviews one).
+Changes from the plan below: in the opening Wren is already outside (no walk animation) and turns instead of bursting
+out; close-ups cut rather than zoom (pixel-perfect camera); the homecoming opens with "The next morning..."; the
+Great Shard's roots still vanish at once; the questions at the end are still open (defaults: the light goes out on
+the night the game starts; the players stay unnamed).
 
 Lines marked **(existing)** are already in the game; lines marked **(new)** are drafts. Story facts marked **(new lore)**
 are not in the game yet: check them before they become canon.

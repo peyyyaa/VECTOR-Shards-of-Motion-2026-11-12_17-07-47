@@ -1,0 +1,316 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b6024097a8cd4944840cc04b93f5f82, type: 3}
+  m_Name: IntoTheRuins
+  m_EditorClassIdentifier: Assembly-CSharp::Cutscene
+  seenEvent: cutscene_into_the_ruins
+  steps:
+  - type: 5
+    duration: 0.6
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 6
+    duration: 0
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 4.6, y: 0.7}
+    anchor: 
+    value: 2
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 6
+    duration: 4.2
+    waitUntilDone: 0
+    target: 
+    text: 
+    point: {x: 0.4, y: -0.3}
+    anchor: 
+    value: 2
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 0
+    duration: 0.7
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 11
+    duration: 1.2
+    waitUntilDone: 0
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: Shard_Float
+    value: 1
+    count: 6
+    color: {r: 0.5, g: 0.92, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 9
+    duration: 0.25
+    waitUntilDone: 1
+    target: Glint_Float
+    text: 
+    point: {x: 0, y: 0}
+    anchor: Shard_Float
+    value: 2.2
+    count: 2
+    color: {r: 0.5, g: 0.92, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 9
+    duration: 0.6
+    waitUntilDone: 1
+    target: Glint_Float
+    text: 
+    point: {x: 0, y: 0}
+    anchor: Shard_Float
+    value: 0
+    count: 2
+    color: {r: 0.5, g: 0.92, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 0
+    duration: 1.6
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 11
+    duration: 1.2
+    waitUntilDone: 0
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: Shard_Ledge
+    value: 1
+    count: 6
+    color: {r: 0.5, g: 0.92, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 9
+    duration: 0.25
+    waitUntilDone: 1
+    target: Glint_Ledge
+    text: 
+    point: {x: 0, y: 0}
+    anchor: Shard_Ledge
+    value: 2.2
+    count: 2
+    color: {r: 0.5, g: 0.92, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 9
+    duration: 0.6
+    waitUntilDone: 1
+    target: Glint_Ledge
+    text: 
+    point: {x: 0, y: 0}
+    anchor: Shard_Ledge
+    value: 0
+    count: 2
+    color: {r: 0.5, g: 0.92, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 0
+    duration: 0.6
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 6
+    duration: 3
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: -5, y: 2.5}
+    anchor: 
+    value: 2
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 11
+    duration: 1.2
+    waitUntilDone: 0
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: Shard_Roof
+    value: 1
+    count: 6
+    color: {r: 0.5, g: 0.92, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 9
+    duration: 0.25
+    waitUntilDone: 1
+    target: Glint_Roof
+    text: 
+    point: {x: 0, y: 0}
+    anchor: Shard_Roof
+    value: 2.2
+    count: 2
+    color: {r: 0.5, g: 0.92, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 9
+    duration: 0.6
+    waitUntilDone: 1
+    target: Glint_Roof
+    text: 
+    point: {x: 0, y: 0}
+    anchor: Shard_Roof
+    value: 0
+    count: 2
+    color: {r: 0.5, g: 0.92, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 0
+    duration: 0.5
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 6
+    duration: 2.4
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: -5, y: -2.8}
+    anchor: 
+    value: 2
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 9
+    duration: 0.45
+    waitUntilDone: 1
+    target: Stone
+    text: 
+    point: {x: 0, y: 0.6}
+    anchor: Journal_Room01
+    value: 1.8
+    count: 3
+    color: {r: 1, g: 0.85, b: 0.55, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 9
+    duration: 0.7
+    waitUntilDone: 1
+    target: Stone
+    text: 
+    point: {x: 0, y: 0.6}
+    anchor: Journal_Room01
+    value: 0.2
+    count: 3
+    color: {r: 1, g: 0.85, b: 0.55, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 9
+    duration: 0.45
+    waitUntilDone: 1
+    target: Stone
+    text: 
+    point: {x: 0, y: 0.6}
+    anchor: Journal_Room01
+    value: 1.8
+    count: 3
+    color: {r: 1, g: 0.85, b: 0.55, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 9
+    duration: 0.7
+    waitUntilDone: 1
+    target: Stone
+    text: 
+    point: {x: 0, y: 0.6}
+    anchor: Journal_Room01
+    value: 0.2
+    count: 3
+    color: {r: 1, g: 0.85, b: 0.55, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 0
+    duration: 0.4
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 7
+    duration: 2
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 1
+  - type: 5
+    duration: 0.6
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    sprite: {fileID: 0}
+    flag: 0
