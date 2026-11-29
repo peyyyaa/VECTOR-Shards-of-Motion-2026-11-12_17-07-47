@@ -20,6 +20,7 @@ public class ShardCounter : MonoBehaviour
     public static void Create()
     {
         if (Instance != null) return;
+        if (FindFirstObjectByType<QuestTracker>(FindObjectsInactive.Include) != null) return; // the game HUD's quest tracker shows shards instead
 
         Transform parent;
         if (UIRoot.Instance != null) parent = UIRoot.Instance.transform;

@@ -12,6 +12,8 @@ using UnityEngine.UI;
 /// already exist (MapPanel, SettingsPanel, PauseMenu).
 /// Look: the journal UI kit (paper card tiles, parchment page, Jersey 10), like the pause and settings menus.
 /// Missing kit icons are drawn first (UIKitBuilder.EnsureIcons). Canvas units are 1080p pixels.
+/// Modern style (modern = true, the game HUD of ModernHudBuilder): no tiles, just HudArt's cream line icons with a
+/// drop shadow, in the top-right corner itself (the shard counter card is gone: the quest tracker shows shards).
 /// </summary>
 public static class HudMenuBuilder
 {
@@ -19,18 +21,22 @@ public static class HudMenuBuilder
     private const string ShardSprite = "Assets/_Project/Art/Sprites/Props/SP_MotionShard.png";
     private static readonly Color32 InkSoft = new Color32(107, 74, 46, 255);
     private const float Tile = 72f, Gap = 5f; // 5 tiles + 4 gaps = 380, the shard counter's width
+    private const float ModernTile = 76f, ModernGap = 16f;
 
     private static Sprite KitSprite(string n) => AssetDatabase.LoadAssetAtPath<Sprite>($"{Kit}/{n}.png");
 
-    public static HudMenuBar Build(Transform canvas, RegionMapData map, PauseMenu pause, SettingsPanel settings, JournalPanel journal, Transform drawUnder)
+    public static HudMenuBar Build(Transform canvas, RegionMapData map, PauseMenu pause, SettingsPanel settings, JournalPanel journal, Transform drawUnder,
+        bool modern = false)
     {
         UIKitBuilder.EnsureIcons();
+        if (modern) HudArt.Ensure();
+        float tile = modern ? ModernTile : Tile, gap = modern ? ModernGap : Gap;
         InventoryPanel inventory = BuildInventory(canvas, map);
 
         // ---- The bar: top right, right under the shard counter (which is 90 tall at y = -24).
-        RectTransform bar = MenuUIBuilder.Rect(canvas, "HudMenuBar", Vector2.zero, new Vector2(5 * Tile + 4 * Gap, Tile));
+        RectTransform bar = MenuUIBuilder.Rect(canvas, "HudMenuBar", Vector2.zero, new Vector2(5 * tile + 4 * gap, tile));
         bar.anchorMin = bar.anchorMax = bar.pivot = new Vector2(1f, 1f);
-        bar.anchoredPosition = new Vector2(-28f, -122f);
+        bar.anchoredPosition = modern ? new Vector2(-24f, -24f) : new Vector2(-28f, -122f);
         CanvasGroup group = bar.gameObject.AddComponent<CanvasGroup>();
         group.alpha = 0f;
         group.blocksRaycasts = false;
@@ -43,14 +49,18 @@ public static class HudMenuBuilder
             ("Settings", "Settings", "UI_Icon_Gear"), ("Pause", "Pause  (Esc)", "UI_Icon_Pause"),
         };
         Button[] buttons = new Button[defs.Length];
-        float x0 = -bar.sizeDelta.x / 2f + Tile / 2f;
+        float x0 = -bar.sizeDelta.x / 2f + tile / 2f;
         for (int i = 0; i < defs.Length; i++)
-            buttons[i] = IconTile(bar, menu, defs[i].name, defs[i].label, defs[i].icon, new Vector2(x0 + i * (Tile + Gap), -Tile / 2f));
+        {
+            Vector2 pos = new Vector2(x0 + i * (tile + gap), -tile / 2f);
+            buttons[i] = modern ? ModernIcon(bar, menu, defs[i].name, defs[i].label, defs[i].icon.Replace("UI_Icon_", "Hud_Icon_"), pos)
+                                : IconTile(bar, menu, defs[i].name, defs[i].label, defs[i].icon, pos);
+        }
 
         // ---- Tooltip: a small paper label under the hovered tile (moved there by HudMenuBar).
-        RectTransform tip = MenuUIBuilder.Card(bar, "Tooltip", new Vector2(0f, -Tile - 26f), new Vector2(190f, 44f));
+        RectTransform tip = MenuUIBuilder.Card(bar, "Tooltip", new Vector2(0f, -tile - 26f), new Vector2(190f, 44f));
         tip.anchorMin = tip.anchorMax = new Vector2(0.5f, 1f);
-        tip.anchoredPosition = new Vector2(0f, -Tile - 26f);
+        tip.anchoredPosition = new Vector2(0f, -tile - 26f);
         tip.GetComponent<Image>().pixelsPerUnitMultiplier = 1.5f;
         TMP_Text tipText = MenuUIBuilder.Text(tip, "Label", "Map", 26f, MenuUIBuilder.Ink, new Vector2(0f, 2f), new Vector2(180f, 40f));
 
@@ -87,6 +97,39 @@ public static class HudMenuBuilder
         ic.sprite = KitSprite(icon);
         ic.preserveAspect = true;
         ic.raycastTarget = false;
+        rt.gameObject.AddComponent<HudMenuButton>().EditorSetup(menu, iconRt, label);
+        return b;
+    }
+
+    // Modern style: a cream line icon with a drop shadow and no tile. An invisible hit area takes the mouse; the icon
+    // is the Button's tint target (a little dimmed normally, full cream on hover, darker when pressed).
+    private static Button ModernIcon(RectTransform bar, HudMenuBar menu, string name, string label, string icon, Vector2 pos)
+    {
+        RectTransform rt = MenuUIBuilder.Rect(bar, name, pos, new Vector2(ModernTile, ModernTile));
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = pos;
+        Image hit = rt.gameObject.AddComponent<Image>();
+        hit.color = new Color(1f, 1f, 1f, 0f); // invisible, still catches the mouse
+
+        RectTransform iconRt = MenuUIBuilder.Rect(rt, "Icon", Vector2.zero, new Vector2(64f, 64f)); // 16 px art at 4x
+        Image ic = iconRt.gameObject.AddComponent<Image>();
+        ic.sprite = HudArt.Get(icon);
+        ic.preserveAspect = true;
+        ic.raycastTarget = false;
+        Shadow sh = iconRt.gameObject.AddComponent<Shadow>();
+        sh.effectColor = new Color(0.05f, 0.03f, 0.06f, 0.45f);
+        sh.effectDistance = new Vector2(3f, -3f);
+
+        Button b = rt.gameObject.AddComponent<Button>();
+        b.targetGraphic = ic;
+        ColorBlock c = b.colors;
+        c.normalColor = new Color(0.9f, 0.9f, 0.9f);
+        c.highlightedColor = Color.white;
+        c.pressedColor = new Color(0.7f, 0.66f, 0.6f);
+        c.selectedColor = c.normalColor;
+        c.fadeDuration = 0.06f;
+        b.colors = c;
+        b.navigation = new Navigation { mode = Navigation.Mode.None };
         rt.gameObject.AddComponent<HudMenuButton>().EditorSetup(menu, iconRt, label);
         return b;
     }

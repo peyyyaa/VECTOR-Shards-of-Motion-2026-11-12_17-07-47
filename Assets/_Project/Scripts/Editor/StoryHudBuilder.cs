@@ -9,6 +9,9 @@ using UnityEngine.UI;
 ///   GoalNote        - a paper card, top left: the current goal;
 ///   StoryToasts     - a paper note under the shard counter and the HUD menu bar (top right) that slides in for story moments;
 ///   PlayerCards     - two paper cards in the bottom corners: each player's colour, ability icon, name and key.
+/// With cards = false (the modern game HUD, ModernHudBuilder) only the room title and the toasts are built: the goal
+/// note and player cards are replaced by the quest tracker and ability medallions, and the toasts sit higher (under
+/// the top-right icons, where the shard counter card used to be).
 /// Paper: StoryUIArt's card (2x) and banner; icons and dots: the journal UI kit (3x). Canvas units are 1080p pixels.
 /// </summary>
 public static class StoryHudBuilder
@@ -18,7 +21,7 @@ public static class StoryHudBuilder
 
     private static Sprite KitSprite(string n) => AssetDatabase.LoadAssetAtPath<Sprite>($"{Kit}/{n}.png");
 
-    public static void Build(Transform canvas, RegionMapData map)
+    public static void Build(Transform canvas, RegionMapData map, bool cards = true)
     {
         StoryUIArt.Ensure();
         Sprite card = StoryUIArt.Get("Paper_Card"), banner = StoryUIArt.Get("Banner");
@@ -38,27 +41,34 @@ public static class StoryHudBuilder
         titleRoot.gameObject.AddComponent<RoomTitleBanner>().EditorSetup(map, titleGroup, ribbon, title, subtitle);
 
         // ---- Goal note: top left.
-        RectTransform goal = Group(canvas, "GoalNote", new Vector2(24f + 290f, -24f - 60f), new Vector2(580f, 120f), new Vector2(0f, 1f), out CanvasGroup goalGroup);
+        RectTransform goal = null, cardsRoot = null;
+        if (cards)
+        {
+        goal = Group(canvas, "GoalNote", new Vector2(24f + 290f, -24f - 60f), new Vector2(580f, 120f), new Vector2(0f, 1f), out CanvasGroup goalGroup);
         Paper(goal, card);
         TMP_Text goalText = MenuUIBuilder.Text(goal, "Goal", "", 28f, MenuUIBuilder.Ink, new Vector2(4f, -2f), new Vector2(474f, 84f), TextAlignmentOptions.Left); // clear of the card's corner flourishes
         goalText.textWrappingMode = TextWrappingModes.Normal;
         goal.gameObject.AddComponent<GoalNote>().EditorSetup(goalGroup, goalText, map);
+        }
 
         // ---- Story toasts: under the shard counter and the HUD menu bar, top right (slides in from the right edge).
-        RectTransform toastRoot = Group(canvas, "StoryToasts", new Vector2(-24f - 290f, -300f), new Vector2(580f, 86f), new Vector2(1f, 1f), out CanvasGroup toastGroup);
+        RectTransform toastRoot = Group(canvas, "StoryToasts", new Vector2(-24f - 290f, cards ? -300f : -190f), new Vector2(580f, 86f), new Vector2(1f, 1f), out CanvasGroup toastGroup);
         Paper(toastRoot, card);
         TMP_Text toastText = MenuUIBuilder.Text(toastRoot, "Text", "", 28f, MenuUIBuilder.Ink, Vector2.zero, new Vector2(480f, 70f), TextAlignmentOptions.Left);
         toastRoot.gameObject.AddComponent<StoryToasts>().EditorSetup(toastRoot, toastGroup, toastText);
 
         // ---- Player cards: bottom corners.
-        RectTransform cardsRoot = Group(canvas, "PlayerCards", Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f), out CanvasGroup cardsGroup);
+        if (cards)
+        {
+        cardsRoot = Group(canvas, "PlayerCards", Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f), out CanvasGroup cardsGroup);
         cardsRoot.anchorMin = Vector2.zero; cardsRoot.anchorMax = Vector2.one; cardsRoot.offsetMin = cardsRoot.offsetMax = Vector2.zero;
         TMP_Text k1 = PlayerCard(cardsRoot, card, "Card_P1", new Vector2(0f, 0f), new Vector2(24f + 185f, 24f + 46f), P1, "UI_Icon_Burst", "P1 · Kinetic Burst");
         TMP_Text k2 = PlayerCard(cardsRoot, card, "Card_P2", new Vector2(1f, 0f), new Vector2(-24f - 185f, 24f + 46f), P2, "UI_Icon_Tether", "P2 · Wind Tether");
         cardsRoot.gameObject.AddComponent<PlayerCards>().EditorSetup(cardsGroup, new[] { k1, k2 });
+        }
 
         // Under everything else on the canvas (dialogue box, menus): later siblings draw on top.
-        foreach (Transform t in new Transform[] { cardsRoot, toastRoot, goal, titleRoot }) t.SetAsFirstSibling();
+        foreach (Transform t in new Transform[] { cardsRoot, toastRoot, goal, titleRoot }) if (t != null) t.SetAsFirstSibling();
     }
 
     // A HUD group anchored at a corner (anchor), with a CanvasGroup (starts invisible; never blocks the mouse).

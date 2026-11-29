@@ -75,6 +75,10 @@ A complete, playable game:
 - **HUD menu bar** (top right, under the shard counter; mouse): Map | Journal (ObjectivesPanel: area, goal, progress,
   story checklist, Wren's tip) | Inventory (InventoryPanel: shards, machine parts, Great Shard) | Settings | Pause.
   Built by Create UI Prefabs (HudMenuBuilder); the new panels freeze the game through MenuFreeze.
+- **Game HUD restyle (Nov 29, ModernHudBuilder + HudArt):** clean overlay, no paper cards: round minimap top left
+  (cut from the painted region map, pin on the current room, click = map screen), quest tracker under it (replaces the
+  goal note and the shard counter card), cream line icons top right, ability medallions with cooldown/tether rings in
+  the bottom corners. `UIPrefabBuilder.ModernHud = false` brings back the old cards.
 - **Motion Journal redesign** (Wren's field journal): Humble Paper UI book (JournalArt, gitignored PNGs) over the paused,
   dimmed game; hand-drawn force sketches (SketchGraphic, ForceDiagramView: per-axis scale, friction limit dashed, ΣF
   circled), Caveat handwriting (OFL) for scribbles, UnifrakturCook blackletter (OFL) for title and page headings, margin doodles, side tabs to Quests/Items/Map/Settings.

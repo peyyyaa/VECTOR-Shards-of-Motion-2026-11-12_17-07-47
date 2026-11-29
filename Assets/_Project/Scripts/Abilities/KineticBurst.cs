@@ -74,6 +74,9 @@ public class KineticBurst : MonoBehaviour
     public float Range => range;
     public float ConeAngle => coneAngle;
 
+    /// <summary>How much of the cooldown is left: 1 = just fired, 0 = ready (read by the HUD's ability medallion).</summary>
+    public float CooldownFraction => cooldown > 0f ? Mathf.Clamp01(cooldownRemaining / cooldown) : 0f;
+
     private readonly List<Hit> lastHits = new List<Hit>();
 
     private void Awake()

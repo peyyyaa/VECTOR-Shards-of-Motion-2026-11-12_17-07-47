@@ -100,8 +100,9 @@ public static class UIPrefabBuilder
         EngineAssemblyPanel assembly = EngineAssemblyBuilder.Build(root.transform); // Room 8: both players rebuild the engine
         DialoguePanel dialogue = DialogueUIBuilder.Build(root.transform); // villagers' conversations (NpcTalk)
         dialogue.transform.SetAsFirstSibling(); // drawn under the menus (pause, journal, map): later siblings draw on top
-        StoryHudBuilder.Build(root.transform, MapTool.EnsureData()); // room titles, goal note, story toasts, player cards (under the dialogue box)
-        HudMenuBar menu = HudMenuBuilder.Build(root.transform, MapTool.EnsureData(), pauseMenu, settingsPanel, panel, dialogue.transform); // top-right menu icons (Quests opens the journal) + Inventory screen
+        StoryHudBuilder.Build(root.transform, MapTool.EnsureData(), !ModernHud); // room titles, story toasts (+ goal note, player cards in the old style) (under the dialogue box)
+        if (ModernHud) ModernHudBuilder.Build(root.transform, MapTool.EnsureData()); // minimap, quest tracker, ability medallions (under the dialogue box)
+        HudMenuBar menu = HudMenuBuilder.Build(root.transform, MapTool.EnsureData(), pauseMenu, settingsPanel, panel, dialogue.transform, ModernHud); // top-right menu icons (Quests opens the journal) + Inventory screen
         JournalUIBuilder.ConnectMenu(panel, menu); // the journal's side tabs open those screens
         HudBuilder.SolvedBanner(root.transform, MapTool.EnsureData()); // "room solved" ribbon at the top of the screen
         HudBuilder.SceneTransitionPrefab(new[] { MapTool.EnsureData() }); // Resources/SceneTransition (title card between scenes)
@@ -124,6 +125,9 @@ public static class UIPrefabBuilder
     }
 
     private const string Kit = "Assets/_Project/Art/Sprites/UI";
+    // The game HUD's style: true = the clean overlay (ModernHudBuilder: minimap, quest tracker, ability medallions, line
+    // icons); false = the earlier paper cards (goal note, player cards, tiled icons, shard counter card).
+    private const bool ModernHud = true;
     private const string JerseyFont = "Assets/_Project/Art/Fonts/Jersey10 SDF.asset";
 
     private static Sprite KitSprite(string name) => AssetDatabase.LoadAssetAtPath<Sprite>($"{Kit}/{name}.png");
