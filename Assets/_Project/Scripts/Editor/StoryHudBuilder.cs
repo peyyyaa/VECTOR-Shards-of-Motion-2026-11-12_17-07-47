@@ -11,7 +11,9 @@ using UnityEngine.UI;
 ///   PlayerCards     - two paper cards in the bottom corners: each player's colour, ability icon, name and key.
 /// With cards = false (the modern game HUD, ModernHudBuilder) only the room title and the toasts are built: the goal
 /// note and player cards are replaced by the quest tracker and ability medallions, and the toasts sit higher (under
-/// the top-right icons, where the shard counter card used to be).
+/// the top-right icons, where the shard counter card used to be). The room title and toasts then take the overlay style
+/// too: the title in large cream text over a soft dark band with a gold flourish (no ribbon), the toasts as a gold
+/// diamond and cream text on a dark fade that reaches the right edge of the screen.
 /// Paper: StoryUIArt's card (2x) and banner; icons and dots: the journal UI kit (3x). Canvas units are 1080p pixels.
 /// </summary>
 public static class StoryHudBuilder
@@ -26,8 +28,11 @@ public static class StoryHudBuilder
         StoryUIArt.Ensure();
         Sprite card = StoryUIArt.Get("Paper_Card"), banner = StoryUIArt.Get("Banner");
 
-        // ---- Room title: the ribbon, upper middle.
+        // ---- Room title: the ribbon, upper middle (overlay style: OverlayTitle).
         RectTransform titleRoot = Group(canvas, "RoomTitleBanner", Vector2.zero, Vector2.zero, new Vector2(0.5f, 0.5f), out CanvasGroup titleGroup);
+        if (!cards) OverlayTitle(titleRoot, titleGroup, map);
+        else
+        {
         RectTransform ribbon = MenuUIBuilder.Rect(titleRoot, "Ribbon", new Vector2(0f, 250f), new Vector2(1152f, 288f));
         Image ribbonImg = ribbon.gameObject.AddComponent<Image>();
         ribbonImg.sprite = banner;
@@ -39,6 +44,7 @@ public static class StoryHudBuilder
         subtitle.outlineWidth = 0.25f;
         subtitle.outlineColor = new Color32(40, 28, 22, 255);
         titleRoot.gameObject.AddComponent<RoomTitleBanner>().EditorSetup(map, titleGroup, ribbon, title, subtitle);
+        }
 
         // ---- Goal note: top left.
         RectTransform goal = null, cardsRoot = null;
@@ -53,9 +59,13 @@ public static class StoryHudBuilder
 
         // ---- Story toasts: under the shard counter and the HUD menu bar, top right (slides in from the right edge).
         RectTransform toastRoot = Group(canvas, "StoryToasts", new Vector2(-24f - 290f, cards ? -300f : -190f), new Vector2(580f, 86f), new Vector2(1f, 1f), out CanvasGroup toastGroup);
-        Paper(toastRoot, card);
-        TMP_Text toastText = MenuUIBuilder.Text(toastRoot, "Text", "", 28f, MenuUIBuilder.Ink, Vector2.zero, new Vector2(480f, 70f), TextAlignmentOptions.Left);
-        toastRoot.gameObject.AddComponent<StoryToasts>().EditorSetup(toastRoot, toastGroup, toastText);
+        if (cards)
+        {
+            Paper(toastRoot, card);
+            TMP_Text toastText = MenuUIBuilder.Text(toastRoot, "Text", "", 28f, MenuUIBuilder.Ink, Vector2.zero, new Vector2(480f, 70f), TextAlignmentOptions.Left);
+            toastRoot.gameObject.AddComponent<StoryToasts>().EditorSetup(toastRoot, toastGroup, toastText);
+        }
+        else OverlayToast(toastRoot, toastGroup);
 
         // ---- Player cards: bottom corners.
         if (cards)
@@ -69,6 +79,51 @@ public static class StoryHudBuilder
 
         // Under everything else on the canvas (dialogue box, menus): later siblings draw on top.
         foreach (Transform t in new Transform[] { cardsRoot, toastRoot, goal, titleRoot }) if (t != null) t.SetAsFirstSibling();
+    }
+
+    // ------------------------------------------------------------------ overlay style (the game HUD's look)
+
+    private static readonly Color Cream = new Color32(246, 236, 210, 255);
+
+    // Room title: cream title, gold flourish, the region (or "Part 2 of 3") under it, over a soft dark band.
+    // RoomTitleBanner pops the "ribbon" rect: here it is the whole title block.
+    private static void OverlayTitle(RectTransform titleRoot, CanvasGroup titleGroup, RegionMapData map)
+    {
+        HudArt.Ensure();
+        Material shadow = ModernHudBuilder.ShadowMaterial();
+        RectTransform block = MenuUIBuilder.Rect(titleRoot, "Title Block", new Vector2(0f, 250f), new Vector2(1000f, 200f));
+        Image band = MenuUIBuilder.Rect(block, "Band", Vector2.zero, new Vector2(1240f, 250f)).gameObject.AddComponent<Image>();
+        band.sprite = HudArt.Get("Hud_Band");
+        band.raycastTarget = false;
+        TMP_Text title = MenuUIBuilder.Text(block, "Title", "3 · Together We Move", 60f, Cream, new Vector2(0f, 30f), new Vector2(960f, 72f));
+        Image flourish = MenuUIBuilder.Rect(block, "Flourish", new Vector2(0f, -16f), new Vector2(303f, 21f)).gameObject.AddComponent<Image>();
+        flourish.sprite = HudArt.Get("Hud_Flourish");
+        flourish.raycastTarget = false;
+        TMP_Text subtitle = MenuUIBuilder.Text(block, "Subtitle", "The Shattered Grounds", 32f, new Color(Cream.r, Cream.g, Cream.b, 0.85f), new Vector2(0f, -52f), new Vector2(960f, 44f));
+        if (shadow != null) title.fontSharedMaterial = subtitle.fontSharedMaterial = shadow;
+        titleRoot.gameObject.AddComponent<RoomTitleBanner>().EditorSetup(map, titleGroup, block, title, subtitle);
+    }
+
+    // Toast: a dark fade from the right edge of the screen, a gold diamond, cream text with gold / moss labels.
+    private static void OverlayToast(RectTransform toastRoot, CanvasGroup toastGroup)
+    {
+        HudArt.Ensure();
+        Material shadow = ModernHudBuilder.ShadowMaterial();
+        // Hud_Fade is dark on its left: mirrored, so it is darkest at the screen edge (the note's right side + margin).
+        RectTransform fade = MenuUIBuilder.Rect(toastRoot, "Fade", new Vector2(24f + 12f, 0f), new Vector2(680f, 96f));
+        fade.localScale = new Vector3(-1f, 1f, 1f);
+        Image f = fade.gameObject.AddComponent<Image>();
+        f.sprite = HudArt.Get("Hud_Fade");
+        f.raycastTarget = false;
+        Image diamond = MenuUIBuilder.Rect(toastRoot, "Diamond", new Vector2(-250f, 0f), new Vector2(27f, 27f)).gameObject.AddComponent<Image>();
+        diamond.sprite = HudArt.Get("Hud_Diamond");
+        diamond.raycastTarget = false;
+        TMP_Text text = MenuUIBuilder.Text(toastRoot, "Text", "", 30f, Cream, new Vector2(30f, 0f), new Vector2(500f, 70f), TextAlignmentOptions.Left);
+        text.textWrappingMode = TextWrappingModes.Normal;
+        if (shadow != null) text.fontSharedMaterial = shadow;
+        StoryToasts toasts = toastRoot.gameObject.AddComponent<StoryToasts>();
+        toasts.EditorSetup(toastRoot, toastGroup, text);
+        toasts.EditorSetupColors(new Color32(246, 220, 144, 255), new Color32(176, 214, 120, 255)); // gold part, light moss news
     }
 
     // A HUD group anchored at a corner (anchor), with a CanvasGroup (starts invisible; never blocks the mouse).

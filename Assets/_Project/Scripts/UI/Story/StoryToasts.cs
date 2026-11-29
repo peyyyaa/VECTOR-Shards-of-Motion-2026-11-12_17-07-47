@@ -3,8 +3,8 @@ using TMPro;
 using UnityEngine;
 
 /// <summary>
-/// Story moments as small paper notes that slide in under the shard counter (top right, part of UI_Canvas), one at a
-/// time, then slide away:
+/// Story moments as small notes that slide in at the top right (part of UI_Canvas: under the menu icons on the overlay
+/// HUD, a paper note in the old style), one at a time, then slide away:
 ///   Machine part found: Flywheel!          (QuestItem.Collected)
 ///   New journal entry: Weight of Things    (JournalStone.FirstRead)
 ///   Restored: Repair the well              (RestorationProject.Changed: a project newly funded)
@@ -17,6 +17,10 @@ public class StoryToasts : MonoBehaviour
     [SerializeField] private TMP_Text text;
     [SerializeField, Min(0.5f)] private float holdTime = 3f;
     [SerializeField] private float slideDistance = 520f;
+    [Tooltip("Colour of the 'Machine part found:' label.")]
+    [SerializeField] private Color partLabel = new Color32(162, 96, 41, 255);
+    [Tooltip("Colour of the 'New journal entry:' and 'Restored:' labels.")]
+    [SerializeField] private Color newsLabel = new Color32(62, 98, 48, 255);
 
     private static StoryToasts instance;
     private readonly Queue<string> queue = new Queue<string>();
@@ -54,14 +58,14 @@ public class StoryToasts : MonoBehaviour
         RestorationProject.Changed -= OnRestored;
     }
 
-    private void OnPart(QuestItem item) => Show($"<color=#a26029>Machine part found:</color> {item.DisplayName}!");
+    private void OnPart(QuestItem item) => Show($"<color=#{ColorUtility.ToHtmlStringRGB(partLabel)}>Machine part found:</color> {item.DisplayName}!");
 
-    private void OnJournal(JournalEntry entry) => Show($"<color=#3e6230>New journal entry:</color> {entry.title}");
+    private void OnJournal(JournalEntry entry) => Show($"<color=#{ColorUtility.ToHtmlStringRGB(newsLabel)}>New journal entry:</color> {entry.title}");
 
     private void OnRestored()
     {
         foreach (VillageFund.Project p in VillageFund.All)
-            if (VillageFund.IsFunded(p) && funded.Add(p.id)) Show($"<color=#3e6230>Restored:</color> {p.name}");
+            if (VillageFund.IsFunded(p) && funded.Add(p.id)) Show($"<color=#{ColorUtility.ToHtmlStringRGB(newsLabel)}>Restored:</color> {p.name}");
     }
 
     private void Update()
@@ -88,5 +92,7 @@ public class StoryToasts : MonoBehaviour
     {
         note = noteRect; group = canvasGroup; text = noteText;
     }
+
+    public void EditorSetupColors(Color part, Color news) { partLabel = part; newsLabel = news; }
 #endif
 }

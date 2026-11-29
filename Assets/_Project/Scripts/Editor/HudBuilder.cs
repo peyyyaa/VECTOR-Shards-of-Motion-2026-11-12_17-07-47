@@ -6,8 +6,9 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Builds two pieces of game-flow UI, called by UIPrefabBuilder (Create UI Prefabs):
-///   - the "room solved" ribbon (SolvedBanner) inside UI_Canvas: a journal ribbon at the top of the screen with a
-///     small paper card under it;
+///   - the "room solved" banner (SolvedBanner) inside UI_Canvas: a journal ribbon at the top of the screen with a
+///     small paper card under it, or (overlay = true, the game HUD's style) "Solved!" in gold and the room's name over
+///     a soft dark band, a gold flourish, then the takeaway and the shard line in cream;
 ///   - the scene transition (SceneTransition) as its own prefab in Assets/_Project/Resources, so GameFlow can load it
 ///     from any scene: black screen, region name in the title glow font, subtitle, ink flourish, progress line.
 /// </summary>
@@ -26,8 +27,9 @@ public static class HudBuilder
 
     // ------------------------------------------------------------------ the room-solved ribbon
 
-    public static SolvedBanner SolvedBanner(Transform canvas, RegionMapData map)
+    public static SolvedBanner SolvedBanner(Transform canvas, RegionMapData map, bool overlay = false)
     {
+        if (overlay) return OverlaySolvedBanner(canvas, map);
         RectTransform root = MenuUIBuilder.Rect(canvas, "SolvedBanner", Vector2.zero, Vector2.zero);
         root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one; root.offsetMin = root.offsetMax = Vector2.zero;
 
@@ -53,6 +55,56 @@ public static class HudBuilder
         SolvedBanner banner = root.gameObject.AddComponent<SolvedBanner>();
         banner.EditorSetup(map, panel, group, title, idea, shards);
         return banner;
+    }
+
+    // The overlay style: no ribbon or card. Slides down from the top like the paper one (SolvedBanner moves the Panel).
+    private static SolvedBanner OverlaySolvedBanner(Transform canvas, RegionMapData map)
+    {
+        HudArt.Ensure();
+        Material shadow = ModernHudBuilder.ShadowMaterial();
+        Color cream = new Color32(246, 236, 210, 255);
+
+        RectTransform root = MenuUIBuilder.Rect(canvas, "SolvedBanner", Vector2.zero, Vector2.zero);
+        root.anchorMin = Vector2.zero; root.anchorMax = Vector2.one; root.offsetMin = root.offsetMax = Vector2.zero;
+
+        RectTransform panel = MenuUIBuilder.Rect(root, "Panel", Vector2.zero, new Vector2(900f, 170f));
+        panel.anchorMin = panel.anchorMax = new Vector2(0.5f, 1f);
+        panel.pivot = new Vector2(0.5f, 1f);
+        CanvasGroup group = panel.gameObject.AddComponent<CanvasGroup>();
+        group.blocksRaycasts = false;
+        group.interactable = false;
+
+        HudImage(panel, "Band", "Hud_Band", new Vector2(0f, -85f), new Vector2(1180f, 230f));
+        TMP_Text title = HudText(panel, "Title", "Solved!", 46f, cream, shadow, new Vector2(0f, -34f), new Vector2(880f, 56f));
+        HudImage(panel, "Flourish", "Hud_Flourish", new Vector2(0f, -70f), new Vector2(303f, 21f));
+        TMP_Text idea = HudText(panel, "Idea", "", 28f, cream, shadow, new Vector2(0f, -104f), new Vector2(860f, 40f));
+        idea.enableAutoSizing = true; idea.fontSizeMin = 22f; idea.fontSizeMax = 28f;
+        TMP_Text shards = HudText(panel, "Shards", "", 24f, new Color(cream.r, cream.g, cream.b, 0.75f), shadow, new Vector2(0f, -138f), new Vector2(860f, 32f));
+
+        SolvedBanner banner = root.gameObject.AddComponent<SolvedBanner>();
+        banner.EditorSetup(map, panel, group, title, idea, shards);
+        banner.EditorSetupSolvedColor(new Color32(246, 220, 144, 255)); // gold, like the HUD's diamond
+        return banner;
+    }
+
+    private static Image HudImage(RectTransform parent, string name, string sprite, Vector2 pos, Vector2 size)
+    {
+        RectTransform rt = MenuUIBuilder.Rect(parent, name, pos, size);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = pos;
+        Image img = rt.gameObject.AddComponent<Image>();
+        img.sprite = HudArt.Get(sprite);
+        img.raycastTarget = false;
+        return img;
+    }
+
+    private static TMP_Text HudText(RectTransform parent, string name, string text, float size, Color color, Material shadow, Vector2 pos, Vector2 box)
+    {
+        TMP_Text t = MenuUIBuilder.Text(parent, name, text, size, color, pos, box);
+        t.rectTransform.anchorMin = t.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+        t.rectTransform.anchoredPosition = pos;
+        if (shadow != null) t.fontSharedMaterial = shadow;
+        return t;
     }
 
     // ------------------------------------------------------------------ the scene transition (Resources prefab)

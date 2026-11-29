@@ -13,7 +13,10 @@ using UnityEngine;
 ///   Hud_Medallion    - the dark round ability medallion;  Hud_MedallionRing - the ring around it (radial fill, tinted);
 ///   Hud_Burst        - P1's sunburst (Kinetic Burst);  Hud_Swirl - P2's swirl (Wind Tether);
 ///   Hud_KeyCap       - a white key cap, 9-sliced, under the key name (also the interact prompts' keys);
-///   Hud_Plate        - the world labels' plate (Label prefab): dark, see-through, a thin gold edge, 9-sliced.
+///   Hud_Plate        - the world labels' plate (Label prefab): dark, see-through, a thin gold edge, 9-sliced;
+///   Hud_Band         - a soft dark band, strongest in the middle, fading to every side (behind room titles and
+///                      "Solved!"; smooth filtering, not pixel art);
+///   Hud_Flourish     - a gold line with a diamond in the middle, tapering out (under room titles and "Solved!").
 /// Everything except the icons is shown at 3x (1 art px = 3 canvas px at 1080p).
 /// Re-run with Tools > Shards of Motion > UI Kit > 4. Build HUD Art (the HUD builder draws missing pieces itself).
 /// </summary>
@@ -58,6 +61,8 @@ public static class HudArt
         Make("Hud_Swirl", Swirl, Ppu3);
         Make("Hud_KeyCap", KeyCap, Ppu3, new Vector4(3, 3, 3, 3));
         Make("Hud_Plate", Plate, Ppu3, new Vector4(4, 4, 4, 4));
+        Make("Hud_Band", Band, Ppu3, default, true);
+        Make("Hud_Flourish", Flourish, Ppu3);
     }
 
     // ------------------------------------------------------------------ menu icons (16 x 16, strokes in 1..14, outline added)
@@ -286,6 +291,42 @@ public static class HudArt
                 else if (inner) p[x, y] = y == 1 ? edgeL : edge; // a touch lighter along the top
                 else p[x, y] = fill;
             }
+        return p;
+    }
+
+    // 64 x 24: dark in the middle, fading out to the left, right, top and bottom (smoothstep both ways).
+    private static Color32[,] Band()
+    {
+        Color32[,] p = New(64, 24);
+        for (int y = 0; y < 24; y++)
+            for (int x = 0; x < 64; x++)
+            {
+                float fx = 1f - Mathf.Abs(x - 31.5f) / 32f, fy = 1f - Mathf.Abs(y - 11.5f) / 12f;
+                float a = Mathf.SmoothStep(0f, 1f, fx) * Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(fy * 1.6f));
+                p[x, y] = new Color32(16, 12, 20, (byte)(165f * a));
+            }
+        return p;
+    }
+
+    // 101 x 7: a gold diamond in the middle, a line each side that fades toward its end, and a dot past each end.
+    private static Color32[,] Flourish()
+    {
+        Color32[,] p = New(101, 7);
+        const int c = 50;
+        for (int y = 0; y < 7; y++)
+            for (int x = c - 3; x <= c + 3; x++)
+            {
+                int d = Mathf.Abs(x - c) + Mathf.Abs(y - 3);
+                if (d == 3) p[x, y] = GoldD; else if (d < 3) p[x, y] = d == 0 ? Sun : (x + y < c + 3 ? GoldL : Gold);
+            }
+        for (int dx = 5; dx <= 45; dx++)
+        {
+            Color32 col = dx < 14 ? GoldL : Gold;
+            col.a = (byte)(255f * (1f - 0.75f * (dx - 5) / 40f));
+            p[c - dx, 3] = col;
+            p[c + dx, 3] = col;
+        }
+        foreach (int x in new[] { c - 48, c + 48 }) p[x, 3] = Gold;
         return p;
     }
 

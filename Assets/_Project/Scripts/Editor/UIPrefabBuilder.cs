@@ -119,7 +119,7 @@ public static class UIPrefabBuilder
         if (ModernHud) ModernHudBuilder.Build(root.transform, MapTool.EnsureData()); // minimap, quest tracker, ability medallions (under the dialogue box)
         HudMenuBar menu = HudMenuBuilder.Build(root.transform, MapTool.EnsureData(), pauseMenu, settingsPanel, panel, dialogue.transform, ModernHud); // top-right menu icons (Quests opens the journal) + Inventory screen
         JournalUIBuilder.ConnectMenu(panel, menu); // the journal's side tabs open those screens
-        HudBuilder.SolvedBanner(root.transform, MapTool.EnsureData()); // "room solved" ribbon at the top of the screen
+        HudBuilder.SolvedBanner(root.transform, MapTool.EnsureData(), ModernHud); // "room solved" banner at the top of the screen
         HudBuilder.SceneTransitionPrefab(new[] { MapTool.EnsureData() }); // Resources/SceneTransition (title card between scenes)
         panel.transform.SetAsLastSibling(); // the journal dims everything under it (HUD, cards, toasts); it pauses, so no menu opens over it
         settingsPanel.transform.SetAsLastSibling();

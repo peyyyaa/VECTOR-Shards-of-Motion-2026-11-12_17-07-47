@@ -128,10 +128,10 @@ The direction below is a proposal and still needs approval before any code is wr
 
 | Screen | Now | Family | Proposed restyle |
 |---|---|---|---|
-| **Interact prompts, world labels** (`Label` prefab: mass labels, plate readouts, signs, float hint) | Dark rounded Unity panel, plain text | Overlay | Dark pixel plate with a gold edge, cream shadowed text, white key caps for keys (the HUD's `Hud_KeyCap`); plate readout turns moss green when pressed |
-| **Room title** (`RoomTitleBanner`) | Humble curved ribbon | Overlay | Large cream title with a gold flourish line and diamond, the region name small under it, on a soft fade (no ribbon) |
-| **Room solved** (`SolvedBanner`) | Journal ribbon + paper card | Overlay | The same title style as above with "Solved!" in gold, the takeaway and shard line under it; gold flash kept |
-| **Story toasts** (`StoryToasts`) | Paper note sliding in | Overlay | Dark fade strip with a gold diamond, sliding in from the right under the menu icons |
+| **Interact prompts, world labels** (`Label` prefab: mass labels, plate readouts, signs, float hint) | Dark rounded Unity panel, plain text | Overlay | **Built** (batch 1, `ac54467`): dark pixel plate with a gold edge (`Hud_Plate`), Jersey 10 with the HUD shadow (Font Scale 1.15), white key caps on prompts; callers keep their text colours (plate readouts stay green when pressed) |
+| **Room title** (`RoomTitleBanner`) | Humble curved ribbon | Overlay | **Built** (batch 2): large cream title, gold flourish (`Hud_Flourish`), region or "Part n of 3" under it, on a soft band (`Hud_Band`) |
+| **Room solved** (`SolvedBanner`) | Journal ribbon + paper card | Overlay | **Built** (batch 2): "Solved!" in gold + room name, flourish, takeaway and shard line on the band; gold flash kept |
+| **Story toasts** (`StoryToasts`) | Paper note sliding in | Overlay | **Built** (batch 2): gold diamond and cream text on a dark fade from the screen edge; gold / light-moss labels |
 | **Dialogue box** (`DialogueUIBuilder`) | Humble parchment sheets, portrait, ribbon name | Paper | Light pass: moss accent and the shared focus state on topic choices, key caps on the "next" prompt |
 | **Village Fund ledger** (`FundUIBuilder`) | Kit page (`UI_Page`), button rows | Paper | Framed paper panel with a ribbon header (like Settings); one holder per project with its icon, price in shards and a moss "Funded" stamp |
 | **Engine assembly** (`EngineAssemblyBuilder`) | Kit page with the blueprint | Paper | Keep the blueprint; flourish frame and ribbon, tray as pack slots, controls as key caps |
