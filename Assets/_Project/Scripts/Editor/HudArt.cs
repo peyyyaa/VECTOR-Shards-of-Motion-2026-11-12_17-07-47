@@ -20,6 +20,13 @@ using UnityEngine;
 /// Paper-menu pieces, at the paper's 2x (1 art px = 2 canvas px), for the Village Fund ledger:
 ///   Ledger_Stamp     - a worn moss-ink "FUNDED" rubber stamp with a double border (funded rows);
 ///   Ledger_Anvil     - a small ink sketch of an anvil and hammer with sparks (a corner doodle; shown faded).
+/// Engine assembly guide (EngineAssemblyBuilder), at 3x:
+///   Hud_TargetRing   - a dashed gold ring: where the current part goes (tinted green when it's close enough);
+///   Hud_Lock         - a small ink padlock on parts that wait their turn;
+///   Hud_Sweat        - a cyan sweat drop (a player straining under a heavy part alone);
+///   Hud_Sparkle      - a gold four-point sparkle (a part fits).
+/// Player cursors (HeadBadge, at 2x): Cursor_Head_P1 / _P2 - the player's head cut from their idle sprite
+/// (Art/Characters/Px/Px_Idle_0.png, 28 x 28 from the top) in a cream disc with a ring in the player's colour.
 /// Everything except the icons is shown at 3x (1 art px = 3 canvas px at 1080p).
 /// Re-run with Tools > Shards of Motion > UI Kit > 4. Build HUD Art (the HUD builder draws missing pieces itself).
 /// </summary>
@@ -68,6 +75,10 @@ public static class HudArt
         Make("Hud_Flourish", Flourish, Ppu3);
         Make("Ledger_Stamp", LedgerStamp, Ppu2);
         Make("Ledger_Anvil", LedgerAnvil, Ppu2);
+        Make("Hud_TargetRing", TargetRing, Ppu3);
+        Make("Hud_Lock", Lock, Ppu3);
+        Make("Hud_Sweat", Sweat, Ppu3);
+        Make("Hud_Sparkle", Sparkle, Ppu3);
     }
 
     // ------------------------------------------------------------------ menu icons (16 x 16, strokes in 1..14, outline added)
@@ -390,6 +401,108 @@ public static class HudArt
         Line(p, 33, 2, 40, 2, ink); Line(p, 33, 5, 40, 5, ink); Line(p, 33, 2, 33, 5, ink); Line(p, 40, 2, 40, 5, ink); // head
         Set(p, 15, 1, ink); Set(p, 19, 0, ink); Set(p, 22, 2, ink); Set(p, 18, 2, ink); // sparks
         for (int x = 2; x <= 36; x += 2) Set(p, x, 17, ink);               // floor
+        return p;
+    }
+
+    // ------------------------------------------------------------------ engine assembly guide (3x)
+
+    // 48 x 48: a dashed ring, 3 px thick (16 dashes), gold with a lighter inner edge.
+    private static Color32[,] TargetRing()
+    {
+        Color32[,] p = New(48, 48);
+        for (int y = 0; y < 48; y++)
+            for (int x = 0; x < 48; x++)
+            {
+                float dx = x - 23.5f, dy = y - 23.5f, d = Mathf.Sqrt(dx * dx + dy * dy);
+                if (d < 20.5f || d >= 23.5f) continue;
+                float a = Mathf.Atan2(dy, dx) + Mathf.PI;
+                if (Mathf.Repeat(a / (Mathf.PI * 2f) * 16f, 1f) > 0.6f) continue; // the gaps
+                p[x, y] = d < 21.5f ? GoldL : Gold;
+            }
+        return p;
+    }
+
+    // 9 x 11: a padlock (shackle and body with a keyhole), dark ink.
+    private static Color32[,] Lock()
+    {
+        string[] rows =
+        {
+            "..#####..", ".##...##.", ".#.....#.", ".#.....#.", "#########", "#########",
+            "####.####", "####.####", "#########", "#########", ".#######.",
+        };
+        Color32[,] p = New(9, 11);
+        Color32 ink = Hex("5c584e");
+        for (int y = 0; y < 11; y++) for (int x = 0; x < 9; x++) if (rows[y][x] == '#') p[x, y] = ink;
+        return p;
+    }
+
+    // 5 x 7: a sweat drop.
+    private static Color32[,] Sweat()
+    {
+        string[] rows = { "..#..", "..#..", ".###.", ".#o#.", "#ooo#", "#ooo#", ".###." };
+        Color32[,] p = New(5, 7);
+        for (int y = 0; y < 7; y++)
+            for (int x = 0; x < 5; x++)
+                if (rows[y][x] == '#') p[x, y] = TealD; else if (rows[y][x] == 'o') p[x, y] = CyanL;
+        return p;
+    }
+
+    // 7 x 7: a four-point sparkle.
+    private static Color32[,] Sparkle()
+    {
+        string[] rows = { "...#...", "...#...", "..#o#..", "##ooo##", "..#o#..", "...#...", "...#..." };
+        Color32[,] p = New(7, 7);
+        for (int y = 0; y < 7; y++)
+            for (int x = 0; x < 7; x++)
+                if (rows[y][x] == '#') p[x, y] = Gold; else if (rows[y][x] == 'o') p[x, y] = Sun;
+        return p;
+    }
+
+    // ------------------------------------------------------------------ player head badges (2x)
+
+    /// <summary>The player's head badge for cursors (drawn the first time, or always when 'redraw').</summary>
+    public static Sprite HeadBadge(string who, Color32 ring, bool redraw = false)
+    {
+        string name = "Cursor_Head_" + who;
+        if (redraw || Get(name) == null)
+        {
+            Directory.CreateDirectory(Folder);
+            Save(name, DrawHeadBadge(who, ring), Ppu2, Vector4.zero, false);
+        }
+        return Get(name);
+    }
+
+    // 36 x 36: a cream disc with a 2 px ring in the player's colour, and the head (the idle sprite's 28 x 28 window
+    // from x 10, y 10, counted from the top) inside it, clipped to the disc. No sprite file: just the disc.
+    private static Color32[,] DrawHeadBadge(string who, Color32 ring)
+    {
+        const int size = 36;
+        Color32[,] p = New(size, size);
+        Color32 cream = Hex("f4e8cf"), dark = Hex("2a1e18", 230);
+        const float c = 17.5f;
+        for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                if (d < 15.5f) p[x, y] = cream;
+                else if (d < 17.2f) p[x, y] = ring;
+                else if (d < 18f) p[x, y] = dark;
+            }
+        string path = $"Assets/_Project/Art/Characters/{who}/{who}_Idle_0.png";
+        if (!File.Exists(path)) return p;
+        Texture2D src = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        src.LoadImage(File.ReadAllBytes(path));
+        for (int gy = 0; gy < 28; gy++)
+            for (int gx = 0; gx < 28; gx++)
+            {
+                int sx = 10 + gx, syTop = 10 + gy;
+                if (sx >= src.width || syTop >= src.height) continue;
+                Color32 col = src.GetPixel(sx, src.height - 1 - syTop);
+                int x = 4 + gx, y = 5 + gy;
+                float d = Mathf.Sqrt((x - c) * (x - c) + (y - c) * (y - c));
+                if (col.a > 0 && d < 15.5f) p[x, y] = col;
+            }
+        Object.DestroyImmediate(src);
         return p;
     }
 
