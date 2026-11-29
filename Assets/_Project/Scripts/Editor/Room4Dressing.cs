@@ -14,8 +14,19 @@ public static class Room4Dressing
     [MenuItem("Tools/Shards of Motion/Room 4/2. Apply Visual Pass")]
     public static void Apply()
     {
+        if (!ForestDecor.Ensure()) { Debug.LogError("Room 4 visuals: tree art is missing (see above). Nothing was changed."); return; }
         bool ok = RoomDresser.Dress(Room4Path, ctx =>
         {
+            // Trees in depth (ForestDecor), tinted a little greener for the misty ruins painting.
+            Color far = new Color(0.88f, 1f, 0.95f), mid = new Color(0.86f, 0.96f, 0.9f);
+            ForestDecor.Far(ctx.Decor, ForestDecor.XL, -8.2f, -5.1f, far);   // behind the left doorway
+            ForestDecor.Far(ctx.Decor, ForestDecor.L, -3.6f, -5.1f, far, flip: true);   // behind the aqueduct ledge
+            ForestDecor.Far(ctx.Decor, ForestDecor.M, 5.0f, -5.1f, far);   // between the two rubble walls
+            ForestDecor.Far(ctx.Decor, ForestDecor.Dead, 8.9f, -5.1f, far);   // bare trunk past the second wall
+            ForestDecor.Mid(ctx.Decor, ForestDecor.M, -8.4f, -4.6f, mid);   // left of the aqueduct
+            ForestDecor.Mid(ctx.Decor, ForestDecor.S, 1.0f, -4.6f, mid);   // behind the heavy crate's start (its top stays below Shard_Air)
+            ForestDecor.NearCrown(ctx.Decor, 1.6f, new Color(0.8f, 0.9f, 0.92f));   // top-right corner, above the nook
+
             // The sluice wheel beside its lever (decoration; the lever is what you use).
             ctx.Prop(ctx.Village, "TX Village Props - Wheelbarrow Wheel", -3.3f, -1.5f, "Props", -1);
 

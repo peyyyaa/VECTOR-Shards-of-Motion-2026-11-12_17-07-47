@@ -33,8 +33,17 @@ public static class Room8Dressing
     {
         if (!HeartEngineArt.Ensure()) { Debug.LogError("Room 8 part 1 visuals: Heart Engine art is incomplete (see above). Nothing was changed."); return; }
         Sprite leverSprite = AssetDatabase.LoadAssetAtPath<Sprite>(LeverSprite);
+        if (!ForestDecor.Ensure()) { Debug.LogError("Room 8 part 1 visuals: tree art is missing (see above). Nothing was changed."); return; }
         bool ok = RoomDresser.Dress(Room8Path, ctx =>
         {
+            // Trees in depth (ForestDecor; tints matched to the painting's colours), dark, for the Heartwood's canopy painting. No corner crown: the exit gate reaches y 3.1 there.
+            Color far = new Color(0.42f, 0.53f, 0.57f), mid = new Color(0.48f, 0.56f, 0.58f);
+            ForestDecor.Far(ctx.Decor, ForestDecor.XL, -5.6f, -5.1f, far);   // behind the loading deck
+            ForestDecor.Far(ctx.Decor, ForestDecor.Dead, -0.8f, -5.1f, far);   // bare trunk behind the ramp
+            ForestDecor.Far(ctx.Decor, ForestDecor.L, 2.4f, -5.1f, far, flip: true);   // behind the ramp's foot
+            ForestDecor.Far(ctx.Decor, ForestDecor.M, 7.4f, -5.1f, far);   // past the root wall
+            ForestDecor.Mid(ctx.Decor, ForestDecor.XS, -8.85f, -4.6f, mid);   // by the entry, behind the step and the ore chute
+
             Transform d = ctx.Decor;
             Sprite plank = HeartEngineArt.Get("Pipe"), beam = HeartEngineArt.Get("Beam");
             Color back = new Color(0.62f, 0.66f, 0.78f), backWood = new Color(0.78f, 0.78f, 0.84f);

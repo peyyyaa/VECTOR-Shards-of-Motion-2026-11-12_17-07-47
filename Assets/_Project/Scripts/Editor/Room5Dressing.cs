@@ -24,8 +24,18 @@ public static class Room5Dressing
     public static void Apply()
     {
         FxLibrary fx = AssetDatabase.LoadAssetAtPath<FxLibrary>(FxLibraryPath);
+        if (!ForestDecor.Ensure()) { Debug.LogError("Room 5 visuals: tree art is missing (see above). Nothing was changed."); return; }
         bool ok = RoomDresser.Dress(Room5Path, ctx =>
         {
+            // Trees in depth (ForestDecor), for the misty ruins painting (a little darker: deeper in).
+            Color far = new Color(0.82f, 0.92f, 0.9f), mid = new Color(0.8f, 0.9f, 0.86f);
+            ForestDecor.Far(ctx.Decor, ForestDecor.XL, -5.6f, -5.1f, far);   // behind the moss strip
+            ForestDecor.Far(ctx.Decor, ForestDecor.Dead, -1.0f, -5.1f, far);   // bare trunk behind the culvert
+            ForestDecor.Far(ctx.Decor, ForestDecor.L, 2.8f, -5.1f, far, flip: true);   // behind the 1 kg crate
+            ForestDecor.Far(ctx.Decor, ForestDecor.M, 7.6f, -5.1f, far);   // behind the shrine
+            ForestDecor.Mid(ctx.Decor, ForestDecor.S, 3.0f, -4.6f, mid);   // between the culvert and the alcove (the alcove's stone covers its right edge)
+            ForestDecor.NearCrown(ctx.Decor, 1.6f, new Color(0.7f, 0.78f, 0.8f));   // top-right corner, above the exit gate (gate top -0.3)
+
             // ---- Floors, matched to the surfaces (Room5Builder: moss -7..-4.5, wet stone -4.5..4).
             float wetRight = Room5Builder.AlcoveLeft, back = Room5Builder.AlcoveBack;
             ctx.Floor(null, -10f, -7f, Floor);

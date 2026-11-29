@@ -28,8 +28,14 @@ public static class Room9Dressing
     public static void Apply()
     {
         if (!HeartEngineArt.Ensure()) { Debug.LogError("Room 8 part 2 visuals: Heart Engine art is incomplete (see above). Nothing was changed."); return; }
+        if (!ForestDecor.Ensure()) { Debug.LogError("Room 8 part 2 visuals: tree art is missing (see above). Nothing was changed."); return; }
         bool ok = RoomDresser.Dress(Room9Path, ctx =>
         {
+            // Trees in depth (ForestDecor; tints matched to the painting's colours), very dark, for the engine hall. Far trees only, behind the engine; no corner crown: a hall lamp hangs at x 8.5.
+            Color far = new Color(0.33f, 0.43f, 0.48f);
+            ForestDecor.Far(ctx.Decor, ForestDecor.XL, -6.2f, -5.1f, far);   // behind the alcove lift
+            ForestDecor.Far(ctx.Decor, ForestDecor.M, 7.6f, -5.1f, far);   // behind the shrine and the winch
+
             Transform d = ctx.Decor;
             Sprite plank = HeartEngineArt.Get("Pipe"), beam = HeartEngineArt.Get("Beam");
             Color back = new Color(0.62f, 0.66f, 0.78f), backWood = new Color(0.78f, 0.78f, 0.84f);

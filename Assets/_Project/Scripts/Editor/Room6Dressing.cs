@@ -26,8 +26,17 @@ public static class Room6Dressing
     public static void Apply()
     {
         Sprite wheelSprite = WheelSprite();
+        if (!ForestDecor.Ensure()) { Debug.LogError("Room 6 visuals: tree art is missing (see above). Nothing was changed."); return; }
         bool ok = RoomDresser.Dress(Room6Path, ctx =>
         {
+            // Trees in depth (ForestDecor; tints matched to the painting's colours), darker, for the forest canopy painting.
+            Color far = new Color(0.6f, 0.7f, 0.66f), mid = new Color(0.68f, 0.76f, 0.74f);
+            ForestDecor.Far(ctx.Decor, ForestDecor.Dead, -9.0f, -5.1f, far);   // bare trunk behind the west lift
+            ForestDecor.Far(ctx.Decor, ForestDecor.XL, -4.8f, -5.1f, far);   // behind the gallery
+            ForestDecor.Far(ctx.Decor, ForestDecor.L, 4.2f, -5.1f, far, flip: true);   // behind the exit ledge
+            ForestDecor.Mid(ctx.Decor, ForestDecor.M, 8.4f, -4.6f, mid);   // on the east floor, by the doorway
+            ForestDecor.NearCrown(ctx.Decor, 1.6f, new Color(0.7f, 0.78f, 0.8f));   // top-right corner, above the exit ledge
+
             Sprite plank = Pack(ctx, "Elevator Platform"), chain = Pack(ctx, "Chain 01");
 
             // ---- The pans: wooden platforms riding on the kinematic pans (children, so they move with them).

@@ -24,8 +24,18 @@ public static class Room7Dressing
     public static void Apply()
     {
         FxLibrary fx = AssetDatabase.LoadAssetAtPath<FxLibrary>(FxLibraryPath);
+        if (!ForestDecor.Ensure()) { Debug.LogError("Room 7 visuals: tree art is missing (see above). Nothing was changed."); return; }
         bool ok = RoomDresser.Dress(Room7Path, ctx =>
         {
+            // Trees in depth (ForestDecor; tints matched to the painting's colours), darker, for the forest canopy painting.
+            Color far = new Color(0.52f, 0.64f, 0.62f), mid = new Color(0.6f, 0.68f, 0.66f);
+            ForestDecor.Far(ctx.Decor, ForestDecor.XL, -8.2f, -5.1f, far);   // behind the west floor
+            ForestDecor.Far(ctx.Decor, ForestDecor.L, -2.0f, -5.1f, far);   // behind the shelf (the culvert's stone hides it inside the tunnel)
+            ForestDecor.Far(ctx.Decor, ForestDecor.Dead, 2.6f, -5.1f, far);   // bare trunk at the shelf's east end
+            ForestDecor.Far(ctx.Decor, ForestDecor.M, 8.6f, -5.1f, far);   // behind the shrine
+            ForestDecor.Mid(ctx.Decor, ForestDecor.S, 6.9f, -4.6f, mid);   // on the east floor, beside the pit
+            ForestDecor.NearCrown(ctx.Decor, 1.6f, new Color(0.7f, 0.78f, 0.8f));   // top-right corner, above Shard_Gate (0.9)
+
             // ---- The mid shelf: wet stone from its top down to the floor.
             ctx.Floor("Ground_Wet", -6.5f, 3f, ShelfTop, false, true, 3f);
             Transform shelf = RoomBuildKit.Find(ctx.Room, "Shelf");
