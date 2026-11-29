@@ -22,6 +22,11 @@ using UnityEngine;
 ///   Sparks        - Count small motes of Color from around Point for Duration, then fading. Flag on: drifting up and
 ///                   away to the side (sparks); Flag off: rising straight up from a wide area (like pollen).
 ///   Flash         - a full-screen flash of Color, up to Value (0..1) and back down, over Duration.
+///   Sprite        - shows art at Point for Duration (fading in and out), Value x its size, tinted Color: the Sprite
+///                   set on the step, else a copy of the sprite of the object called Target ("{context}": what the
+///                   trigger handed over, e.g. the machine part just picked up). Flag on: it rises and slowly spins.
+///                   Count 1: behind the scene (on the sky layer); 0: in front.
+///   SlowMotion    - the game's time to Value x normal (players are still anyway); back to normal when the scene ends.
 ///   Dim           - the scene's Global Light 2D to Value x its normal brightness, tinted Color, over Duration
 ///                   (Value 1 + white = back to normal).
 ///   Face          - turn the character called Target to face right (Flag on) or left (Flag off).
@@ -34,7 +39,8 @@ using UnityEngine;
 ///   Homecoming    - the villager called Target says their own homecoming lines (Count > 0: only the first Count lines).
 ///   HomecomingDone - the villager called Target's homecoming counts as heard (Wren's then starts the credits).
 /// Points: world units from the current room's centre, or from the object named in Anchor (e.g. "Engine", "Great_Shard",
-/// "R1_Room10"; searched in the current room first) when it is set.
+/// "R1_Room10"; searched in the current room first) when it is set. "{context}" is what the trigger handed over.
+/// Close-ups (Camera at Zoom above 1) stay inside the current room.
 /// Everything a scene changes (camera, zoom, lights, global light, letterbox) is put back when it ends or is skipped.
 /// </summary>
 [CreateAssetMenu(menuName = "Shards of Motion/Cutscene", fileName = "Cutscene")]
@@ -43,7 +49,7 @@ public class Cutscene : ScriptableObject
     public enum StepType
     {
         Wait, FadeToBlack, FadeFromBlack, Caption, ClearCaptions, Letterbox, Camera, CameraHome, Shake,
-        Light, Flicker, Sparks, Dim, Face, Say, Talk, Place, Homecoming, HomecomingDone, Flash,
+        Light, Flicker, Sparks, Dim, Face, Say, Talk, Place, Homecoming, HomecomingDone, Flash, Sprite, SlowMotion,
     }
 
     [Serializable]
@@ -66,6 +72,8 @@ public class Cutscene : ScriptableObject
         [Tooltip("Light: radius in units. Sparks: how many. Homecoming: how many lines (0 = all).")]
         public int count = 0;
         public Color color = Color.white;
+        [Tooltip("Sprite: the art to show (empty = a copy of Target's sprite).")]
+        public Sprite sprite;
         [Tooltip("Letterbox: in. Face: face right. Flicker: remove the light afterwards. Caption: in the middle (off: a subtitle). Sparks: drift (off: rise).")]
         public bool flag = true;
     }

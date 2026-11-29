@@ -22,6 +22,8 @@ using UnityEngine.SceneManagement;
 ///     the end-of-region cards. Set on the scene's GreatShard (Freed Cutscene).
 ///   Cutscenes > Build Engine Hall (Region 1): "It Was Never Meant for One", played the first time the players enter
 ///     Room 8 part 2 (until the engine is awake). Adds a Cutscene_EngineHall trigger.
+///   Cutscenes > Build First Part (Region 1): "A Piece of the Machine", played when the save's first machine part is
+///     picked up (any room). Adds a Cutscene_FirstPart trigger.
 ///   Dev > Cutscenes > Play Selected Cutscene (Play mode): plays the Cutscene asset selected in the Project window now,
 ///     whatever the save says (to review staging without replaying the puzzle).
 /// </summary>
@@ -139,6 +141,55 @@ public static class CutsceneTool
 
     private const string GreatShardPath = Folder + "/GreatShard.asset";
     private const string EngineHallPath = Folder + "/EngineHall.asset";
+    private const string FirstPartPath = Folder + "/FirstPart.asset";
+    private const string EngineBlueprint = "Assets/_Project/Art/Engine/Engine_Base.png";
+    private static readonly Color Gold = new Color(1f, 0.84f, 0.47f);
+
+    [MenuItem("Tools/Shards of Motion/Cutscenes/Build First Part (Region 1)")]
+    public static void BuildFirstPart()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.name != "Region1_ShatteredGrounds")
+        {
+            Debug.LogError("Cutscenes: open the Region1_ShatteredGrounds scene first (the machine parts are hidden in its rooms). Nothing was changed.");
+            return;
+        }
+        Sprite blueprint = AssetDatabase.LoadAssetAtPath<Sprite>(EngineBlueprint);
+        if (blueprint == null) Debug.LogWarning("Cutscenes: " + EngineBlueprint + " not found: the scene will play without the engine's ghost.");
+        Cutscene c = LoadOrCreate(FirstPartPath);
+        c.seenEvent = "cutscene_first_part";
+        c.steps = FirstPartSteps(blueprint);
+        EditorUtility.SetDirty(c);
+        AssetDatabase.SaveAssets();
+        AddTrigger(scene, "Cutscene_FirstPart").EditorSetup(c, "", 0.3f, firstPart: true);
+        Selection.activeObject = c;
+        Debug.Log("Cutscenes: A Piece of the Machine is built (" + FirstPartPath + ") with its trigger in the Region 1 scene. SAVE THE SCENE (Ctrl+S). " +
+                  "To see it: a save with no machine parts (New Game), then pick up the first one.");
+    }
+
+    // "A Piece of the Machine" (Docs/Cutscene_Outline.md, scene 3): time slows; the part (a copy: the real one is gone)
+    // rises and spins in gold light while the whole engine's ghost fades in behind it; Wren's note; time back to normal.
+    private static List<Cutscene.Step> FirstPartSteps(Sprite blueprint) => new List<Cutscene.Step>
+    {
+        Step(Cutscene.StepType.Letterbox, 0.4f, flag: true, wait: false),
+        Step(Cutscene.StepType.SlowMotion, 0f, value: 0.25f),
+        Step(Cutscene.StepType.Camera, 0f, point: new Vector2(0f, 0.6f), value: 2f, anchor: "{context}"),
+        new Cutscene.Step
+        {
+            type = Cutscene.StepType.Sprite, duration = 4.4f, sprite = blueprint, anchor = "{context}", point = new Vector2(0f, 1.1f),
+            value = 0.7f, color = new Color(0.62f, 0.95f, 1f, 0.32f), flag = false, count = 1, waitUntilDone = false,
+        },
+        Step(Cutscene.StepType.Sprite, 4.4f, target: "{context}", point: new Vector2(0f, 0.2f), value: 1.6f, flag: true, anchor: "{context}", wait: false),
+        Step(Cutscene.StepType.Light, 0.6f, target: "PartGlow", point: new Vector2(0f, 0.6f), value: 2f, count: 4, color: Gold, anchor: "{context}"),
+        Step(Cutscene.StepType.Sparks, 2.2f, point: new Vector2(0f, 0.6f), count: 12, color: Gold, anchor: "{context}", wait: false),
+        Step(Cutscene.StepType.Wait, 1.2f),
+        Step(Cutscene.StepType.Caption, 3.6f, text: "One of the engine's parts! Two more, and we'll know what it does. – W.", flag: false),
+        Step(Cutscene.StepType.Light, 0.6f, target: "PartGlow", point: new Vector2(0f, 0.6f), value: 0f, count: 4, color: Gold, anchor: "{context}", wait: false),
+        Step(Cutscene.StepType.ClearCaptions, 0.5f),
+        Step(Cutscene.StepType.SlowMotion, 0f, value: 1f),
+        Step(Cutscene.StepType.CameraHome, 0f),
+        Step(Cutscene.StepType.Letterbox, 0.5f, flag: false),
+    };
 
     [MenuItem("Tools/Shards of Motion/Cutscenes/Build Engine Hall (Region 1)")]
     public static void BuildEngineHall()

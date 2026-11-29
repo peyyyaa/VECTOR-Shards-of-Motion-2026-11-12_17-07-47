@@ -26,6 +26,9 @@ public class CutscenePlayer : MonoBehaviour
 
     private Cutscene scene;
     private Action onDone;
+    private Vector3 contextPosition;
+    private Sprite contextSprite;
+    private float timeScaleHome = 1f;
     private Transform cam;
     private Camera camera3;
     private PixelPerfectCamera ppc;
@@ -52,14 +55,21 @@ public class CutscenePlayer : MonoBehaviour
     private int parallel;
     private Sprite glowSprite, moteSprite;
 
-    /// <summary>Plays 'cutscene' now. False if one is already playing (or there's none).</summary>
-    public static bool Play(Cutscene cutscene, Action done = null)
+    /// <summary>Plays 'cutscene' now. Context: an object the steps can use as "{context}" (its position and sprite are
+    /// taken now, so it may disappear right after). False if one is already playing (or there's none).</summary>
+    public static bool Play(Cutscene cutscene, Action done = null, Transform context = null)
     {
         if (current != null || cutscene == null) return false;
         GameObject go = new GameObject("Cutscene: " + cutscene.name);
         current = go.AddComponent<CutscenePlayer>();
         current.scene = cutscene;
         current.onDone = done;
+        if (context != null)
+        {
+            current.contextPosition = context.position;
+            SpriteRenderer sr = context.GetComponentInChildren<SpriteRenderer>(true);
+            current.contextSprite = sr != null ? sr.sprite : null;
+        }
         current.Begin();
         return true;
     }
@@ -81,6 +91,7 @@ public class CutscenePlayer : MonoBehaviour
         }
         global = FindObjectsByType<Light2D>(FindObjectsSortMode.None).FirstOrDefault(l => l.lightType == Light2D.LightType.Global);
         if (global != null) { globalIntensity = global.intensity; globalColor = global.color; }
+        timeScaleHome = Time.timeScale > 0f ? Time.timeScale : 1f;
         foreach (MoodDirector m in FindObjectsByType<MoodDirector>(FindObjectsSortMode.None))
             if (m.enabled) { m.enabled = false; paused.Add(m); } // it sets the Global Light every frame: off while the scene plays
 
@@ -119,7 +130,7 @@ public class CutscenePlayer : MonoBehaviour
             case Cutscene.StepType.Caption: yield return s.flag ? Caption(s.text, s.duration) : Subtitle(s.text, s.duration); break;
             case Cutscene.StepType.ClearCaptions: yield return ClearCaptions(s.duration); break;
             case Cutscene.StepType.Letterbox: yield return Letterbox(s.flag, s.duration); break;
-            case Cutscene.StepType.Camera: yield return CameraTo(At(s), s.value, s.duration); break;
+            case Cutscene.StepType.Camera: yield return CameraTo(s.value > 1.01f ? KeepInRoom(At(s), s.value) : At(s), s.value, s.duration); break;
             case Cutscene.StepType.CameraHome: yield return CameraTo(camHome, 1f, s.duration); break;
             case Cutscene.StepType.Shake: yield return Shake(s.duration, s.value); break;
             case Cutscene.StepType.Light: yield return LightUp(s); break;
@@ -133,6 +144,8 @@ public class CutscenePlayer : MonoBehaviour
             case Cutscene.StepType.Homecoming: yield return Homecoming(s.target, s.count); break;
             case Cutscene.StepType.HomecomingDone: Npc(s.target)?.FinishHomecoming(); break;
             case Cutscene.StepType.Flash: yield return Flash(s.color, s.value, s.duration); break;
+            case Cutscene.StepType.Sprite: yield return ShowSprite(s); break;
+            case Cutscene.StepType.SlowMotion: Time.timeScale = Mathf.Max(0.05f, s.value); break;
         }
     }
 
@@ -140,7 +153,8 @@ public class CutscenePlayer : MonoBehaviour
     private Vector3 At(Cutscene.Step s)
     {
         Vector3 from = camHome;
-        if (!string.IsNullOrEmpty(s.anchor))
+        if (s.anchor == "{context}") from = contextPosition;
+        else if (!string.IsNullOrEmpty(s.anchor))
         {
             Transform a = FindNamed(s.anchor);
             if (a != null) from = a.position;
@@ -148,6 +162,19 @@ public class CutscenePlayer : MonoBehaviour
         }
         Vector3 p = from + (Vector3)s.point;
         p.z = 0f;
+        return p;
+    }
+
+    // A close-up's centre moved so the view stays inside the current room (the view at zoom 1 is the room's size).
+    private Vector3 KeepInRoom(Vector3 p, float zoom)
+    {
+        RoomManager rooms = FindFirstObjectByType<RoomManager>();
+        Room room = rooms != null ? rooms.CurrentRoom : null;
+        if (room == null || room.Size.x <= 0f) return p;
+        Vector2 half = new Vector2(orthoHome * 16f / 9f, orthoHome) / zoom;
+        Vector2 c = room.Center, r = room.Size * 0.5f;
+        p.x = Mathf.Clamp(p.x, c.x - r.x + half.x, c.x + r.x - half.x);
+        p.y = Mathf.Clamp(p.y, c.y - r.y + half.y, c.y + r.y - half.y);
         return p;
     }
 
@@ -351,6 +378,46 @@ public class CutscenePlayer : MonoBehaviour
         if (remove) { lights.Remove(name); spawned.Remove(l.light.gameObject); Destroy(l.light.gameObject); }
     }
 
+    // A sprite shown for a while (a copy: the original may be gone): fades in, holds, fades out; optionally rising and spinning.
+    private IEnumerator ShowSprite(Cutscene.Step s)
+    {
+        Sprite art = s.sprite;
+        if (art == null && s.target == "{context}") art = contextSprite;
+        if (art == null && !string.IsNullOrEmpty(s.target))
+        {
+            Transform t = FindNamed(s.target);
+            SpriteRenderer src = t != null ? t.GetComponentInChildren<SpriteRenderer>(true) : null;
+            art = src != null ? src.sprite : null;
+        }
+        if (art == null) { Debug.LogWarning($"Cutscene '{scene.name}': no art for a Sprite step ('{s.target}')."); yield break; }
+        SpriteRenderer sr = new GameObject("Cutscene Sprite").AddComponent<SpriteRenderer>();
+        sr.sprite = art;
+        bool behind = s.count == 1;
+        sr.sortingLayerName = behind ? "Background" : "Player";
+        sr.sortingOrder = behind ? 101 : 60;
+        Vector3 at = At(s);
+        sr.transform.position = at;
+        sr.transform.localScale = Vector3.one * Mathf.Max(0.01f, s.value);
+        spawned.Add(sr.gameObject);
+        float fadeIn = s.duration * 0.25f, fadeOut = s.duration * 0.3f;
+        for (float t = 0f; t < s.duration; t += Time.unscaledDeltaTime)
+        {
+            float a = t < fadeIn ? t / fadeIn : t > s.duration - fadeOut ? (s.duration - t) / fadeOut : 1f;
+            Color c = s.color;
+            c.a *= Mathf.Clamp01(a);
+            sr.color = c;
+            if (s.flag)
+            {
+                float k = t / s.duration;
+                sr.transform.position = at + Vector3.up * Mathf.SmoothStep(0f, 0.8f, k);
+                sr.transform.rotation = Quaternion.Euler(0f, 0f, -k * 200f);
+            }
+            yield return null;
+        }
+        spawned.Remove(sr.gameObject);
+        Destroy(sr.gameObject);
+    }
+
     // Up fast (a third of the time), down slowly.
     private IEnumerator Flash(Color color, float peak, float seconds)
     {
@@ -509,6 +576,7 @@ public class CutscenePlayer : MonoBehaviour
             cam.position = camHome;
         }
         if (global != null) { global.intensity = globalIntensity; global.color = globalColor; }
+        if (!MenuFreeze.Active && !PauseMenu.IsPaused) Time.timeScale = timeScaleHome; // undo any slow motion
         foreach (Behaviour b in paused) if (b != null) b.enabled = true;
         paused.Clear();
         if (suspendedHere) PlayerInputReader.GameplaySuspended = false;
