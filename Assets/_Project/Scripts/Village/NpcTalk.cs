@@ -79,6 +79,14 @@ public class NpcTalk : MonoBehaviour, IInteractable
         }
     }
 
+    /// <summary>Says these lines in the dialogue box, as this villager (name, colour, portrait). Used by cutscenes.</summary>
+    public void Say(string[] say, System.Action done = null)
+    {
+        DialoguePanel panel = Panel;
+        if (panel == null || panel.IsOpen || say == null || say.Length == 0) { done?.Invoke(); return; }
+        panel.Open(npcName, nameColor, portrait, say, null, done);
+    }
+
     public void Interact(PlayerInteractor player)
     {
         if (OpensFundNow)

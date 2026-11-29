@@ -92,6 +92,7 @@ public class PauseMenu : MonoBehaviour
                        || Gamepad.all.Any(g => g.startButton.wasPressedThisFrame);
         bool back = Gamepad.all.Any(g => g.buttonEast.wasPressedThisFrame);
         if (settingsPanel.IsOpen || Time.frameCount == SettingsPanel.ClosedFrame) return; // Settings handles its own Back
+        if (CutscenePlayer.Playing) return; // a cutscene uses Esc / Start (held) to skip
         if ((MapScreen != null && MapScreen.IsOpen) || Time.frameCount == MapPanel.ClosedFrame) return; // so does the map
         if (MenuFreeze.Active || Time.frameCount == MenuFreeze.EndedFrame) return; // and the Village Fund ledger
 

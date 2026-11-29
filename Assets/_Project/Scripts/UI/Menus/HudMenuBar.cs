@@ -64,7 +64,7 @@ public class HudMenuBar : MonoBehaviour
             mapButton.gameObject.SetActive(MapScreen != null);
         }
 
-        bool show = playersHere && !PauseMenu.IsPaused && !MenuFreeze.Active && !CreditsRoll.Playing && !settings.IsOpen
+        bool show = playersHere && !PauseMenu.IsPaused && !MenuFreeze.Active && !CreditsRoll.Playing && !CutscenePlayer.Playing && !settings.IsOpen
                     && !(UIRoot.Instance != null && UIRoot.Instance.Dialogue != null && UIRoot.Instance.Dialogue.IsOpen)
                     && !(UIRoot.Instance != null && UIRoot.Instance.Journal != null && UIRoot.Instance.Journal.IsOpen);
         group.alpha = Mathf.MoveTowards(group.alpha, show ? 1f : 0f, Time.unscaledDeltaTime * 6f);

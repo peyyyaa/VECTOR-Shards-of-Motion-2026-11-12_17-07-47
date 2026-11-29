@@ -94,7 +94,7 @@ public class UIRoot : MonoBehaviour
     private void Update()
     {
         if (labelGroup == null) return;
-        float target = journal != null && journal.IsOpen ? 0f : 1f;
+        float target = (journal != null && journal.IsOpen) || CutscenePlayer.Playing ? 0f : 1f; // prompts and labels step aside
         labelGroup.alpha = Mathf.MoveTowards(labelGroup.alpha, target, Time.unscaledDeltaTime / labelFadeTime);
     }
 

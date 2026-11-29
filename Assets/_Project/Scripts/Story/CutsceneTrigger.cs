@@ -1,0 +1,44 @@
+using System.Collections;
+using UnityEngine;
+
+/// <summary>
+/// Starts a Cutscene when the scene starts, once the players have spawned, if it hasn't played in this save yet (the
+/// cutscene's Seen Event) and, optionally, only while another save event is still missing (e.g. "met_Wren Alder": the
+/// opening plays on a new game, not for players who already met Wren).
+/// (It doesn't wait for RoomManager.PlayersPlaced: that only fires when players are moved between rooms or respawn,
+/// not when a scene simply starts in its first room.)
+/// Setup: put it on any object in the scene and assign the Cutscene (Tools > Shards of Motion > Cutscenes builds them).
+/// </summary>
+public class CutsceneTrigger : MonoBehaviour
+{
+    [SerializeField] private Cutscene cutscene;
+    [Tooltip("Play only while this save event is missing. Empty: no condition.")]
+    [SerializeField] private string onlyWhileMissing = "";
+    [Tooltip("Seconds to wait after the players have spawned.")]
+    [SerializeField, Min(0f)] private float delay;
+
+    private IEnumerator Start()
+    {
+        if (!ShouldPlay()) yield break;
+        // The spawner places the players on the first frame, and a requested start room is jumped to on the next:
+        // wait for both, then for the players to exist (up to 3 seconds).
+        yield return null;
+        yield return null;
+        for (float t = 0f; t < 3f && FindFirstObjectByType<PlayerInputReader>() == null; t += Time.unscaledDeltaTime) yield return null;
+        for (float t = 0f; t < delay; t += Time.unscaledDeltaTime) yield return null;
+        if (ShouldPlay()) CutscenePlayer.Play(cutscene);
+    }
+
+    private bool ShouldPlay()
+    {
+        if (cutscene == null || SaveSystem.HasEvent(cutscene.seenEvent)) return false;
+        return string.IsNullOrEmpty(onlyWhileMissing) || !SaveSystem.HasEvent(onlyWhileMissing);
+    }
+
+#if UNITY_EDITOR
+    public void EditorSetup(Cutscene scene, string missingEvent, float wait)
+    {
+        cutscene = scene; onlyWhileMissing = missingEvent; delay = wait;
+    }
+#endif
+}
