@@ -66,6 +66,7 @@ public static partial class VillageBuilder
             return;
         }
         if (!ImportArt()) return;
+        if (!ForestDecor.Ensure()) { Debug.LogError("Village: tree art is missing (see above). Nothing was changed."); return; }
         StoryUIArt.Ensure(); // the "!" over villagers with news
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
         village = AssetDatabase.LoadAllAssetsAtPath(VillageTexture).OfType<Sprite>().GroupBy(s => s.name).ToDictionary(g => g.Key, g => g.First());
@@ -381,11 +382,12 @@ public static partial class VillageBuilder
         EventSignal signal = group.gameObject.AddComponent<EventSignal>();
         signal.EditorSetup("region1_complete", 0f, 0f);
         Transform glow = NewGroup(group, "Glow");
-        PointLight(glow, "Sky Glow", new Vector3(shardInSky ? 6.8f : 0f, Floor + 9.5f, 0f), new Color(0.5f, 0.92f, 1f), 0.45f, 14f);
+        PointLight(glow, "Sky Glow", new Vector3(shardInSky ? 8.3f : 0f, shardInSky ? Floor + 6f : Floor + 9.5f, 0f), new Color(0.5f, 0.92f, 1f), 0.45f, 14f);
         if (shardInSky)
         {
-            SpriteRenderer shard = ArtSprite(glow, "Great_Shard", "Shrine_Crystal", 6.8f, Floor + 7.4f, "BackDecor", -20);
-            shard.color = new Color(0.85f, 0.97f, 1f, 0.9f);
+            // Far away: low over the treeline on the right, its foot hidden behind the trees, hazed toward the sky's colour.
+            SpriteRenderer shard = ArtSprite(glow, "Great_Shard", "Shrine_Crystal", 8.3f, Floor + 4.4f, "BackDecor", -20);
+            shard.color = new Color(0.72f, 0.88f, 0.98f, 0.7f);
             Light2D light = PointLight(shard.transform, "Shard Light", shard.bounds.center, new Color(0.45f, 0.9f, 1f), 1.2f, 5f);
             shard.gameObject.AddComponent<Hover>().EditorSetup(light);
         }
@@ -502,10 +504,33 @@ public static partial class VillageBuilder
 
     // ------------------------------------------------------------------ dressing (ground, background props, edge foliage, ambience)
 
+    /// <summary>Re-dresses the three village screens only (ground, trees, bushes, props on the ground): the prefabs change,
+    /// the scene doesn't (Build Village makes a new scene, losing hand edits to it).</summary>
+    [MenuItem("Tools/Shards of Motion/Game Shell/Village: Apply Visual Pass (trees, bushes)")]
+    public static void ApplyVisualPass()
+    {
+        if (!ForestDecor.Ensure()) { Debug.LogError("Village: tree art is missing (see above). Nothing was changed."); return; }
+        village = AssetDatabase.LoadAllAssetsAtPath(VillageTexture).OfType<Sprite>().GroupBy(s => s.name).ToDictionary(g => g.Key, g => g.First());
+        fx = AssetDatabase.LoadAssetAtPath<FxLibrary>("Assets/_Project/Art/FX/FX_Library.asset");
+        DressLab();
+        DressSquare();
+        DressForge();
+        Debug.Log("Village: visual pass applied to the Lab, Square and Forge prefabs.");
+    }
+
+    // Trees in depth for the village (ForestDecor), for the bright mountain vista (as Room 1). Buildings are on Midground,
+    // so far and mid trees stand behind them and show above the roofs.
+    private static readonly Color VillageFar = new Color(0.92f, 0.97f, 1f), VillageMid = new Color(0.9f, 0.95f, 0.95f);
+
     private static void DressLab()
     {
         RoomDresser.Dress(LabPath, ctx =>
         {
+            ForestDecor.Far(ctx.Decor, ForestDecor.L, -7.6f, -5.1f, VillageFar);              // above the lab's roof
+            ForestDecor.Far(ctx.Decor, ForestDecor.Dead, -3.0f, -5.1f, VillageFar);           // bare trunk behind the lab's east side
+            ForestDecor.Far(ctx.Decor, ForestDecor.XL, 1.2f, -5.1f, VillageFar, flip: true);  // behind Wren and the notes chest
+            ForestDecor.Far(ctx.Decor, ForestDecor.M, 6.2f, -5.1f, VillageFar);               // behind the research corner
+            ForestDecor.Mid(ctx.Decor, ForestDecor.M, 7.0f, -4.6f, VillageMid);               // behind the crate and barrel
             ctx.BackProp("TX Village Props - Tree 01", -9.2f, Floor, 0.35f);
             ctx.BackProp("TX Village Props - Tree 02", 9.3f, Floor, 0.4f, flip: true);
             ctx.Prop(ctx.Forest, "TX Village Props - Bush 03", -9.7f, Floor, "Foreground", 0);   // hides the edge wall
@@ -514,6 +539,10 @@ public static partial class VillageBuilder
             ctx.Prop(ctx.Village, "TX Village Props - Flower 01", 0.5f, Floor);
             ctx.Prop(ctx.Forest, "TX Village Props - Bush 01", 9.0f, Floor, "Props", -2);
             Ambience(ctx);
+            // After Ambience, so these don't sway (a swaying edge bush would show its cut side).
+            ForestDecor.BushRow(ctx.Room, ctx.Decor, ForestDecor.Olive, Color.white,
+                new Vector2(-1.3f, 0.1f),   // Wren
+                new Vector2(1.2f, 2.2f));   // the notes chest (low: it would vanish behind a bush)
         }, "Wall_Left");
     }
 
@@ -521,6 +550,11 @@ public static partial class VillageBuilder
     {
         RoomDresser.Dress(SquarePath, ctx =>
         {
+            ForestDecor.Far(ctx.Decor, ForestDecor.XL, -7.2f, -5.1f, VillageFar);             // above Mira's cottage
+            ForestDecor.Far(ctx.Decor, ForestDecor.L, -1.0f, -5.1f, VillageFar, flip: true);  // behind the request board
+            ForestDecor.Far(ctx.Decor, ForestDecor.M, 4.4f, -5.1f, VillageFar);               // behind the shrine
+            ForestDecor.Far(ctx.Decor, ForestDecor.Dead, 9.0f, -5.1f, VillageFar);            // bare trunk by the well
+            ForestDecor.Mid(ctx.Decor, ForestDecor.S, 6.4f, -4.6f, VillageMid);               // peeking over the shrine's roof
             ctx.BackProp("TX Village Props - Tree 02", 1.4f, Floor, 0.6f);
             ctx.BackProp("TX Village Props - Tree 01", 9.4f, Floor, 0.4f, flip: true);
             ctx.Prop(ctx.Village, "TX Village Props - Flower 02", -2.0f, Floor);
@@ -528,6 +562,11 @@ public static partial class VillageBuilder
             ctx.Prop(ctx.Forest, "TX Village Props - Grass 02", 7.2f, Floor);
             ctx.Prop(ctx.Village, "TX Village Props - Rock 01", -9.6f, Floor, "Props", -1);
             Ambience(ctx);
+            // After Ambience, so these don't sway. The garden, Mira and the well stay clear: restoring them must be seen.
+            ForestDecor.BushRow(ctx.Room, ctx.Decor, ForestDecor.Olive, Color.white,
+                new Vector2(-9.8f, -8.8f),  // the garden's pot
+                new Vector2(-4.9f, -3.0f),  // the sunflowers and Mira
+                new Vector2(7.5f, 10f));    // the well and its bucket
         });
     }
 
@@ -535,6 +574,11 @@ public static partial class VillageBuilder
     {
         RoomDresser.Dress(ForgePath, ctx =>
         {
+            ForestDecor.Far(ctx.Decor, ForestDecor.XL, -6.0f, -5.1f, VillageFar);             // above the forge's roof
+            ForestDecor.Far(ctx.Decor, ForestDecor.Dead, -1.0f, -5.1f, VillageFar);           // bare trunk past the forge
+            ForestDecor.Far(ctx.Decor, ForestDecor.L, 2.6f, -5.1f, VillageFar, flip: true);   // between the map board and the signpost
+            ForestDecor.Far(ctx.Decor, ForestDecor.M, 8.6f, -5.1f, VillageFar);               // behind the Great Shard (Background: it stays in front)
+            ForestDecor.Mid(ctx.Decor, ForestDecor.S, -8.6f, -4.6f, VillageMid);              // west of the forge (none near the shard)
             ctx.BackProp("TX Village Props - Tree 02", 7.0f, Floor, 0.4f);
             ctx.BackProp("TX Village Props - Tree 01", 9.6f, Floor, 0.3f, flip: true);
             ctx.Prop(ctx.Forest, "TX Village Props - Bush 02", 9.6f, Floor, "Foreground", 0);  // hides the edge wall
@@ -547,6 +591,10 @@ public static partial class VillageBuilder
             ctx.Prop(ctx.Forest, "TX Village Props - Grass 05", 1.5f, Floor);
             ctx.Prop(ctx.Forest, "TX Village Props - Grass 02", 7.8f, Floor);
             Ambience(ctx);
+            // After Ambience, so these don't sway. The rune stones are the region gate's trigger: like plates, never covered.
+            ForestDecor.BushRow(ctx.Room, ctx.Decor, ForestDecor.Olive, Color.white,
+                new Vector2(-4.9f, -2.9f),  // Bram and his anvil
+                new Vector2(5.3f, 8.3f));   // the rune stones under the gate
         }, "Wall_Right");
     }
 
