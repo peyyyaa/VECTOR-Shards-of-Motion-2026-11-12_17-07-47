@@ -76,7 +76,7 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 1
   alignment: 0
@@ -397,7 +397,18 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      Trees-Background_0: 1215283266034485924
+      Trees-Background_1: -8289817709924516601
+      Trees-Background_10: -7171176582799986356
+      Trees-Background_2: 3209901605064972418
+      Trees-Background_3: -2903381429506516821
+      Trees-Background_4: -5105215471033028040
+      Trees-Background_5: 3664109305621610980
+      Trees-Background_6: 3289941220448732867
+      Trees-Background_7: -2377226806098637199
+      Trees-Background_8: -8503107524527237389
+      Trees-Background_9: 5927177591171304215
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
