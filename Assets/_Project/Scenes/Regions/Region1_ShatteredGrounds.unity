@@ -760,6 +760,7 @@ Transform:
   - {fileID: 294471981}
   - {fileID: 53699217}
   - {fileID: 1306781388}
+  - {fileID: 731076968}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!21 &153929386
@@ -1556,71 +1557,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!21 &357580871
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Cainos/Interactive Pixel Water/Pixel Water
-  m_Shader: {fileID: 4800000, guid: fb2bece584ef8de46908093f3ebc0a23, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 0
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: 3000
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs:
-    - unity_Lightmaps:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - unity_LightmapsInd:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - unity_ShadowMasks:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    m_Ints: []
-    m_Floats:
-    - _AmbientWaveMul: 1.6
-    - _BlurAmountDeep: 20
-    - _BlurAmountShallow: 4
-    - _DistortionScale: 1
-    - _DistortionSpeed: 0.5
-    - _DistortionStrength: 0.8
-    - _LightShaftDepth: 2
-    - _LightShaftPower: 2
-    - _LightShaftScale: 1.4
-    - _LightShaftSpeed: 0.7
-    - _LightShaftTilt: -0.2
-    - _StencilReference: 123
-    - _SurfaceDistortionMul: 5
-    - _SurfaceThicknessLower: 1
-    - _SurfaceThicknessUpper: 1
-    m_Colors:
-    - _AmbientWaveAmptitude: {r: 0.01, g: 0.007, b: 0.003, a: 0.01}
-    - _AmbientWaveFrequency: {r: 1, g: 2, b: 4, a: 3}
-    - _AmbientWaveSpeed: {r: 4, g: -7, b: 10, a: 0.5}
-    - _LightShaftColor: {r: 0.23137255, g: 0.32156864, b: 0.27058825, a: 0.4}
-    - _SurfaceColorLower: {r: 0.3197364, g: 0.3773585, b: 0.22249912, a: 0.29803923}
-    - _SurfaceColorUpper: {r: 0.9378313, g: 0.9716981, b: 0.81127626, a: 0.2}
-    - _UnderwaterTintDeep: {r: 0.8664549, g: 0.9622642, b: 0.63999647, a: 1}
-    - _UnderwaterTintShallow: {r: 0.9278302, g: 1, b: 0.759434, a: 1}
-    - _WaterColorDeep: {r: 0.30898556, g: 0.4056604, b: 0.07845318, a: 1}
-    - _WaterColorShallow: {r: 0.59400713, g: 0.6792453, b: 0.22748311, a: 0.101960786}
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!21 &433188600
 Material:
   serializedVersion: 8
@@ -3839,6 +3775,57 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &731076967
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 731076968}
+  - component: {fileID: 731076969}
+  m_Layer: 0
+  m_Name: Cutscene_EngineHall
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &731076968
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 731076967}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 152081918}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &731076969
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 731076967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c628d6412f0be064697d41ca599e6ad1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CutsceneTrigger
+  cutscene: {fileID: 11400000, guid: 598fc5ca360722549b6b5e29d3a5c8d1, type: 2}
+  onlyWhileMissing: r1_engine_awake
+  onlyWhenPresent: 
+  onlyInRoom: 
+  whenEventHappens: 
+  whenEnteringRoom: R1_Room09
+  delay: 0.4
 --- !u!1 &800953165
 GameObject:
   m_ObjectHideFlags: 0
@@ -5791,6 +5778,7 @@ MonoBehaviour:
   onlyWhenPresent: 
   onlyInRoom: R1_Room09
   whenEventHappens: r1_engine_awake
+  whenEnteringRoom: 
   delay: 2.5
 --- !u!1 &1329153342
 GameObject:
@@ -6218,71 +6206,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!21 &1466746463
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Cainos/Interactive Pixel Water/Pixel Water
-  m_Shader: {fileID: 4800000, guid: fb2bece584ef8de46908093f3ebc0a23, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 0
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: 3000
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs:
-    - unity_Lightmaps:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - unity_LightmapsInd:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - unity_ShadowMasks:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    m_Ints: []
-    m_Floats:
-    - _AmbientWaveMul: 1.6
-    - _BlurAmountDeep: 20
-    - _BlurAmountShallow: 4
-    - _DistortionScale: 1
-    - _DistortionSpeed: 0.5
-    - _DistortionStrength: 0.8
-    - _LightShaftDepth: 2
-    - _LightShaftPower: 2
-    - _LightShaftScale: 1.4
-    - _LightShaftSpeed: 0.7
-    - _LightShaftTilt: -0.2
-    - _StencilReference: 123
-    - _SurfaceDistortionMul: 5
-    - _SurfaceThicknessLower: 1
-    - _SurfaceThicknessUpper: 1
-    m_Colors:
-    - _AmbientWaveAmptitude: {r: 0.01, g: 0.007, b: 0.003, a: 0.01}
-    - _AmbientWaveFrequency: {r: 1, g: 2, b: 4, a: 3}
-    - _AmbientWaveSpeed: {r: 4, g: -7, b: 10, a: 0.5}
-    - _LightShaftColor: {r: 0.23137255, g: 0.32156864, b: 0.27058825, a: 0.4}
-    - _SurfaceColorLower: {r: 0.3197364, g: 0.3773585, b: 0.22249912, a: 0.29803923}
-    - _SurfaceColorUpper: {r: 0.9378313, g: 0.9716981, b: 0.81127626, a: 0.2}
-    - _UnderwaterTintDeep: {r: 0.8664549, g: 0.9622642, b: 0.63999647, a: 1}
-    - _UnderwaterTintShallow: {r: 0.9278302, g: 1, b: 0.759434, a: 1}
-    - _WaterColorDeep: {r: 0.30898556, g: 0.4056604, b: 0.07845318, a: 1}
-    - _WaterColorShallow: {r: 0.59400713, g: 0.6792453, b: 0.22748311, a: 0.101960786}
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!1 &1516727152
 GameObject:
   m_ObjectHideFlags: 0
@@ -7982,71 +7905,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!21 &2001184555
-Material:
-  serializedVersion: 8
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: Cainos/Interactive Pixel Water/Pixel Water
-  m_Shader: {fileID: 4800000, guid: fb2bece584ef8de46908093f3ebc0a23, type: 3}
-  m_Parent: {fileID: 0}
-  m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
-  m_InvalidKeywords: []
-  m_LightmapFlags: 4
-  m_EnableInstancingVariants: 0
-  m_DoubleSidedGI: 0
-  m_CustomRenderQueue: 3000
-  stringTagMap: {}
-  disabledShaderPasses: []
-  m_LockedProperties: 
-  m_SavedProperties:
-    serializedVersion: 3
-    m_TexEnvs:
-    - unity_Lightmaps:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - unity_LightmapsInd:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    - unity_ShadowMasks:
-        m_Texture: {fileID: 0}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
-    m_Ints: []
-    m_Floats:
-    - _AmbientWaveMul: 1.6
-    - _BlurAmountDeep: 20
-    - _BlurAmountShallow: 4
-    - _DistortionScale: 1
-    - _DistortionSpeed: 0.5
-    - _DistortionStrength: 0.8
-    - _LightShaftDepth: 2
-    - _LightShaftPower: 2
-    - _LightShaftScale: 1.4
-    - _LightShaftSpeed: 0.7
-    - _LightShaftTilt: -0.2
-    - _StencilReference: 123
-    - _SurfaceDistortionMul: 5
-    - _SurfaceThicknessLower: 1
-    - _SurfaceThicknessUpper: 1
-    m_Colors:
-    - _AmbientWaveAmptitude: {r: 0.01, g: 0.007, b: 0.003, a: 0.01}
-    - _AmbientWaveFrequency: {r: 1, g: 2, b: 4, a: 3}
-    - _AmbientWaveSpeed: {r: 4, g: -7, b: 10, a: 0.5}
-    - _LightShaftColor: {r: 0.23137255, g: 0.32156864, b: 0.27058825, a: 0.4}
-    - _SurfaceColorLower: {r: 0.3197364, g: 0.3773585, b: 0.22249912, a: 0.29803923}
-    - _SurfaceColorUpper: {r: 0.9378313, g: 0.9716981, b: 0.81127626, a: 0.2}
-    - _UnderwaterTintDeep: {r: 0.8664549, g: 0.9622642, b: 0.63999647, a: 1}
-    - _UnderwaterTintShallow: {r: 0.9278302, g: 1, b: 0.759434, a: 1}
-    - _WaterColorDeep: {r: 0.30898556, g: 0.4056604, b: 0.07845318, a: 1}
-    - _WaterColorShallow: {r: 0.59400713, g: 0.6792453, b: 0.22748311, a: 0.101960786}
-  m_BuildTextureStacks: []
-  m_AllowLocking: 1
 --- !u!21 &2017693562
 Material:
   serializedVersion: 8
@@ -8707,7 +8565,7 @@ PrefabInstance:
     - target: {fileID: 775233860605181185, guid: 2714d7516c7978843957f6e7a1ed13c4, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 1466746463}
+      objectReference: {fileID: 433188600}
     - target: {fileID: 1549585336962825438, guid: 2714d7516c7978843957f6e7a1ed13c4, type: 3}
       propertyPath: m_LocalPosition.x
       value: 40
@@ -8857,7 +8715,7 @@ PrefabInstance:
     - target: {fileID: 7611671400611760372, guid: 1d10fe79f161011418c0e857b1c61f0d, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 357580871}
+      objectReference: {fileID: 1201443070}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 1894753879611065034, guid: 1d10fe79f161011418c0e857b1c61f0d, type: 3}
@@ -9014,7 +8872,7 @@ PrefabInstance:
     - target: {fileID: 3597628658586914708, guid: dbc40f75971400348b3d443d4ff662f3, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2001184555}
+      objectReference: {fileID: 1604393104}
     - target: {fileID: 5127586091841981228, guid: dbc40f75971400348b3d443d4ff662f3, type: 3}
       propertyPath: m_LocalPosition.x
       value: 20

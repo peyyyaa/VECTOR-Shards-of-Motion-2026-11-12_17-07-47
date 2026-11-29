@@ -7,6 +7,8 @@ using UnityEngine;
 /// opening plays on a new game, not for players who already met Wren).
 /// With When Event Happens set, it waits instead for that save event to be saved DURING play (e.g. "r1_engine_awake":
 /// the Heart Engine wakes), then plays after Delay (if the players are in Only In Room, when set).
+/// With When Entering Room set, it waits for the players to arrive in that room (its object name, e.g. R1_Room09; the
+/// camera slide finished), during play or at the scene's start, then plays after Delay.
 /// (It doesn't wait for RoomManager.PlayersPlaced: that only fires when players are moved between rooms or respawn,
 /// not when a scene simply starts in its first room.)
 /// Setup: put it on any object in the scene and assign the Cutscene (Tools > Shards of Motion > Cutscenes builds them).
@@ -22,13 +24,22 @@ public class CutsceneTrigger : MonoBehaviour
     [SerializeField] private string onlyInRoom = "";
     [Tooltip("Optional: wait for this save event to happen during play (instead of playing when the scene starts).")]
     [SerializeField] private string whenEventHappens = "";
-    [Tooltip("Seconds to wait after the players have spawned (or after the event).")]
+    [Tooltip("Optional: wait for the players to arrive in this room (its object name, e.g. R1_Room09).")]
+    [SerializeField] private string whenEnteringRoom = "";
+    [Tooltip("Seconds to wait after the players have spawned (or after the event / arriving).")]
     [SerializeField, Min(0f)] private float delay;
 
     private IEnumerator Start()
     {
         if (!string.IsNullOrEmpty(whenEventHappens)) yield return WaitForEvent();
         if (!ShouldPlay()) yield break;
+        if (!string.IsNullOrEmpty(whenEnteringRoom))
+        {
+            yield return WaitForRoom();
+            for (float t = 0f; t < delay; t += Time.unscaledDeltaTime) yield return null;
+            if (ShouldPlay() && !CutscenePlayer.Playing) CutscenePlayer.Play(cutscene);
+            yield break;
+        }
         // The spawner places the players on the first frame, and a requested start room is jumped to on the next:
         // wait for both, then for the players to exist (up to 3 seconds).
         yield return null;
@@ -42,6 +53,21 @@ public class CutsceneTrigger : MonoBehaviour
             if (rooms == null || rooms.CurrentRoom == null || rooms.CurrentRoom.name != onlyInRoom) yield break;
         }
         CutscenePlayer.Play(cutscene);
+    }
+
+    // Until the players are in the room and the camera has finished sliding there (no other cutscene playing).
+    private IEnumerator WaitForRoom()
+    {
+        yield return null;
+        RoomManager rooms = null;
+        while (true)
+        {
+            if (rooms == null) rooms = FindFirstObjectByType<RoomManager>();
+            if (rooms != null && !rooms.IsTransitioning && rooms.CurrentRoom != null && rooms.CurrentRoom.name == whenEnteringRoom
+                && !CutscenePlayer.Playing && FindFirstObjectByType<PlayerInputReader>() != null)
+                yield break;
+            yield return null;
+        }
     }
 
     // Watches for the event; if it was saved before this scene started, the moment has passed: nothing plays.
@@ -60,9 +86,11 @@ public class CutsceneTrigger : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    public void EditorSetup(Cutscene scene, string missingEvent, float wait, string presentEvent = "", string room = "", string happens = "")
+    public void EditorSetup(Cutscene scene, string missingEvent, float wait, string presentEvent = "", string room = "", string happens = "",
+        string entering = "")
     {
         cutscene = scene; onlyWhileMissing = missingEvent; delay = wait; onlyWhenPresent = presentEvent; onlyInRoom = room; whenEventHappens = happens;
+        whenEnteringRoom = entering;
     }
 #endif
 }

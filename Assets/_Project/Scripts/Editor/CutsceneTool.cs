@@ -20,6 +20,8 @@ using UnityEngine.SceneManagement;
 ///     part 2 (after its own flash and banner). Adds a Cutscene_HeartWakes trigger.
 ///   Cutscenes > Build Great Shard (Region 1): "The Great Shard", played when the shard is freed in Room 8 part 3, before
 ///     the end-of-region cards. Set on the scene's GreatShard (Freed Cutscene).
+///   Cutscenes > Build Engine Hall (Region 1): "It Was Never Meant for One", played the first time the players enter
+///     Room 8 part 2 (until the engine is awake). Adds a Cutscene_EngineHall trigger.
 ///   Dev > Cutscenes > Play Selected Cutscene (Play mode): plays the Cutscene asset selected in the Project window now,
 ///     whatever the save says (to review staging without replaying the puzzle).
 /// </summary>
@@ -136,6 +138,58 @@ public static class CutsceneTool
     };
 
     private const string GreatShardPath = Folder + "/GreatShard.asset";
+    private const string EngineHallPath = Folder + "/EngineHall.asset";
+
+    [MenuItem("Tools/Shards of Motion/Cutscenes/Build Engine Hall (Region 1)")]
+    public static void BuildEngineHall()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.name != "Region1_ShatteredGrounds")
+        {
+            Debug.LogError("Cutscenes: open the Region1_ShatteredGrounds scene first (the engine hall is Room 8 part 2). Nothing was changed.");
+            return;
+        }
+        Cutscene c = LoadOrCreate(EngineHallPath);
+        c.seenEvent = "cutscene_engine_hall";
+        c.steps = EngineHallSteps();
+        EditorUtility.SetDirty(c);
+        AssetDatabase.SaveAssets();
+        // The first time the players arrive in the hall, while the engine still sleeps.
+        AddTrigger(scene, "Cutscene_EngineHall").EditorSetup(c, "r1_engine_awake", 0.4f, entering: "R1_Room09");
+        Selection.activeObject = c;
+        Debug.Log("Cutscenes: The Engine Hall is built (" + EngineHallPath + ") with its trigger in the Region 1 scene. SAVE THE SCENE (Ctrl+S). " +
+                  "To review it: Play From Room > Room 8 part 2, select the asset, Dev > Cutscenes > Play Selected Cutscene (Play mode).");
+    }
+
+    // "It Was Never Meant for One" (Docs/Cutscene_Outline.md, scene 4). Room 8 part 2: floor y -4.5, the entrance
+    // landing on the left at about y -1.1, the engine at x 3.5, the hall lamps at y 4.1, the far wall (and Room 10) at
+    // the right. At zoom 2 the camera stays inside the hall between x -5..5 and y -2.8..2.8.
+    private static List<Cutscene.Step> EngineHallSteps() => new List<Cutscene.Step>
+    {
+        Step(Cutscene.StepType.Letterbox, 0.6f, flag: true),
+        Step(Cutscene.StepType.Wait, 0.6f),
+
+        // From the landing along the hall to the cold flywheel.
+        Step(Cutscene.StepType.Camera, 0f, point: new Vector2(-5f, -1.2f), value: 2f),
+        Step(Cutscene.StepType.Camera, 5f, point: new Vector2(0f, 0.3f), value: 2f, anchor: "Engine", wait: false),
+        Step(Cutscene.StepType.Caption, 2.6f, text: "The Heart Engine sleeps in this hall.", flag: false),
+        Step(Cutscene.StepType.Caption, 3.6f, text: "I tried alone, years ago, and I couldn't move the cart an inch.", flag: false),
+
+        // Up to the dark lamps, then toward the far wall, where the Great Shard's light beats faintly through the cracks.
+        Step(Cutscene.StepType.Camera, 2.4f, point: new Vector2(3.5f, 2.8f), value: 2f),
+        Step(Cutscene.StepType.Camera, 2.6f, point: new Vector2(5f, 0.6f), value: 2f, wait: false),
+        Step(Cutscene.StepType.Light, 0.7f, target: "Heartbeat", point: new Vector2(9.7f, 0.5f), value: 0.9f, count: 4, color: Cyan),
+        Step(Cutscene.StepType.Light, 0.8f, target: "Heartbeat", point: new Vector2(9.7f, 0.5f), value: 0.15f, count: 4, color: Cyan),
+        Step(Cutscene.StepType.Light, 0.6f, target: "Heartbeat", point: new Vector2(9.7f, 0.5f), value: 1.1f, count: 4, color: Cyan),
+        Step(Cutscene.StepType.Caption, 3f, text: "It was never meant for one.", flag: false, wait: false),
+        Step(Cutscene.StepType.Light, 1.1f, target: "Heartbeat", point: new Vector2(9.7f, 0.5f), value: 0.1f, count: 4, color: Cyan),
+        Step(Cutscene.StepType.Wait, 1.6f),
+        Step(Cutscene.StepType.ClearCaptions, 0.6f),
+
+        // Back to the two of you.
+        Step(Cutscene.StepType.CameraHome, 2.2f),
+        Step(Cutscene.StepType.Letterbox, 0.7f, flag: false),
+    };
 
     [MenuItem("Tools/Shards of Motion/Cutscenes/Build Great Shard (Region 1)")]
     public static void BuildGreatShard()
