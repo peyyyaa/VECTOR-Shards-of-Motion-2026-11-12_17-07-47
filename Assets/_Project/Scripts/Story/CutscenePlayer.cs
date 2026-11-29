@@ -38,6 +38,8 @@ public class CutscenePlayer : MonoBehaviour
     private readonly Dictionary<string, (Light2D light, SpriteRenderer orb)> lights = new Dictionary<string, (Light2D, SpriteRenderer)>();
     private readonly List<GameObject> spawned = new List<GameObject>();
     private readonly List<TMP_Text> captions = new List<TMP_Text>();
+    private TMP_Text subtitle;
+    private readonly List<Behaviour> paused = new List<Behaviour>(); // mood scripts that would fight the cutscene's light
     private readonly Dictionary<Transform, (Vector3 position, bool flipX)> moved = new Dictionary<Transform, (Vector3, bool)>();
     private CanvasGroup black;
     private RectTransform barTop, barBottom, captionRoot;
@@ -78,6 +80,8 @@ public class CutscenePlayer : MonoBehaviour
         }
         global = FindObjectsByType<Light2D>(FindObjectsSortMode.None).FirstOrDefault(l => l.lightType == Light2D.LightType.Global);
         if (global != null) { globalIntensity = global.intensity; globalColor = global.color; }
+        foreach (MoodDirector m in FindObjectsByType<MoodDirector>(FindObjectsSortMode.None))
+            if (m.enabled) { m.enabled = false; paused.Add(m); } // it sets the Global Light every frame: off while the scene plays
 
         if (!PlayerInputReader.GameplaySuspended) { PlayerInputReader.GameplaySuspended = true; suspendedHere = true; }
         BuildCanvases();
@@ -111,10 +115,10 @@ public class CutscenePlayer : MonoBehaviour
             case Cutscene.StepType.Wait: yield return Wait(s.duration); break;
             case Cutscene.StepType.FadeToBlack: yield return Fade(black.alpha, 1f, s.duration); break;
             case Cutscene.StepType.FadeFromBlack: yield return Fade(black.alpha, 0f, s.duration); break;
-            case Cutscene.StepType.Caption: yield return Caption(s.text, s.duration); break;
+            case Cutscene.StepType.Caption: yield return s.flag ? Caption(s.text, s.duration) : Subtitle(s.text, s.duration); break;
             case Cutscene.StepType.ClearCaptions: yield return ClearCaptions(s.duration); break;
             case Cutscene.StepType.Letterbox: yield return Letterbox(s.flag, s.duration); break;
-            case Cutscene.StepType.Camera: yield return CameraTo(camHome + (Vector3)s.point, s.value, s.duration); break;
+            case Cutscene.StepType.Camera: yield return CameraTo(At(s), s.value, s.duration); break;
             case Cutscene.StepType.CameraHome: yield return CameraTo(camHome, 1f, s.duration); break;
             case Cutscene.StepType.Shake: yield return Shake(s.duration, s.value); break;
             case Cutscene.StepType.Light: yield return LightUp(s); break;
@@ -124,10 +128,36 @@ public class CutscenePlayer : MonoBehaviour
             case Cutscene.StepType.Face: Face(s.target, s.flag); break;
             case Cutscene.StepType.Say: yield return Speak(s.target, s.text.Split('\n').Where(l => l.Trim().Length > 0).ToArray()); break;
             case Cutscene.StepType.Talk: yield return Speak(s.target, null); break;
-            case Cutscene.StepType.Place: Place(s.target, s.point, s.flag); break;
+            case Cutscene.StepType.Place: Place(s.target, At(s), s.flag); break;
             case Cutscene.StepType.Homecoming: yield return Homecoming(s.target, s.count); break;
             case Cutscene.StepType.HomecomingDone: Npc(s.target)?.FinishHomecoming(); break;
         }
+    }
+
+    // A step's point in the world: from its Anchor object if set, else from the room's centre.
+    private Vector3 At(Cutscene.Step s)
+    {
+        Vector3 from = camHome;
+        if (!string.IsNullOrEmpty(s.anchor))
+        {
+            Transform a = FindNamed(s.anchor);
+            if (a != null) from = a.position;
+            else Debug.LogWarning($"Cutscene '{scene.name}': no '{s.anchor}' to measure from; using the room's centre.");
+        }
+        Vector3 p = from + (Vector3)s.point;
+        p.z = 0f;
+        return p;
+    }
+
+    // An object by name: in the current room first (rooms reuse names like "Engine"), else anywhere in the scene.
+    private static Transform FindNamed(string name)
+    {
+        RoomManager rooms = FindFirstObjectByType<RoomManager>();
+        if (rooms != null && rooms.CurrentRoom != null)
+            foreach (Transform t in rooms.CurrentRoom.GetComponentsInChildren<Transform>(true))
+                if (t.name == name) return t;
+        GameObject go = GameObject.Find(name);
+        return go != null ? go.transform : null;
     }
 
     private static IEnumerator Wait(float seconds)
@@ -152,10 +182,39 @@ public class CutscenePlayer : MonoBehaviour
         rt.anchoredPosition = new Vector2(0f, 110f - captions.Count * 90f);
         t.text = text;
         t.alpha = 0f;
+        Outline(t);
         captions.Add(t);
         for (float k = 0f; k < 0.8f; k += Time.unscaledDeltaTime) { t.alpha = k / 0.8f; yield return null; }
         t.alpha = 1f;
         yield return Wait(Mathf.Max(0f, hold - 0.8f));
+    }
+
+    // A subtitle low on the screen, over the scene (above the letterbox); replaces the previous one.
+    private IEnumerator Subtitle(string text, float hold)
+    {
+        if (subtitle != null) Destroy(subtitle.gameObject);
+        TextMeshProUGUI t = NewText(captionRoot, "Subtitle", hand, 46f, new Color32(246, 238, 214, 255));
+        t.alignment = TextAlignmentOptions.Center;
+        t.textWrappingMode = TextWrappingModes.Normal;
+        RectTransform rt = t.rectTransform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+        rt.sizeDelta = new Vector2(1500f, 70f);
+        rt.anchoredPosition = new Vector2(0f, 175f);
+        t.text = text;
+        t.alpha = 0f;
+        Outline(t);
+        subtitle = t;
+        captions.Add(t);
+        for (float k = 0f; k < 0.6f; k += Time.unscaledDeltaTime) { t.alpha = k / 0.6f; yield return null; }
+        t.alpha = 1f;
+        yield return Wait(Mathf.Max(0f, hold - 0.6f));
+    }
+
+    // A dark outline so handwriting reads over a bright scene as well as over black.
+    private static void Outline(TMP_Text t)
+    {
+        t.outlineWidth = 0.18f;
+        t.outlineColor = new Color32(14, 10, 18, 230);
     }
 
     private IEnumerator ClearCaptions(float seconds)
@@ -167,6 +226,7 @@ public class CutscenePlayer : MonoBehaviour
         }
         foreach (TMP_Text c in captions) if (c != null) Destroy(c.gameObject);
         captions.Clear();
+        subtitle = null;
     }
 
     private IEnumerator Letterbox(bool on, float seconds)
@@ -233,8 +293,7 @@ public class CutscenePlayer : MonoBehaviour
         if (!lights.TryGetValue(s.target, out var l) || l.light == null)
         {
             GameObject go = new GameObject("Cutscene Light: " + s.target);
-            go.transform.position = camHome + (Vector3)s.point;
-            go.transform.position = new Vector3(go.transform.position.x, go.transform.position.y, 0f);
+            go.transform.position = At(s);
             Light2D light = go.AddComponent<Light2D>();
             light.lightType = Light2D.LightType.Point;
             float radius = s.count > 0 ? s.count : 5f;
@@ -296,8 +355,7 @@ public class CutscenePlayer : MonoBehaviour
         int n = Mathf.Max(1, s.count);
         SpriteRenderer[] motes = new SpriteRenderer[n];
         Vector3[] vel = new Vector3[n];
-        Vector3 origin = camHome + (Vector3)s.point;
-        origin.z = 0f;
+        Vector3 origin = At(s);
         for (int i = 0; i < n; i++)
         {
             SpriteRenderer m = new GameObject("Mote").AddComponent<SpriteRenderer>();
@@ -351,13 +409,13 @@ public class CutscenePlayer : MonoBehaviour
     }
 
     // Moves a character for the scene (put back in Finish).
-    private void Place(string name, Vector2 point, bool right)
+    private void Place(string name, Vector3 at, bool right)
     {
-        GameObject go = GameObject.Find(name);
+        Transform found = FindNamed(name);
+        GameObject go = found != null ? found.gameObject : null;
         if (go == null) { Debug.LogWarning($"Cutscene '{scene.name}': nothing called '{name}' to place."); return; }
         SpriteRenderer sr = go.GetComponent<SpriteRenderer>();
         if (!moved.ContainsKey(go.transform)) moved[go.transform] = (go.transform.position, sr != null && sr.flipX);
-        Vector3 at = camHome + (Vector3)point;
         go.transform.position = new Vector3(at.x, at.y, go.transform.position.z);
         if (sr != null) sr.flipX = !right;
     }
@@ -431,6 +489,8 @@ public class CutscenePlayer : MonoBehaviour
             cam.position = camHome;
         }
         if (global != null) { global.intensity = globalIntensity; global.color = globalColor; }
+        foreach (Behaviour b in paused) if (b != null) b.enabled = true;
+        paused.Clear();
         if (suspendedHere) PlayerInputReader.GameplaySuspended = false;
         if (!string.IsNullOrEmpty(scene.seenEvent)) SaveSystem.MarkEvent(scene.seenEvent);
         current = null;
@@ -462,6 +522,7 @@ public class CutscenePlayer : MonoBehaviour
         {
             current = null;
             if (suspendedHere) PlayerInputReader.GameplaySuspended = false;
+            foreach (Behaviour b in paused) if (b != null) b.enabled = true;
         }
     }
 

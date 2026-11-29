@@ -1,0 +1,203 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b6024097a8cd4944840cc04b93f5f82, type: 3}
+  m_Name: HeartWakes
+  m_EditorClassIdentifier: Assembly-CSharp::Cutscene
+  seenEvent: cutscene_heart_wakes
+  steps:
+  - type: 5
+    duration: 0.6
+    waitUntilDone: 0
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    flag: 1
+  - type: 6
+    duration: 0
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0.4}
+    anchor: Engine
+    value: 2
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    flag: 1
+  - type: 8
+    duration: 2.4
+    waitUntilDone: 0
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 0.08
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    flag: 1
+  - type: 9
+    duration: 0.35
+    waitUntilDone: 1
+    target: Surge
+    text: 
+    point: {x: 0, y: 0}
+    anchor: Engine
+    value: 3.2
+    count: 9
+    color: {r: 0.5, g: 0.92, b: 1, a: 1}
+    flag: 1
+  - type: 11
+    duration: 3.5
+    waitUntilDone: 0
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: Engine
+    value: 1
+    count: 30
+    color: {r: 0.5, g: 0.92, b: 1, a: 1}
+    flag: 1
+  - type: 9
+    duration: 2.2
+    waitUntilDone: 0
+    target: Surge
+    text: 
+    point: {x: 0, y: 0}
+    anchor: Engine
+    value: 1.1
+    count: 9
+    color: {r: 0.5, g: 0.92, b: 1, a: 1}
+    flag: 1
+  - type: 3
+    duration: 3.4
+    waitUntilDone: 1
+    target: 
+    text: Every push you gave it is still in there, spinning.
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    flag: 0
+  - type: 7
+    duration: 0
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    flag: 1
+  - type: 0
+    duration: 1.4
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    flag: 1
+  - type: 3
+    duration: 2.6
+    waitUntilDone: 0
+    target: 
+    text: And its pulse runs through the roots...
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    flag: 0
+  - type: 6
+    duration: 2.8
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: R1_Room10
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    flag: 1
+  - type: 9
+    duration: 1.6
+    waitUntilDone: 1
+    target: HeartGlow
+    text: 
+    point: {x: 0, y: 0}
+    anchor: Great_Shard
+    value: 2.4
+    count: 8
+    color: {r: 0.5, g: 0.92, b: 1, a: 1}
+    flag: 1
+  - type: 3
+    duration: 3
+    waitUntilDone: 1
+    target: 
+    text: ...all the way to the heart.
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    flag: 0
+  - type: 3
+    duration: 2.6
+    waitUntilDone: 1
+    target: 
+    text: Go on. It's waiting for you.
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    flag: 0
+  - type: 4
+    duration: 0.6
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    flag: 1
+  - type: 7
+    duration: 2.2
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    flag: 1
+  - type: 5
+    duration: 0.7
+    waitUntilDone: 1
+    target: 
+    text: 
+    point: {x: 0, y: 0}
+    anchor: 
+    value: 1
+    count: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+    flag: 0

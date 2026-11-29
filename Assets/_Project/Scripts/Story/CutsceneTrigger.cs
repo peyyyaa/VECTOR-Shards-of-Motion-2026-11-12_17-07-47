@@ -5,6 +5,8 @@ using UnityEngine;
 /// Starts a Cutscene when the scene starts, once the players have spawned, if it hasn't played in this save yet (the
 /// cutscene's Seen Event) and, optionally, only while another save event is still missing (e.g. "met_Wren Alder": the
 /// opening plays on a new game, not for players who already met Wren).
+/// With When Event Happens set, it waits instead for that save event to be saved DURING play (e.g. "r1_engine_awake":
+/// the Heart Engine wakes), then plays after Delay (if the players are in Only In Room, when set).
 /// (It doesn't wait for RoomManager.PlayersPlaced: that only fires when players are moved between rooms or respawn,
 /// not when a scene simply starts in its first room.)
 /// Setup: put it on any object in the scene and assign the Cutscene (Tools > Shards of Motion > Cutscenes builds them).
@@ -18,11 +20,14 @@ public class CutsceneTrigger : MonoBehaviour
     [SerializeField] private string onlyWhenPresent = "";
     [Tooltip("Play only if the scene starts in this room (its object name, e.g. Village_Lab). Empty: any room.")]
     [SerializeField] private string onlyInRoom = "";
-    [Tooltip("Seconds to wait after the players have spawned.")]
+    [Tooltip("Optional: wait for this save event to happen during play (instead of playing when the scene starts).")]
+    [SerializeField] private string whenEventHappens = "";
+    [Tooltip("Seconds to wait after the players have spawned (or after the event).")]
     [SerializeField, Min(0f)] private float delay;
 
     private IEnumerator Start()
     {
+        if (!string.IsNullOrEmpty(whenEventHappens)) yield return WaitForEvent();
         if (!ShouldPlay()) yield break;
         // The spawner places the players on the first frame, and a requested start room is jumped to on the next:
         // wait for both, then for the players to exist (up to 3 seconds).
@@ -39,17 +44,25 @@ public class CutsceneTrigger : MonoBehaviour
         CutscenePlayer.Play(cutscene);
     }
 
+    // Watches for the event; if it was saved before this scene started, the moment has passed: nothing plays.
+    private IEnumerator WaitForEvent()
+    {
+        if (SaveSystem.HasEvent(whenEventHappens)) { enabled = false; yield break; }
+        while (!SaveSystem.HasEvent(whenEventHappens)) yield return null;
+    }
+
     private bool ShouldPlay()
     {
+        if (!enabled) return false;
         if (cutscene == null || SaveSystem.HasEvent(cutscene.seenEvent)) return false;
         if (!string.IsNullOrEmpty(onlyWhenPresent) && !SaveSystem.HasEvent(onlyWhenPresent)) return false;
         return string.IsNullOrEmpty(onlyWhileMissing) || !SaveSystem.HasEvent(onlyWhileMissing);
     }
 
 #if UNITY_EDITOR
-    public void EditorSetup(Cutscene scene, string missingEvent, float wait, string presentEvent = "", string room = "")
+    public void EditorSetup(Cutscene scene, string missingEvent, float wait, string presentEvent = "", string room = "", string happens = "")
     {
-        cutscene = scene; onlyWhileMissing = missingEvent; delay = wait; onlyWhenPresent = presentEvent; onlyInRoom = room;
+        cutscene = scene; onlyWhileMissing = missingEvent; delay = wait; onlyWhenPresent = presentEvent; onlyInRoom = room; whenEventHappens = happens;
     }
 #endif
 }

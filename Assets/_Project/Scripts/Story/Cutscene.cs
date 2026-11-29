@@ -7,8 +7,9 @@ using UnityEngine;
 /// Each step does one thing and waits until it's done (Wait Until Done) or lets the next step start at once:
 ///   Wait          - pause for Duration seconds.
 ///   FadeToBlack / FadeFromBlack - the whole screen to or from black over Duration.
-///   Caption       - a handwritten line (Wren's hand, Caveat) over the black: Text, shown for Duration. Lines stack
-///                   down the screen until ClearCaptions.
+///   Caption       - a handwritten line (Wren's hand, Caveat), shown for Duration. Flag on: in the middle (over the
+///                   black), lines stacking down until ClearCaptions. Flag off: a subtitle low on the screen over the
+///                   scene, replacing the previous one.
 ///   ClearCaptions - fade the captions away over Duration.
 ///   Letterbox     - black bars in (Flag on) or out (Flag off) over Duration.
 ///   Camera        - move the camera to Point (world units from the current room's centre) over Duration (0 = cut),
@@ -30,6 +31,8 @@ using UnityEngine;
 ///                   Put back where they were when the scene ends.
 ///   Homecoming    - the villager called Target says their own homecoming lines (Count > 0: only the first Count lines).
 ///   HomecomingDone - the villager called Target's homecoming counts as heard (Wren's then starts the credits).
+/// Points: world units from the current room's centre, or from the object named in Anchor (e.g. "Engine", "Great_Shard",
+/// "R1_Room10"; searched in the current room first) when it is set.
 /// Everything a scene changes (camera, zoom, lights, global light, letterbox) is put back when it ends or is skipped.
 /// </summary>
 [CreateAssetMenu(menuName = "Shards of Motion/Cutscene", fileName = "Cutscene")]
@@ -52,14 +55,16 @@ public class Cutscene : ScriptableObject
         [Tooltip("A character or light name (Face, Say, Talk, Light, Flicker).")]
         public string target = "";
         [TextArea(1, 4)] public string text = "";
-        [Tooltip("World units from the current room's centre (Camera, Light, Sparks).")]
+        [Tooltip("World units from the current room's centre, or from Anchor (Camera, Light, Sparks, Place).")]
         public Vector2 point;
+        [Tooltip("Optional: the object Point is measured from (searched in the current room first). Empty = the room's centre.")]
+        public string anchor = "";
         [Tooltip("Camera: zoom (1 = normal, 2 = twice as close). Light: target brightness. Dim: brightness factor. Shake: strength.")]
         public float value = 1f;
         [Tooltip("Light: radius in units. Sparks: how many. Homecoming: how many lines (0 = all).")]
         public int count = 0;
         public Color color = Color.white;
-        [Tooltip("Letterbox: in. Face: face right. Flicker: remove the light afterwards.")]
+        [Tooltip("Letterbox: in. Face: face right. Flicker: remove the light afterwards. Caption: in the middle (off: a subtitle).")]
         public bool flag = true;
     }
 

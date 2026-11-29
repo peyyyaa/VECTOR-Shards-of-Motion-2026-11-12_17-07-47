@@ -16,6 +16,10 @@ using UnityEngine.SceneManagement;
 ///     (before the credits). Adds a Cutscene_Homecoming trigger.
 ///   Dev > Cutscenes > Replay Homecoming (save): marks Region 1 complete and forgets the homecoming talks, the credits
 ///     and the scene, so the next Village play (from the lab) shows it.
+///   Cutscenes > Build Heart Wakes (Region 1): "The Heart Wakes", played when the Heart Engine reaches 100 in Room 8
+///     part 2 (after its own flash and banner). Adds a Cutscene_HeartWakes trigger.
+///   Dev > Cutscenes > Play Selected Cutscene (Play mode): plays the Cutscene asset selected in the Project window now,
+///     whatever the save says (to review staging without replaying the puzzle).
 /// </summary>
 public static class CutsceneTool
 {
@@ -77,6 +81,64 @@ public static class CutsceneTool
         Selection.activeObject = c;
         Debug.Log("Cutscenes: the homecoming is built (" + HomecomingPath + ") with its trigger in the Village scene. Save the scene (Ctrl+S), " +
                   "then Dev > Cutscenes > Replay Homecoming (save) to see it on the next Play.");
+    }
+
+    private const string HeartWakesPath = Folder + "/HeartWakes.asset";
+
+    [MenuItem("Tools/Shards of Motion/Cutscenes/Build Heart Wakes (Region 1)")]
+    public static void BuildHeartWakes()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.name != "Region1_ShatteredGrounds")
+        {
+            Debug.LogError("Cutscenes: open the Region1_ShatteredGrounds scene first (the Heart Engine is in Room 8 part 2). Nothing was changed.");
+            return;
+        }
+        Cutscene c = LoadOrCreate(HeartWakesPath);
+        c.seenEvent = "cutscene_heart_wakes";
+        c.steps = HeartWakesSteps();
+        EditorUtility.SetDirty(c);
+        AssetDatabase.SaveAssets();
+        // When the engine's awakening is saved, in its hall; 2.5 s later, so its own flash and banner land first.
+        AddTrigger(scene, "Cutscene_HeartWakes").EditorSetup(c, "", 2.5f, "", "R1_Room09", "r1_engine_awake");
+        Selection.activeObject = c;
+        Debug.Log("Cutscenes: The Heart Wakes is built (" + HeartWakesPath + ") with its trigger in the Region 1 scene. Save the scene (Ctrl+S). " +
+                  "To review it: Play, select the asset, Dev > Cutscenes > Play Selected Cutscene (Play mode).");
+    }
+
+    // "The Heart Wakes" (Docs/Cutscene_Outline.md, scene 5): the flywheel close up as the surge goes through it, then the
+    // camera follows the pulse into the next room (R1_Room10), where the Great Shard's glow swells; back to the players.
+    private static List<Cutscene.Step> HeartWakesSteps() => new List<Cutscene.Step>
+    {
+        Step(Cutscene.StepType.Letterbox, 0.6f, flag: true, wait: false),
+        Step(Cutscene.StepType.Camera, 0f, point: new Vector2(0f, 0.4f), value: 2f, anchor: "Engine"),
+        Step(Cutscene.StepType.Shake, 2.4f, value: 0.08f, wait: false),
+        Step(Cutscene.StepType.Light, 0.35f, target: "Surge", point: Vector2.zero, value: 3.2f, count: 9, color: Cyan, anchor: "Engine"),
+        Step(Cutscene.StepType.Sparks, 3.5f, point: Vector2.zero, count: 30, color: Cyan, anchor: "Engine", wait: false),
+        Step(Cutscene.StepType.Light, 2.2f, target: "Surge", point: Vector2.zero, value: 1.1f, count: 9, color: Cyan, anchor: "Engine", wait: false),
+        Step(Cutscene.StepType.Caption, 3.4f, text: "Every push you gave it is still in there, spinning.", flag: false),
+
+        // The whole hall, then follow the pulse into the Great Shard's chamber.
+        Step(Cutscene.StepType.CameraHome, 0f),
+        Step(Cutscene.StepType.Wait, 1.4f),
+        Step(Cutscene.StepType.Caption, 2.6f, text: "And its pulse runs through the roots...", flag: false, wait: false),
+        Step(Cutscene.StepType.Camera, 2.8f, point: Vector2.zero, value: 1f, anchor: "R1_Room10"),
+        Step(Cutscene.StepType.Light, 1.6f, target: "HeartGlow", point: Vector2.zero, value: 2.4f, count: 8, color: Cyan, anchor: "Great_Shard"),
+        Step(Cutscene.StepType.Caption, 3.0f, text: "...all the way to the heart.", flag: false),
+        Step(Cutscene.StepType.Caption, 2.6f, text: "Go on. It's waiting for you.", flag: false),
+        Step(Cutscene.StepType.ClearCaptions, 0.6f),
+
+        // Back to the players.
+        Step(Cutscene.StepType.CameraHome, 2.2f),
+        Step(Cutscene.StepType.Letterbox, 0.7f, flag: false),
+    };
+
+    [MenuItem("Tools/Shards of Motion/Dev/Cutscenes/Play Selected Cutscene (Play mode)")]
+    private static void PlaySelected()
+    {
+        if (!EditorApplication.isPlaying) { Debug.LogWarning("Dev: enter Play mode first, then select a Cutscene asset and play it."); return; }
+        if (!(Selection.activeObject is Cutscene c)) { Debug.LogWarning("Dev: select a Cutscene asset (Assets/_Project/Data/Cutscenes) first."); return; }
+        if (!CutscenePlayer.Play(c)) Debug.LogWarning("Dev: a cutscene is already playing.");
     }
 
     private static CutsceneTrigger AddTrigger(Scene scene, string name)
@@ -180,12 +242,12 @@ public static class CutsceneTool
     };
 
     private static Cutscene.Step Step(Cutscene.StepType type, float duration, string target = "", string text = "", Vector2 point = default,
-        float value = 1f, int count = 0, Color? color = null, bool flag = true, bool wait = true)
+        float value = 1f, int count = 0, Color? color = null, bool flag = true, bool wait = true, string anchor = "")
     {
         return new Cutscene.Step
         {
             type = type, duration = duration, target = target, text = text, point = point, value = value, count = count,
-            color = color ?? Color.white, flag = flag, waitUntilDone = wait,
+            color = color ?? Color.white, flag = flag, waitUntilDone = wait, anchor = anchor,
         };
     }
 
