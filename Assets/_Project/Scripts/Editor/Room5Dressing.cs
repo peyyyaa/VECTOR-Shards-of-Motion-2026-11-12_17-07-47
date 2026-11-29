@@ -95,6 +95,9 @@ public static class Room5Dressing
                 list.GetArrayElementAtIndex(0).objectReferenceValue = light;
                 a.ApplyModifiedPropertiesWithoutUndo();
             }
+
+            // Last: a row of dark bushes along the bottom edge, on the clear stretches of floor (ForestDecor.BushRow).
+            ForestDecor.BushRow(ctx.Room, ctx.Decor, ForestDecor.Olive, Color.white);
         }, "Floor");
         if (ok) Debug.Log("Room 5 visual pass applied to " + Room5Path + ".");
     }

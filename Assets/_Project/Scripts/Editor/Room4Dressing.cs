@@ -43,6 +43,9 @@ public static class Room4Dressing
             ctx.Hanging("TX Village Props - Grass 08", -4.2f, -2f);                // under the aqueduct ledge
             ctx.Hanging("TX Village Props - Grass 07", 8.5f, -2.4f);               // under the nook
             ctx.Prop(ctx.Village, "TX Village Props - Rock 03", 3.4f, -4.5f, "Props", -1);
+
+            // Last: a row of dark bushes along the bottom edge, on the clear stretches of floor (ForestDecor.BushRow).
+            ForestDecor.BushRow(ctx.Room, ctx.Decor, ForestDecor.Olive, Color.white);
         });
         if (ok) Debug.Log("Room 4 visual pass applied to " + Room4Path + ".");
     }

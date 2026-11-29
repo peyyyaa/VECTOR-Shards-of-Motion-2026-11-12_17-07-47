@@ -52,6 +52,9 @@ public static class Room2Dressing
             // Rocks.
             ctx.Prop(ctx.Village, "TX Village Props - Rock 03", -3.6f, -4.5f);
             ctx.Prop(ctx.Village, "TX Village Props - Rock 02", 9.6f, -4.5f, "Props", -1); // behind the gate
+
+            // Last: a row of dark bushes along the bottom edge, on the clear stretches of floor (ForestDecor.BushRow).
+            ForestDecor.BushRow(ctx.Room, ctx.Decor, ForestDecor.Olive, Color.white);
         });
         if (ok) Debug.Log("Room 2 visual pass applied to " + Room2Path + ".");
     }

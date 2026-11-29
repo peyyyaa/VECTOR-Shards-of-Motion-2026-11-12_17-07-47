@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -44,6 +46,16 @@ public static class ForestDecor
     // The XL pine's crown, left of its trunk (centre x 60), down to the empty row at y 186: a clean, leafy lower edge.
     private const int CrownX0 = 0, CrownY0 = 0, CrownX1 = 46, CrownY1 = 185;
 
+    /// <summary>Bushes for the bottom row (Tree-Assets.png): Olive (dark olive, for the brighter rooms) and Dark (near black,
+    /// as hand-placed in Room 8 part 3). Each also comes as a "_Half" (its left half), cut off at a room edge.</summary>
+    public const string Olive = "Olive", Dark = "Dark";
+    private static readonly (string bush, int x0, int y0, int x1, int y1)[] Bushes =
+    {
+        (Olive, 210, 197, 333, 282),
+        (Dark, 210, 293, 333, 378),
+    };
+    private const int BushHalfWidth = 62; // px: the left half, up to the bush's centre column
+
     [MenuItem("Tools/Shards of Motion/Trees/Build Tree Art")]
     public static void BuildAll() { if (Ensure(true)) Debug.Log("Tree art cut into " + Folder + "."); }
 
@@ -61,6 +73,13 @@ public static class ForestDecor
             Cut("Mid_" + p.pine, green, gw, gh, p.x0, p.y0, p.x1, p.y1, 0.25f, Bottom, redraw);
         }
         Cut("Near_Crown", dark, dw, dh, CrownX0, CrownY0, CrownX1, CrownY1, 0f, TopRight, redraw);
+        Color32[] bushes = Load("Tree-Assets.png", out int bw, out int bh);
+        if (bushes == null) return false;
+        foreach (var b in Bushes)
+        {
+            Cut("Bush_" + b.bush, bushes, bw, bh, b.x0, b.y0, b.x1, b.y1, 0f, Bottom, redraw);
+            Cut("Bush_" + b.bush + "_Half", bushes, bw, bh, b.x0, b.y0, b.x0 + BushHalfWidth - 1, b.y1, 0f, Bottom, redraw);
+        }
         return true;
     }
 
@@ -81,6 +100,126 @@ public static class ForestDecor
         if (sr == null) return null;
         Move(sr, new Vector2(RoomHalfWidth - sr.bounds.max.x, bottomY - sr.bounds.min.y));
         return sr;
+    }
+
+    // ------------------------------------------------------------------ the bottom row of bushes
+
+    // Base 2.3 m below the floor top: the bush's wide lower half darkens the ground strip at the bottom of the screen, and
+    // only its middle ~1.7 m rises above the floor line, ~0.4 m high (at most ankle-to-knee on a player).
+    private const float FloorTop = -4.5f, BushBase = -6.8f;
+    private const float BushReach = 1f, BushStep = 2.2f;     // the hump above the floor is about +-0.85 m wide; centres 2.2 m apart
+    private const float HalfReach = 1f;                      // a half bush's hump sits right on the room edge
+    private const float PitMargin = 1.3f;                    // keeps the bush's wide lower half off pit and hazard edges
+    private const float Margin = 0.15f;
+
+    /// <summary>
+    /// A row of dark bushes along the bottom of the screen, in FRONT of everything (Foreground layer), low enough that
+    /// only ~0.4 m rises above the floor, in the spirit of Room 8 part 3.
+    /// Placed automatically on the clear stretches of floor: never over a pressure plate, a lever, a moving platform or
+    /// gate, a hazard or pit edge, a tunnel mouth at floor level, or machinery on the Background layer (Room 9's engine).
+    /// Call it LAST in a room's dressing, after everything else exists. 'keepClear': extra x ranges (min, max) to leave open.
+    /// </summary>
+    public static void BushRow(Transform room, Transform parent, string bush, Color tint, params Vector2[] keepClear)
+    {
+        // 1. Floor: solid boxes whose top is the floor line (moving platforms aren't floor).
+        List<Vector2> floor = new List<Vector2>(), blocked = new List<Vector2>(keepClear);
+        foreach (BoxCollider2D box in room.GetComponentsInChildren<BoxCollider2D>(true))
+        {
+            if (box.isTrigger || !box.enabled) continue;
+            Rect r = WorldRect(box);
+            if (box.GetComponentInParent<Mover>() != null) { if (r.yMin < FloorTop + 0.5f) blocked.Add(new Vector2(r.xMin, r.xMax)); continue; }
+            if (Mathf.Abs(r.yMax - FloorTop) <= 0.1f) floor.Add(new Vector2(r.xMin, r.xMax));
+        }
+
+        // 2. Keep clear: plates and hazards (their trigger boxes) ...
+        foreach (PressurePlate plate in room.GetComponentsInChildren<PressurePlate>(true))
+            foreach (Collider2D c in plate.GetComponents<Collider2D>())
+                if (c is BoxCollider2D b) { Rect r = WorldRect(b); blocked.Add(new Vector2(r.xMin - 0.15f, r.xMax + 0.15f)); }
+        foreach (HazardZone hazard in room.GetComponentsInChildren<HazardZone>(true))
+            foreach (Collider2D c in hazard.GetComponents<Collider2D>())
+                if (c is BoxCollider2D b) { Rect r = WorldRect(b); blocked.Add(new Vector2(r.xMin - PitMargin, r.xMax + PitMargin)); }
+        // ... levers standing on the floor ...
+        foreach (Lever lever in room.GetComponentsInChildren<Lever>(true))
+            foreach (SpriteRenderer sr in lever.GetComponentsInChildren<SpriteRenderer>(true))
+                if (sr.enabled && sr.sprite != null && sr.bounds.min.y < FloorTop + 0.6f) blocked.Add(new Vector2(sr.bounds.min.x - 0.2f, sr.bounds.max.x + 0.2f));
+        // ... tunnel insides at floor level (RoomDresser's hollows) and machinery drawn on the Background layer (Room 9's engine).
+        foreach (SpriteRenderer sr in room.GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            if (!sr.enabled || !sr.gameObject.activeInHierarchy || sr.sprite == null) continue;
+            bool hollow = sr.name.StartsWith("Hollow"), machine = sr.sortingLayerName == "Background" && !sr.name.StartsWith("Far Tree");
+            if (!hollow && !machine) continue;
+            Bounds b = sr.bounds;
+            if (b.size.x >= 12f || b.max.y < FloorTop - 0.1f || b.min.y > FloorTop + 0.6f) continue; // 12 m+: the painting
+            blocked.Add(new Vector2(b.min.x, b.max.x));
+        }
+
+        // 3. The clear stretches: floor minus the blocked ranges (with a margin), inside the room.
+        List<Vector2> free = new List<Vector2>();
+        foreach (Vector2 f in Merge(floor))
+        {
+            float start = Mathf.Max(f.x, -RoomHalfWidth);
+            foreach (Vector2 k in Merge(blocked))
+            {
+                float k0 = k.x - Margin, k1 = k.y + Margin;
+                if (k1 <= start || k0 >= f.y) continue;
+                if (k0 > start) free.Add(new Vector2(start, Mathf.Min(k0, f.y)));
+                start = Mathf.Max(start, k1);
+            }
+            float end = Mathf.Min(f.y, RoomHalfWidth);
+            if (end > start) free.Add(new Vector2(start, end));
+        }
+
+        // 4. Fill each stretch: a half bush where it meets a room edge, then whole bushes spread evenly.
+        int n = 0;
+        foreach (Vector2 s in free)
+        {
+            float a = s.x, b = s.y;
+            if (a <= -RoomHalfWidth + 0.01f && b - a >= HalfReach) { EdgeBush(parent, bush, tint, left: true, n++); a += HalfReach; }
+            if (b >= RoomHalfWidth - 0.01f && b - a >= HalfReach) { EdgeBush(parent, bush, tint, left: false, n++); b -= HalfReach; }
+            float length = b - a;
+            if (length < 2f * BushReach) continue;
+            int count = Mathf.FloorToInt((length - 2f * BushReach) / BushStep) + 1;
+            float first = a + BushReach + (length - 2f * BushReach - (count - 1) * BushStep) * 0.5f;
+            for (int i = 0; i < count; i++)
+            {
+                SpriteRenderer sr = Make(parent, "Bush", "Bush_" + bush, "Foreground", n % 3, tint, n % 2 == 1);
+                if (sr == null) return;
+                Bounds bb = sr.bounds;
+                Move(sr, new Vector2(first + i * BushStep - bb.center.x, BushBase + BaseJitter(n) - bb.min.y));
+                n++;
+            }
+        }
+        if (n == 0) Debug.Log("Trees: no clear stretch of floor for bushes in " + room.name + ".");
+    }
+
+    // A half bush whose cut side lies on the room edge (the left edge gets it mirrored).
+    private static void EdgeBush(Transform parent, string bush, Color tint, bool left, int n)
+    {
+        SpriteRenderer sr = Make(parent, "Bush Edge", "Bush_" + bush + "_Half", "Foreground", n % 3, tint, left);
+        if (sr == null) return;
+        Bounds b = sr.bounds;
+        float dx = left ? -RoomHalfWidth - b.min.x : RoomHalfWidth - b.max.x;
+        Move(sr, new Vector2(dx, BushBase + BaseJitter(n) - b.min.y));
+    }
+
+    private static float BaseJitter(int n) => n % 3 == 0 ? 0f : n % 3 == 1 ? -0.15f : 0.1f; // uneven tops
+
+    private static Rect WorldRect(BoxCollider2D box)
+    {
+        Vector3 a = box.transform.TransformPoint(box.offset - box.size * 0.5f), c = box.transform.TransformPoint(box.offset + box.size * 0.5f);
+        return Rect.MinMaxRect(Mathf.Min(a.x, c.x), Mathf.Min(a.y, c.y), Mathf.Max(a.x, c.x), Mathf.Max(a.y, c.y));
+    }
+
+    private static List<Vector2> Merge(List<Vector2> ranges)
+    {
+        List<Vector2> sorted = ranges.OrderBy(r => r.x).ToList(), merged = new List<Vector2>();
+        foreach (Vector2 r in sorted)
+        {
+            if (merged.Count > 0 && r.x <= merged[merged.Count - 1].y + 0.01f)
+                merged[merged.Count - 1] = new Vector2(merged[merged.Count - 1].x, Mathf.Max(merged[merged.Count - 1].y, r.y));
+            else merged.Add(r);
+        }
+        return merged;
     }
 
     private static SpriteRenderer Tree(Transform parent, string label, string sprite, float x, float baseY, string layer, int order, Color tint, bool flip)

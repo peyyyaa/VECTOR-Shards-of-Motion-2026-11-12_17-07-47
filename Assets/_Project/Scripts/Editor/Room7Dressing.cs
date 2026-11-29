@@ -94,6 +94,9 @@ public static class Room7Dressing
             ctx.BackProp("TX Village Props - Barrel", 6.9f, Floor, 0.5f);
             ctx.BackProp("TX Village Props - Rock 01", 9.6f, Floor, 0.5f);
             ctx.Lamp(7.6f, Floor);
+
+            // Last: a row of dark bushes along the bottom edge, on the clear stretches of floor (ForestDecor.BushRow).
+            ForestDecor.BushRow(ctx.Room, ctx.Decor, ForestDecor.Dark, Color.white);
         }, "Shelf");
         if (ok) Debug.Log("Room 7 visual pass applied to " + Room7Path + ".");
     }

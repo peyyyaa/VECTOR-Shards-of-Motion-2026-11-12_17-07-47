@@ -87,6 +87,9 @@ public static class Room6Dressing
             ctx.Prop(ctx.Forest, "TX Village Props - Grass 04", -4.2f, Floor + 5f);  // tufts on the gallery and exit ledge
             ctx.Prop(ctx.Forest, "TX Village Props - Grass 02", 5.2f, Floor + 6f);
             ctx.Lamp(-7.1f, Floor);
+
+            // Last: a row of dark bushes along the bottom edge, on the clear stretches of floor (ForestDecor.BushRow).
+            ForestDecor.BushRow(ctx.Room, ctx.Decor, ForestDecor.Dark, Color.white);
         });
         if (ok) Debug.Log("Room 6 visual pass applied to " + Room6Path + ".");
     }

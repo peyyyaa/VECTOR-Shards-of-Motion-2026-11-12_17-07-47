@@ -128,6 +128,10 @@ public static class Room8Dressing
 
             // ---- Foreground: a dark bush framing the bottom-right corner (under the landing, clear of the cart chute).
             Put(d, "Foreground Bush", HeartEngineArt.Get("LF_Bush_Dark"), new Vector2(9.7f, Floor - 1.1f), "Foreground", 5, new Color(0.55f, 0.6f, 0.62f));
+
+            // Last: a row of dark bushes along the bottom edge, on the clear stretches of floor (ForestDecor.BushRow).
+            ForestDecor.BushRow(ctx.Room, ctx.Decor, ForestDecor.Dark, Color.white,
+                new Vector2(1.5f, 6.6f)); // the ramp's foot, the track and the cart chute stay open
         }, "Deck", "Step", "Slab_Chute");
         if (ok) Debug.Log("Room 8 part 1: visual pass applied to " + Room8Path + ".");
     }

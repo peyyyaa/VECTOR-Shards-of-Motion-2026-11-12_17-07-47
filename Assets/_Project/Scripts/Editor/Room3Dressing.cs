@@ -46,6 +46,9 @@ public static class Room3Dressing
             ctx.Hanging("TX Village Props - Grass 07", 3.6f, -2.7f);
 
             ctx.Prop(ctx.Village, "TX Village Props - Rock 01", 1.1f, 0f, "Props", -1); // arch top
+
+            // Last: a row of dark bushes along the bottom edge, on the clear stretches of floor (ForestDecor.BushRow).
+            ForestDecor.BushRow(ctx.Room, ctx.Decor, ForestDecor.Olive, Color.white);
         });
         if (ok) Debug.Log("Room 3 visual pass applied to " + Room3Path + ".");
     }

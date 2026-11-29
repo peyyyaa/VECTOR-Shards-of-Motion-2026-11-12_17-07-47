@@ -133,6 +133,11 @@ public static class Room9Dressing
 
             // ---- Foreground: a dark bush framing the bottom-left corner (in front of everything, over no play space).
             Put(d, "Foreground Bush", HeartEngineArt.Get("LF_Bush_Dark"), new Vector2(-9.1f, Floor - 1f), "Foreground", 5, new Color(0.55f, 0.6f, 0.62f));
+
+            // Last: a row of dark bushes along the bottom edge, on the clear stretches of floor (ForestDecor.BushRow).
+            ForestDecor.BushRow(ctx.Room, ctx.Decor, ForestDecor.Dark, Color.white,
+                new Vector2(-3f, 2.2f),    // the ramp's foot, the track, the lift shaft and the striker
+                new Vector2(6.2f, 9.4f));  // the winch slot
         }, "Balcony", "Balcony_Post", "Paddle", "Shaft_Cover", "Cart_Stop");
         if (ok) Debug.Log("Room 8 part 2: visual pass applied to " + Room9Path + ".");
     }
