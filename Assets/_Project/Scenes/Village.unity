@@ -2063,6 +2063,55 @@ MonoBehaviour:
   respawnMargin: 1
   regionId: Village
   saveProgress: 0
+--- !u!1 &937403376
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 937403377}
+  - component: {fileID: 937403378}
+  m_Layer: 0
+  m_Name: Cutscene_Homecoming
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &937403377
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 937403376}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1868941972}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &937403378
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 937403376}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c628d6412f0be064697d41ca599e6ad1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CutsceneTrigger
+  cutscene: {fileID: 11400000, guid: 203b1cbeb9a12cf46acd0aaa361cfbe0, type: 2}
+  onlyWhileMissing: home_Wren Alder
+  onlyWhenPresent: region1_complete
+  onlyInRoom: Village_Lab
+  delay: 0
 --- !u!1 &997109468
 GameObject:
   m_ObjectHideFlags: 0
@@ -2190,6 +2239,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CutsceneTrigger
   cutscene: {fileID: 11400000, guid: b7ec1be868cbf2d43971b3f76d61ea72, type: 2}
   onlyWhileMissing: met_Wren Alder
+  onlyWhenPresent: 
+  onlyInRoom: 
   delay: 0
 --- !u!1 &1868941971
 GameObject:
@@ -2226,6 +2277,7 @@ Transform:
   - {fileID: 997109470}
   - {fileID: 930316705}
   - {fileID: 1640887523}
+  - {fileID: 937403377}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1931539555
