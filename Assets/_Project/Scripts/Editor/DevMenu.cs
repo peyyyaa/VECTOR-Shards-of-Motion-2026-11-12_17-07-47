@@ -33,6 +33,18 @@ public static class DevMenu
         UnityEngine.Debug.Log($"Dev: Heart Engine reset ({removed} saved event(s) removed): not assembled, not awake.");
     }
 
+    /// <summary>Puts all three Region 1 machine parts in the save (as if found), so the Heart Engine's assembly screen
+    /// can be tested straight from Play From Room > Room 8 part 2. Shards and rooms are untouched. Outside Play mode only.</summary>
+    [MenuItem("Tools/Shards of Motion/Dev/Give All Machine Parts (save)")]
+    private static void GiveAllParts()
+    {
+        if (EditorApplication.isPlaying) { UnityEngine.Debug.LogWarning("Dev: stop Play mode first, then give the parts."); return; }
+        SaveSystem.Load();
+        foreach (string id in new[] { "R1_Part_Bearing", "R1_Part_Flywheel", "R1_Part_Counterweight" }) SaveSystem.AddQuestItem(id);
+        SaveSystem.Save();
+        UnityEngine.Debug.Log("Dev: all three machine parts are in the save (Bearing, Flywheel, Counterweight).");
+    }
+
     /// <summary>Marks Region 1 as complete in the save (as freeing the Great Shard does), to test the village ending
     /// without replaying the finale. Outside Play mode only.</summary>
     [MenuItem("Tools/Shards of Motion/Dev/Village Ending: Mark Region 1 Complete (save)")]

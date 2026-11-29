@@ -146,6 +146,33 @@ public static class PaperMenuBuilder
         return b;
     }
 
+    // ==================================================================== shared pieces for other screens
+
+    /// <summary>The menus' warm dim behind a full-screen panel.</summary>
+    public static Color MenuDim => (Color)Dim;
+
+    /// <summary>
+    /// The menus' framed paper card (JournalArt panel sprite, w x h art px at 2x, centred 28 px below the middle) with
+    /// the title ribbon and a blackletter title across its top edge. Returns the card (its centre = 0, 0).
+    /// </summary>
+    public static RectTransform FramedCard(RectTransform parent, int w, int h, string sprite, string title)
+    {
+        Prepare();
+        RectTransform card = Card(parent, w, h, sprite);
+        if (!string.IsNullOrEmpty(title)) Title(card, title, h);
+        return card;
+    }
+
+    /// <summary>A key cap (the menus' cream block) with its text, as in the footers. Size it with the returned text's parent.</summary>
+    public static TMP_Text KeyCap(RectTransform parent, string name, Vector2 pos, Vector2 size)
+    {
+        Prepare();
+        TMP_Text t = Cap(parent, name, pos);
+        ((RectTransform)t.transform.parent).sizeDelta = size;
+        t.enableAutoSizing = true; t.fontSizeMax = 22f; t.fontSizeMin = 14f;
+        return t;
+    }
+
     // ==================================================================== Village Fund (Bram's ledger)
 
     private const string ShardSprite = "Assets/_Project/Art/Sprites/Props/SP_MotionShard.png";

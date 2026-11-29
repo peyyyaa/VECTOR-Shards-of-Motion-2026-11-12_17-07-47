@@ -59,6 +59,8 @@ public class EngineAssemblyPanel : MonoBehaviour
     [Tooltip("The numbered checklist: done steps ticked off, the next one highlighted.")]
     [SerializeField] private TMP_Text steps;
     [SerializeField] private TMP_Text controls;
+    [Tooltip("Optional: the players' grab keys on key caps (P1, P2). When set, Controls holds no text.")]
+    [SerializeField] private TMP_Text[] controlKeys = new TMP_Text[0];
     [Tooltip("Half the area cursors can move in (canvas units).")]
     [SerializeField] private Vector2 boardHalfSize = new Vector2(700f, 400f);
     [SerializeField, Min(1f)] private float cursorSpeed = 750f;
@@ -113,7 +115,12 @@ public class EngineAssemblyPanel : MonoBehaviour
         if (blueprint != null) blueprint.sprite = blueprintStart;
         foreach (Part p in parts) ResetPart(p);
         SetHint(Intro);
-        if (controls != null)
+        if (controlKeys != null && controlKeys.Length >= 2 && controlKeys[0] != null && controlKeys[1] != null)
+        {
+            controlKeys[0].text = Key(0);
+            controlKeys[1].text = Key(1);
+        }
+        else if (controls != null)
             controls.text = $"P1: move + {Key(0)} to grab / drop      P2: move + {Key(1)} to grab / drop      Esc / B: step away";
         Refresh();
     }
@@ -329,5 +336,7 @@ public class EngineAssemblyPanel : MonoBehaviour
         board = boardRect; blueprint = blueprintImage; parts = partList; cursors = cursorRects; hint = hintText; controls = controlsText;
         steps = stepsText; boardHalfSize = halfSize;
     }
+
+    public void EditorSetupControlKeys(TMP_Text[] keys) => controlKeys = keys;
 #endif
 }
