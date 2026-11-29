@@ -146,6 +146,100 @@ public static class PaperMenuBuilder
         return b;
     }
 
+    // ==================================================================== Village Fund (Bram's ledger)
+
+    private const string ShardSprite = "Assets/_Project/Art/Sprites/Props/SP_MotionShard.png";
+
+    /// <summary>
+    /// The Village Fund ledger in the Pause / Settings style: the framed paper card with "Village Fund" on the title
+    /// ribbon, Bram's line, the shards to spend, then one ledger row per project (VillageFund.All) between ink rules:
+    /// price badge (shard + number), name and description, and a button (green "Fund" when affordable, cream "Need n
+    /// more" when not), replaced by a moss tick and "Funded" once done. Back under the rows, key hints under the card.
+    /// Selection: the menus' focus ring and cursor (MenuFocus). FundPanel / FundRow fill it in.
+    /// </summary>
+    public static FundPanel Fund(Transform canvas)
+    {
+        Prepare();
+        RectTransform root = MenuUIBuilder.Fullscreen(canvas, "FundPanel", (Color)Dim);
+        RectTransform card = Card(root, JournalArt.FundPanelW, JournalArt.FundPanelH, "M_PanelFund");
+        float half = JournalArt.FundPanelH; // card height in canvas px / 2 (2x art)
+        Title(card, "Village Fund", half);
+
+        TMP_Text speech = Txt(card, "Speech", "", 26f, Soft, new Vector2(0f, half - 112f), new Vector2(980f, 40f));
+        speech.enableAutoSizing = true; speech.fontSizeMax = 26f; speech.fontSizeMin = 18f;
+
+        Image shard = Img(card, "Shard Icon", AssetDatabase.LoadAssetAtPath<Sprite>(ShardSprite), new Vector2(-250f, half - 160f), new Vector2(30f, 40f));
+        shard.preserveAspect = true;
+        TMP_Text balance = Txt(card, "Balance", "", 32f, Ink, new Vector2(-226f, half - 160f), new Vector2(640f, 44f),
+            TextAlignmentOptions.MidlineLeft, new Vector2(0f, 0.5f), new Vector2(-226f, half - 160f));
+
+        int count = VillageFund.All.Length;
+        FundRow[] rows = new FundRow[count];
+        const float rowH = 92f;
+        float top = half - 198f;
+        Rule(card, top);
+        for (int i = 0; i < count; i++)
+        {
+            float y = top - rowH * (i + 0.5f);
+            rows[i] = FundLedgerRow(card, i, y, rowH);
+            Rule(card, y - rowH * 0.5f);
+        }
+
+        float bottom = top - rowH * count;
+        TMP_Text status = Txt(card, "Status", "", 24f, Ink, new Vector2(0f, bottom - 30f), new Vector2(1000f, 34f));
+        status.enableAutoSizing = true; status.fontSizeMax = 24f; status.fontSizeMin = 18f;
+        Button back = Block(card, "Back", "Back", new Vector2(0f, bottom - 82f), new Vector2(220f, 50f), false, 26f, Ink, out _);
+
+        Footer(card, -half - 56f, new[] { ("↑ ↓", "move"), ("Enter / A", "fund"), ("Esc / B", "back") });
+
+        FundPanel panel = root.gameObject.AddComponent<FundPanel>();
+        panel.EditorSetup(speech, balance, status, rows, back);
+        root.gameObject.SetActive(false);
+        return panel;
+    }
+
+    // One ledger row: price badge, name + description, and the Fund button or the Funded mark.
+    private static FundRow FundLedgerRow(RectTransform card, int index, float y, float height)
+    {
+        VillageFund.Project project = VillageFund.All[index];
+        RectTransform row = MenuUIBuilder.Rect(card, "Project " + (index + 1), new Vector2(0f, y), new Vector2(1000f, height));
+        Image hit = row.gameObject.AddComponent<Image>();
+        hit.color = new Color(1f, 1f, 1f, 0f); // invisible: hovering the row selects its button (FundRow)
+
+        Image shard = Img(row, "Price Shard", AssetDatabase.LoadAssetAtPath<Sprite>(ShardSprite), new Vector2(-468f, 0f), new Vector2(26f, 36f));
+        shard.preserveAspect = true;
+        TMP_Text price = Txt(row, "Price", project.price.ToString(), 34f, Ink, new Vector2(-426f, 0f), new Vector2(50f, 44f), TextAlignmentOptions.MidlineLeft,
+            new Vector2(0f, 0.5f), new Vector2(-446f, 0f));
+
+        TMP_Text name = Txt(row, "Name", project.name, 32f, Ink, new Vector2(-390f, 16f), new Vector2(640f, 40f), TextAlignmentOptions.MidlineLeft,
+            new Vector2(0f, 0.5f), new Vector2(-390f, 16f));
+        TMP_Text description = Txt(row, "Description", project.description, 22f, Soft, new Vector2(-390f, -18f), new Vector2(640f, 32f),
+            TextAlignmentOptions.MidlineLeft, new Vector2(0f, 0.5f), new Vector2(-390f, -18f));
+
+        // The button: built cream (so the focus cursor is the dark one); FundRow swaps in the green face when affordable.
+        Button fund = Block(row, "Fund", "Fund", new Vector2(370f, 0f), new Vector2(240f, 56f), false, 28f, Ink, out TMP_Text fundLabel);
+        Image face = fund.GetComponent<Image>();
+
+        // Funded: a moss tick disc and the word, where the button was.
+        RectTransform mark = MenuUIBuilder.Rect(row, "Funded", new Vector2(370f, 0f), new Vector2(240f, 56f));
+        Img(mark, "Tick", JournalArt.Get("M_MapTick"), new Vector2(-62f, 0f), new Vector2(39f, 39f));
+        Txt(mark, "Label", "Funded", 30f, theme.accentText, new Vector2(20f, 2f), new Vector2(150f, 44f));
+        mark.gameObject.SetActive(false);
+
+        FundRow r = row.gameObject.AddComponent<FundRow>();
+        r.EditorSetup(name, description, fund, fundLabel);
+        r.EditorSetupLedger(price, face, JournalArt.Get("M_BlockGreen"), JournalArt.Get("M_BlockCream"), Cream, Ink, mark.gameObject, theme.accentText);
+        return r;
+    }
+
+    // A thin ink line across the ledger: 2 canvas px (1 art px at 2x), soft ink. (M_Rule is the vertical divider
+    // between Settings' sidebar and pane, 1 x 264 px: it can't be stretched sideways into a horizontal line.)
+    private static void Rule(RectTransform card, float y)
+    {
+        Image rule = Img(card, "Rule", null, new Vector2(0f, y), new Vector2(1000f, 2f));
+        rule.color = new Color(Soft.r / 255f, Soft.g / 255f, Soft.b / 255f, 0.45f);
+    }
+
     // ==================================================================== Settings
 
     public static SettingsPanel Settings(Transform canvas)

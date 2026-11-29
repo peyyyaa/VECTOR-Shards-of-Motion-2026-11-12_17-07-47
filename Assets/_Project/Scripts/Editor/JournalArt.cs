@@ -64,7 +64,7 @@ public static class JournalArt
         accent = PaperMenuBuilder.EnsureTheme().accent;
         string accentKey = ColorUtility.ToHtmlStringRGB(accent);
         bool accentChanged = EditorPrefs.GetString(AccentPref, "") != accentKey;   // art was drawn with another accent
-        if (!redraw && !accentChanged && Get("J_TipLabel") != null && Get("J_PageL") != null && Get("J_Button") != null && Get("M_Pad") != null && Get("M_MapScroll") != null && Get("M_MapTick") != null) return true;
+        if (!redraw && !accentChanged && Get("J_TipLabel") != null && Get("J_PageL") != null && Get("J_Button") != null && Get("M_Pad") != null && Get("M_MapScroll") != null && Get("M_MapTick") != null && Get("M_PanelFund") != null) return true;
         EditorPrefs.SetString(AccentPref, accentKey);
         Directory.CreateDirectory(Folder);
         try
@@ -102,6 +102,7 @@ public static class JournalArt
             // Pause and Settings (PaperMenuBuilder)
             Save("M_PanelPause", PaperPanel(PausePanelW, PausePanelH), TopLeft);
             Save("M_PanelSettings", PaperPanel(SettingsPanelW, SettingsPanelH), TopLeft);
+            Save("M_PanelFund", PaperPanel(FundPanelW, FundPanelH), TopLeft); // Village Fund ledger (PaperMenuBuilder.Fund)
             (Px green, Vector4 gb) = Block(true);
             (Px creamBlock, Vector4 cb) = Block(false);
             Save("M_BlockGreen", green, Center, gb);
@@ -267,7 +268,7 @@ public static class JournalArt
 
     // ------------------------------------------------------------------ menu pieces (Pause, Settings)
 
-    public const int PausePanelW = 330, PausePanelH = 300, SettingsPanelW = 620, SettingsPanelH = 340;
+    public const int PausePanelW = 330, PausePanelH = 300, SettingsPanelW = 620, SettingsPanelH = 340, FundPanelW = 560, FundPanelH = 350;
     public const int MapPanelW = 880, MapPanelH = 450, MapSheetW = 608, MapSheetH = 384, MapCardW = 220;
 
     // A small paper name banner with notched ends (cream, brown outline), 9-sliced so it fits any name.
