@@ -26,6 +26,10 @@ using UnityEngine;
 ///                   box; waits until the players have read it.
 ///   Talk          - the villager called Target starts their own conversation (e.g. Wren's first meeting); waits until
 ///                   it's over.
+///   Place         - put the character called Target at Point (from the room's centre), facing right (Flag on) or left.
+///                   Put back where they were when the scene ends.
+///   Homecoming    - the villager called Target says their own homecoming lines (Count > 0: only the first Count lines).
+///   HomecomingDone - the villager called Target's homecoming counts as heard (Wren's then starts the credits).
 /// Everything a scene changes (camera, zoom, lights, global light, letterbox) is put back when it ends or is skipped.
 /// </summary>
 [CreateAssetMenu(menuName = "Shards of Motion/Cutscene", fileName = "Cutscene")]
@@ -34,7 +38,7 @@ public class Cutscene : ScriptableObject
     public enum StepType
     {
         Wait, FadeToBlack, FadeFromBlack, Caption, ClearCaptions, Letterbox, Camera, CameraHome, Shake,
-        Light, Flicker, Sparks, Dim, Face, Say, Talk,
+        Light, Flicker, Sparks, Dim, Face, Say, Talk, Place, Homecoming, HomecomingDone,
     }
 
     [Serializable]
@@ -52,7 +56,7 @@ public class Cutscene : ScriptableObject
         public Vector2 point;
         [Tooltip("Camera: zoom (1 = normal, 2 = twice as close). Light: target brightness. Dim: brightness factor. Shake: strength.")]
         public float value = 1f;
-        [Tooltip("Light: radius in units. Sparks: how many.")]
+        [Tooltip("Light: radius in units. Sparks: how many. Homecoming: how many lines (0 = all).")]
         public int count = 0;
         public Color color = Color.white;
         [Tooltip("Letterbox: in. Face: face right. Flicker: remove the light afterwards.")]

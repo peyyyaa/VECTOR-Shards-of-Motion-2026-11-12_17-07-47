@@ -79,6 +79,15 @@ public class NpcTalk : MonoBehaviour, IInteractable
         }
     }
 
+    /// <summary>This villager's homecoming lines (said once after the region; cutscenes can say them).</summary>
+    public string[] HomecomingLines => homecoming;
+
+    /// <summary>The homecoming counts as heard (a cutscene said it): Wren's then starts the credits.</summary>
+    public void FinishHomecoming()
+    {
+        if (homecoming.Length > 0 && !SaveSystem.HasEvent("home_" + npcName)) HomecomingHeard();
+    }
+
     /// <summary>Says these lines in the dialogue box, as this villager (name, colour, portrait). Used by cutscenes.</summary>
     public void Say(string[] say, System.Action done = null)
     {

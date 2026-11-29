@@ -12,6 +12,10 @@ using UnityEngine.SceneManagement;
 ///   Cutscenes > Build Opening (Village): "The Light Goes Out", played on a new game outside Wren's lab. Needs the
 ///     Village scene open; adds a Cutscene_Opening trigger under _Managers (save the scene afterwards).
 ///   Dev > Cutscenes > Replay Opening (save): forgets the opening and meeting Wren, so the next Village play shows it.
+///   Cutscenes > Build Homecoming (Village): "The Light Comes Back", played on arriving at Wren's lab after Region 1
+///     (before the credits). Adds a Cutscene_Homecoming trigger.
+///   Dev > Cutscenes > Replay Homecoming (save): marks Region 1 complete and forgets the homecoming talks, the credits
+///     and the scene, so the next Village play (from the lab) shows it.
 /// </summary>
 public static class CutsceneTool
 {
@@ -20,7 +24,10 @@ public static class CutsceneTool
     private const string OpeningEvent = "cutscene_opening";
     private const string MetWren = "met_Wren Alder";
 
-    private static readonly Color Cyan = new Color(0.5f, 0.92f, 1f), Dusk = new Color(0.62f, 0.68f, 1f);
+    private static readonly Color Cyan = new Color(0.5f, 0.92f, 1f), Dusk = new Color(0.62f, 0.68f, 1f), Morning = new Color(1f, 0.95f, 0.86f);
+    private const string HomecomingPath = Folder + "/Homecoming.asset";
+    private const string HomecomingEvent = "cutscene_homecoming";
+    private const string RegionComplete = "region1_complete";
 
     [MenuItem("Tools/Shards of Motion/Cutscenes/Build Opening (Village)")]
     public static void BuildOpening()
@@ -41,19 +48,95 @@ public static class CutsceneTool
         EditorUtility.SetDirty(c);
         AssetDatabase.SaveAssets();
 
-        GameObject managers = GameObject.Find("_Managers");
-        Transform parent = managers != null ? managers.transform : null;
-        GameObject old = GameObject.Find("Cutscene_Opening");
-        if (old != null) Undo.DestroyObjectImmediate(old);
-        GameObject go = new GameObject("Cutscene_Opening");
-        Undo.RegisterCreatedObjectUndo(go, "Add opening cutscene");
-        if (parent != null) go.transform.SetParent(parent, false);
-        go.AddComponent<CutsceneTrigger>().EditorSetup(c, MetWren, 0f);
-        EditorSceneManager.MarkSceneDirty(scene);
+        AddTrigger(scene, "Cutscene_Opening").EditorSetup(c, MetWren, 0f);
         Selection.activeObject = c;
         Debug.Log("Cutscenes: the opening is built (" + OpeningPath + ") with its trigger in the Village scene. Save the scene (Ctrl+S), " +
                   "then Dev > Cutscenes > Replay Opening (save) to see it on the next Play.");
     }
+
+    [MenuItem("Tools/Shards of Motion/Cutscenes/Build Homecoming (Village)")]
+    public static void BuildHomecoming()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        if (scene.name != "Village")
+        {
+            Debug.LogError("Cutscenes: open the Village scene first (the homecoming plays outside Wren's lab). Nothing was changed.");
+            return;
+        }
+        foreach (string who in new[] { "Wren", "Bram", "Mira" })
+            if (GameObject.Find(who) == null || GameObject.Find(who).GetComponent<NpcTalk>() == null)
+                Debug.LogWarning($"Cutscenes: no '{who}' with NpcTalk in the Village scene: their part of the homecoming will be skipped.");
+
+        Cutscene c = LoadOrCreate(HomecomingPath);
+        c.seenEvent = HomecomingEvent;
+        c.steps = HomecomingSteps();
+        EditorUtility.SetDirty(c);
+        AssetDatabase.SaveAssets();
+        // After Region 1, before Wren's homecoming is heard, and only when arriving at his lab (where the region ends).
+        AddTrigger(scene, "Cutscene_Homecoming").EditorSetup(c, "home_Wren Alder", 0f, RegionComplete, "Village_Lab");
+        Selection.activeObject = c;
+        Debug.Log("Cutscenes: the homecoming is built (" + HomecomingPath + ") with its trigger in the Village scene. Save the scene (Ctrl+S), " +
+                  "then Dev > Cutscenes > Replay Homecoming (save) to see it on the next Play.");
+    }
+
+    private static CutsceneTrigger AddTrigger(Scene scene, string name)
+    {
+        GameObject managers = GameObject.Find("_Managers");
+        GameObject old = GameObject.Find(name);
+        if (old != null) Undo.DestroyObjectImmediate(old);
+        GameObject go = new GameObject(name);
+        Undo.RegisterCreatedObjectUndo(go, "Add cutscene trigger");
+        if (managers != null) go.transform.SetParent(managers.transform, false);
+        EditorSceneManager.MarkSceneDirty(scene);
+        return go.AddComponent<CutsceneTrigger>();
+    }
+
+    // "The Light Comes Back" (Docs/Cutscene_Outline.md, scene 7): the opening's shot of the eastern treeline, now in
+    // morning light, the shard shining and shards drifting up alive; Bram and Mira have come to the lab; Wren's homecoming,
+    // one line each from Bram and Mira, then the credits. Villagers stand on the floor at y -3.75 (feet at -4.5).
+    private static List<Cutscene.Step> HomecomingSteps() => new List<Cutscene.Step>
+    {
+        // Under black: morning light, the same close-up as the opening, everyone at the lab looking east.
+        Step(Cutscene.StepType.FadeToBlack, 0f),
+        Step(Cutscene.StepType.Letterbox, 0f, flag: true),
+        Step(Cutscene.StepType.Dim, 0f, value: 1.05f, color: Morning),
+        Step(Cutscene.StepType.Camera, 0f, point: new Vector2(5.5f, 1.4f), value: 2f),
+        Step(Cutscene.StepType.Light, 0f, target: "ShardGlow", point: new Vector2(7.2f, 1.2f), value: 0f, count: 7, color: Cyan),
+        Step(Cutscene.StepType.Place, 0f, target: "Mira", point: new Vector2(1.9f, -3.75f), flag: true),
+        Step(Cutscene.StepType.Place, 0f, target: "Bram", point: new Vector2(3.1f, -3.75f), flag: true),
+        Step(Cutscene.StepType.Face, 0f, target: "Wren", flag: true),
+        Step(Cutscene.StepType.Wait, 0.6f),
+        Step(Cutscene.StepType.Caption, 2.6f, text: "The next morning..."),
+        Step(Cutscene.StepType.ClearCaptions, 0.8f),
+
+        // The treeline again: the light swells and holds, shards rise from the forest, alive this time.
+        Step(Cutscene.StepType.Camera, 6f, point: new Vector2(3.8f, 1.0f), value: 2f, wait: false),
+        Step(Cutscene.StepType.FadeFromBlack, 1.6f, wait: false),
+        Step(Cutscene.StepType.Light, 2.6f, target: "ShardGlow", point: new Vector2(7.2f, 1.2f), value: 1.7f, count: 7, color: Cyan),
+        Step(Cutscene.StepType.Sparks, 4.5f, point: new Vector2(7.0f, 1.0f), count: 24, color: Cyan, wait: false),
+        Step(Cutscene.StepType.Wait, 3.4f),
+
+        // Wide: Wren, Mira and Bram watching the light; then they turn to the two of you, one by one.
+        Step(Cutscene.StepType.CameraHome, 0f),
+        Step(Cutscene.StepType.Wait, 1.6f),
+        Step(Cutscene.StepType.Face, 0f, target: "Wren", flag: false),
+        Step(Cutscene.StepType.Wait, 0.35f),
+        Step(Cutscene.StepType.Face, 0f, target: "Mira", flag: false),
+        Step(Cutscene.StepType.Wait, 0.3f),
+        Step(Cutscene.StepType.Face, 0f, target: "Bram", flag: false),
+        Step(Cutscene.StepType.Wait, 0.5f),
+
+        // Their words (existing homecoming lines): Wren's all, one each from Mira and Bram (they say the rest when talked to).
+        Step(Cutscene.StepType.Homecoming, 0f, target: "Wren"),
+        Step(Cutscene.StepType.Homecoming, 0f, target: "Mira", count: 1),
+        Step(Cutscene.StepType.Homecoming, 0f, target: "Bram", count: 1),
+        Step(Cutscene.StepType.Wait, 0.4f),
+
+        // Wren's homecoming is heard: the credits start (night falls over the screen), and the scene ends under it.
+        Step(Cutscene.StepType.HomecomingDone, 0f, target: "Wren"),
+        Step(Cutscene.StepType.Letterbox, 0.6f, flag: false, wait: false),
+        Step(Cutscene.StepType.Wait, 1.7f),
+    };
 
     // "The Light Goes Out" (Docs/Cutscene_Outline.md, scene 1). Points are world units from the lab screen's centre
     // (the floor is at y -4.5; the view is 20 x 11.25 at zoom 1, 10 x 5.6 at zoom 2).
@@ -117,6 +200,20 @@ public static class CutsceneTool
     }
 
     // ------------------------------------------------------------------ dev
+
+    [MenuItem("Tools/Shards of Motion/Dev/Cutscenes/Replay Homecoming (save)")]
+    private static void ReplayHomecoming()
+    {
+        if (EditorApplication.isPlaying) { Debug.LogWarning("Dev: stop Play mode first, then reset the homecoming."); return; }
+        SaveSystem.Load();
+        if (SaveSystem.Data.events == null) SaveSystem.Data.events = new List<string>();
+        int removed = SaveSystem.Data.events.RemoveAll(e => e == HomecomingEvent || e.StartsWith("home_") || e == CreditsRoll.SeenEvent);
+        if (!SaveSystem.Data.events.Contains(RegionComplete)) SaveSystem.Data.events.Add(RegionComplete);
+        if (!SaveSystem.Data.events.Contains(MetWren)) SaveSystem.Data.events.Add(MetWren); // past the opening
+        SaveSystem.Save();
+        Debug.Log($"Dev: homecoming reset ({removed} saved event(s) removed, Region 1 marked complete). Play the Village scene: " +
+                  "it starts at Wren's lab, where the homecoming plays.");
+    }
 
     [MenuItem("Tools/Shards of Motion/Dev/Cutscenes/Replay Opening (save)")]
     private static void ReplayOpening()

@@ -14,6 +14,10 @@ public class CutsceneTrigger : MonoBehaviour
     [SerializeField] private Cutscene cutscene;
     [Tooltip("Play only while this save event is missing. Empty: no condition.")]
     [SerializeField] private string onlyWhileMissing = "";
+    [Tooltip("Play only once this save event is there (e.g. region1_complete). Empty: no condition.")]
+    [SerializeField] private string onlyWhenPresent = "";
+    [Tooltip("Play only if the scene starts in this room (its object name, e.g. Village_Lab). Empty: any room.")]
+    [SerializeField] private string onlyInRoom = "";
     [Tooltip("Seconds to wait after the players have spawned.")]
     [SerializeField, Min(0f)] private float delay;
 
@@ -26,19 +30,26 @@ public class CutsceneTrigger : MonoBehaviour
         yield return null;
         for (float t = 0f; t < 3f && FindFirstObjectByType<PlayerInputReader>() == null; t += Time.unscaledDeltaTime) yield return null;
         for (float t = 0f; t < delay; t += Time.unscaledDeltaTime) yield return null;
-        if (ShouldPlay()) CutscenePlayer.Play(cutscene);
+        if (!ShouldPlay()) yield break;
+        if (!string.IsNullOrEmpty(onlyInRoom))
+        {
+            RoomManager rooms = FindFirstObjectByType<RoomManager>();
+            if (rooms == null || rooms.CurrentRoom == null || rooms.CurrentRoom.name != onlyInRoom) yield break;
+        }
+        CutscenePlayer.Play(cutscene);
     }
 
     private bool ShouldPlay()
     {
         if (cutscene == null || SaveSystem.HasEvent(cutscene.seenEvent)) return false;
+        if (!string.IsNullOrEmpty(onlyWhenPresent) && !SaveSystem.HasEvent(onlyWhenPresent)) return false;
         return string.IsNullOrEmpty(onlyWhileMissing) || !SaveSystem.HasEvent(onlyWhileMissing);
     }
 
 #if UNITY_EDITOR
-    public void EditorSetup(Cutscene scene, string missingEvent, float wait)
+    public void EditorSetup(Cutscene scene, string missingEvent, float wait, string presentEvent = "", string room = "")
     {
-        cutscene = scene; onlyWhileMissing = missingEvent; delay = wait;
+        cutscene = scene; onlyWhileMissing = missingEvent; delay = wait; onlyWhenPresent = presentEvent; onlyInRoom = room;
     }
 #endif
 }

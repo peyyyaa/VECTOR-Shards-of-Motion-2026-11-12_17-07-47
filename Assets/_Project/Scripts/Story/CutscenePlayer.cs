@@ -38,6 +38,7 @@ public class CutscenePlayer : MonoBehaviour
     private readonly Dictionary<string, (Light2D light, SpriteRenderer orb)> lights = new Dictionary<string, (Light2D, SpriteRenderer)>();
     private readonly List<GameObject> spawned = new List<GameObject>();
     private readonly List<TMP_Text> captions = new List<TMP_Text>();
+    private readonly Dictionary<Transform, (Vector3 position, bool flipX)> moved = new Dictionary<Transform, (Vector3, bool)>();
     private CanvasGroup black;
     private RectTransform barTop, barBottom, captionRoot;
     private CanvasGroup skipGroup;
@@ -123,6 +124,9 @@ public class CutscenePlayer : MonoBehaviour
             case Cutscene.StepType.Face: Face(s.target, s.flag); break;
             case Cutscene.StepType.Say: yield return Speak(s.target, s.text.Split('\n').Where(l => l.Trim().Length > 0).ToArray()); break;
             case Cutscene.StepType.Talk: yield return Speak(s.target, null); break;
+            case Cutscene.StepType.Place: Place(s.target, s.point, s.flag); break;
+            case Cutscene.StepType.Homecoming: yield return Homecoming(s.target, s.count); break;
+            case Cutscene.StepType.HomecomingDone: Npc(s.target)?.FinishHomecoming(); break;
         }
     }
 
@@ -346,6 +350,34 @@ public class CutscenePlayer : MonoBehaviour
         if (sr != null) sr.flipX = !right; // villagers' art faces right
     }
 
+    // Moves a character for the scene (put back in Finish).
+    private void Place(string name, Vector2 point, bool right)
+    {
+        GameObject go = GameObject.Find(name);
+        if (go == null) { Debug.LogWarning($"Cutscene '{scene.name}': nothing called '{name}' to place."); return; }
+        SpriteRenderer sr = go.GetComponent<SpriteRenderer>();
+        if (!moved.ContainsKey(go.transform)) moved[go.transform] = (go.transform.position, sr != null && sr.flipX);
+        Vector3 at = camHome + (Vector3)point;
+        go.transform.position = new Vector3(at.x, at.y, go.transform.position.z);
+        if (sr != null) sr.flipX = !right;
+    }
+
+    private NpcTalk Npc(string name)
+    {
+        GameObject go = GameObject.Find(name);
+        NpcTalk npc = go != null ? go.GetComponent<NpcTalk>() : null;
+        if (npc == null) Debug.LogWarning($"Cutscene '{scene.name}': no villager '{name}' with NpcTalk.");
+        return npc;
+    }
+
+    private IEnumerator Homecoming(string name, int count)
+    {
+        NpcTalk npc = Npc(name);
+        string[] all = npc != null ? npc.HomecomingLines : null;
+        if (all == null || all.Length == 0) yield break;
+        yield return Speak(name, count > 0 ? all.Take(count).ToArray() : all);
+    }
+
     // lines == null: the villager's own conversation (NpcTalk), else these lines in their voice.
     private IEnumerator Speak(string name, string[] lines)
     {
@@ -381,6 +413,14 @@ public class CutscenePlayer : MonoBehaviour
             UIRoot.Instance.Dialogue.Close();
 
         // Put back everything the scene changed.
+        foreach (KeyValuePair<Transform, (Vector3 position, bool flipX)> m in moved)
+        {
+            if (m.Key == null) continue;
+            m.Key.position = m.Value.position;
+            SpriteRenderer sr = m.Key.GetComponent<SpriteRenderer>();
+            if (sr != null) sr.flipX = m.Value.flipX;
+        }
+        moved.Clear();
         foreach (GameObject go in spawned) if (go != null) Destroy(go);
         spawned.Clear();
         lights.Clear();
