@@ -25,6 +25,11 @@ public class SceneTransition : MonoBehaviour
     [SerializeField] private TMP_Text subtitle;
     [SerializeField] private TMP_Text progress;
     [SerializeField] private Image flourish;
+    [Tooltip("Optional: the progress as three icon + number groups (shards, machine parts, rooms solved). Empty = one text line.")]
+    [SerializeField] private GameObject stats;
+    [SerializeField] private TMP_Text shardsStat;
+    [SerializeField] private TMP_Text partsStat;
+    [SerializeField] private TMP_Text roomsStat;
     [Tooltip("Region map data, used for each region's name, subtitle and totals.")]
     [SerializeField] private RegionMapData[] regions = new RegionMapData[0];
     [SerializeField, Min(0.01f)] private float fadeTime = 0.4f;
@@ -97,6 +102,7 @@ public class SceneTransition : MonoBehaviour
     // Card text for the destination; false = no card (just the fade).
     private bool Fill(string scene, string regionId)
     {
+        if (stats != null) stats.SetActive(false);
         if (scene == GameFlow.VillageScene)
         {
             title.text = "Alderbrook";
@@ -115,7 +121,15 @@ public class SceneTransition : MonoBehaviour
             (int s, int st) = map.ShardTotals();
             (int p, int pt) = map.PartTotals();
             (int r, int rt) = map.SolvedTotals();
-            progress.text = $"Shards {s}/{st}   ·   Machine parts {p}/{pt}   ·   Rooms solved {r}/{rt}";
+            if (stats != null && shardsStat != null && partsStat != null && roomsStat != null)
+            {
+                progress.text = "";
+                stats.SetActive(true);
+                shardsStat.text = $"{s}/{st} shards";
+                partsStat.text = $"{p}/{pt} parts";
+                roomsStat.text = $"{r}/{rt} rooms";
+            }
+            else progress.text = $"Shards {s}/{st}   ·   Machine parts {p}/{pt}   ·   Rooms solved {r}/{rt}";
         }
         return true;
     }
@@ -131,6 +145,11 @@ public class SceneTransition : MonoBehaviour
     {
         group = all; card = cardGroup; title = titleText; subtitle = subtitleText; progress = progressText; flourish = flourishImage;
         regions = regionMaps;
+    }
+
+    public void EditorSetupStats(GameObject statsRow, TMP_Text shards, TMP_Text parts, TMP_Text rooms)
+    {
+        stats = statsRow; shardsStat = shards; partsStat = parts; roomsStat = rooms;
     }
 #endif
 }

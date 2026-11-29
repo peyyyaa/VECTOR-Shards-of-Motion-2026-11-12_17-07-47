@@ -156,10 +156,13 @@ public static class PaperMenuBuilder
     /// price badge (shard + number), name and description, and a button (green "Fund" when affordable, cream "Need n
     /// more" when not), replaced by a moss tick and "Funded" once done. Back under the rows, key hints under the card.
     /// Selection: the menus' focus ring and cursor (MenuFocus). FundPanel / FundRow fill it in.
+    /// Small touches (HudArt, at the paper's 2x): funded rows get a tilted moss "FUNDED" rubber stamp, and a faded ink
+    /// sketch of Bram's anvil sits in the card's bottom-right corner.
     /// </summary>
     public static FundPanel Fund(Transform canvas)
     {
         Prepare();
+        HudArt.Ensure();
         RectTransform root = MenuUIBuilder.Fullscreen(canvas, "FundPanel", (Color)Dim);
         RectTransform card = Card(root, JournalArt.FundPanelW, JournalArt.FundPanelH, "M_PanelFund");
         float half = JournalArt.FundPanelH; // card height in canvas px / 2 (2x art)
@@ -192,6 +195,11 @@ public static class PaperMenuBuilder
 
         Footer(card, -half - 56f, new[] { ("↑ ↓", "move"), ("Enter / A", "fund"), ("Esc / B", "back") });
 
+        // Bram's anvil, sketched faintly in the corner (above the frame's corner flourish).
+        Image anvil = Img(card, "Anvil Doodle", HudArt.Get("Ledger_Anvil"), new Vector2(420f, -292f), null);
+        anvil.color = new Color(1f, 1f, 1f, 0.45f);
+        anvil.rectTransform.localRotation = Quaternion.Euler(0f, 0f, -4f);
+
         FundPanel panel = root.gameObject.AddComponent<FundPanel>();
         panel.EditorSetup(speech, balance, status, rows, back);
         root.gameObject.SetActive(false);
@@ -220,10 +228,10 @@ public static class PaperMenuBuilder
         Button fund = Block(row, "Fund", "Fund", new Vector2(370f, 0f), new Vector2(240f, 56f), false, 28f, Ink, out TMP_Text fundLabel);
         Image face = fund.GetComponent<Image>();
 
-        // Funded: a moss tick disc and the word, where the button was.
+        // Funded: a tilted moss "FUNDED" rubber stamp where the button was.
         RectTransform mark = MenuUIBuilder.Rect(row, "Funded", new Vector2(370f, 0f), new Vector2(240f, 56f));
-        Img(mark, "Tick", JournalArt.Get("M_MapTick"), new Vector2(-62f, 0f), new Vector2(39f, 39f));
-        Txt(mark, "Label", "Funded", 30f, theme.accentText, new Vector2(20f, 2f), new Vector2(150f, 44f));
+        Image stamp = Img(mark, "Stamp", HudArt.Get("Ledger_Stamp"), Vector2.zero, null);
+        stamp.rectTransform.localRotation = Quaternion.Euler(0f, 0f, 6f - 3f * index); // each stamp a little different
         mark.gameObject.SetActive(false);
 
         FundRow r = row.gameObject.AddComponent<FundRow>();

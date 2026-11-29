@@ -138,6 +138,9 @@ public static class UIPrefabBuilder
         }
         else ui.EditorSetupPrompts(KitSprite("UI_Button"), KitSprite("UI_Dot")); // interact prompts: wooden key-cap + player dot
         ui.EditorSetupPaper(KitSprite("UI_Card"), AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(JerseyFont)); // speech & notice boards
+        HudArt.Ensure();
+        ui.EditorSetupStoryCards(StoryUIArt.Get("Paper_Card"), JournalArt.Get("J_Ribbon"), HudArt.Get("Hud_Flourish"), KitSprite("UI_Dot"),
+            JournalArt.EnsureTitleFont(), JournalArt.EnsureHandFont()); // end-of-region cards and credits (StoryCardView)
 
         GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, CanvasPath);
         Object.DestroyImmediate(root);

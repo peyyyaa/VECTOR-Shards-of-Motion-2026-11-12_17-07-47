@@ -17,13 +17,16 @@ using UnityEngine;
 ///   Hud_Band         - a soft dark band, strongest in the middle, fading to every side (behind room titles and
 ///                      "Solved!"; smooth filtering, not pixel art);
 ///   Hud_Flourish     - a gold line with a diamond in the middle, tapering out (under room titles and "Solved!").
+/// Paper-menu pieces, at the paper's 2x (1 art px = 2 canvas px), for the Village Fund ledger:
+///   Ledger_Stamp     - a worn moss-ink "FUNDED" rubber stamp with a double border (funded rows);
+///   Ledger_Anvil     - a small ink sketch of an anvil and hammer with sparks (a corner doodle; shown faded).
 /// Everything except the icons is shown at 3x (1 art px = 3 canvas px at 1080p).
 /// Re-run with Tools > Shards of Motion > UI Kit > 4. Build HUD Art (the HUD builder draws missing pieces itself).
 /// </summary>
 public static class HudArt
 {
     public const string Folder = "Assets/_Project/Art/UI/Hud";
-    private const float Ppu3 = 100f / 3f, Ppu4 = 25f; // canvas reference 100 px/unit
+    private const float Ppu2 = 50f, Ppu3 = 100f / 3f, Ppu4 = 25f; // canvas reference 100 px/unit
 
     private static readonly Color32 Clear = new Color32(0, 0, 0, 0);
     private static readonly Color32 Cream = Hex("f6ecd2"), Shade = Hex("2a1e18", 220);
@@ -63,6 +66,8 @@ public static class HudArt
         Make("Hud_Plate", Plate, Ppu3, new Vector4(4, 4, 4, 4));
         Make("Hud_Band", Band, Ppu3, default, true);
         Make("Hud_Flourish", Flourish, Ppu3);
+        Make("Ledger_Stamp", LedgerStamp, Ppu2);
+        Make("Ledger_Anvil", LedgerAnvil, Ppu2);
     }
 
     // ------------------------------------------------------------------ menu icons (16 x 16, strokes in 1..14, outline added)
@@ -327,6 +332,64 @@ public static class HudArt
             p[c + dx, 3] = col;
         }
         foreach (int x in new[] { c - 48, c + 48 }) p[x, 3] = Gold;
+        return p;
+    }
+
+    // ------------------------------------------------------------------ ledger (paper menus, 2x)
+
+    private static readonly System.Collections.Generic.Dictionary<char, string[]> StampFont = new System.Collections.Generic.Dictionary<char, string[]>
+    {
+        { 'F', new[] { "#####", "#....", "#....", "####.", "#....", "#....", "#...." } },
+        { 'U', new[] { "#...#", "#...#", "#...#", "#...#", "#...#", "#...#", ".###." } },
+        { 'N', new[] { "#...#", "##..#", "#.#.#", "#..##", "#...#", "#...#", "#...#" } },
+        { 'D', new[] { "####.", "#...#", "#...#", "#...#", "#...#", "#...#", "####." } },
+        { 'E', new[] { "#####", "#....", "#....", "####.", "#....", "#....", "#####" } },
+    };
+
+    // 43 x 15: "FUNDED" (5 x 7 letters) inside a double border, moss ink, with worn gaps like a real rubber stamp.
+    private static Color32[,] LedgerStamp()
+    {
+        const string word = "FUNDED";
+        int w = word.Length * 6 - 1 + 8, h = 7 + 8;
+        Color32[,] p = New(w, h);
+        Color32 ink = Hex("3e6230", 235);
+        for (int x = 0; x < w; x++)
+            for (int y = 0; y < h; y++)
+            {
+                bool outer = (x == 0 || x == w - 1 || y == 0 || y == h - 1) && !((x == 0 || x == w - 1) && (y == 0 || y == h - 1));
+                bool inner = (x == 2 || x == w - 3) && y >= 2 && y <= h - 3 || (y == 2 || y == h - 3) && x >= 2 && x <= w - 3;
+                if (outer || inner) p[x, y] = ink;
+            }
+        for (int i = 0; i < word.Length; i++)
+        {
+            string[] g = StampFont[word[i]];
+            for (int gy = 0; gy < 7; gy++)
+                for (int gx = 0; gx < 5; gx++)
+                    if (g[gy][gx] == '#') p[4 + i * 6 + gx, 4 + gy] = ink;
+        }
+        // Worn: a few ink pixels didn't print (fixed seed, so it looks the same every rebuild).
+        System.Random r = new System.Random(7);
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                if (p[x, y].a > 0 && r.NextDouble() < 0.1) p[x, y] = Clear;
+        return p;
+    }
+
+    // 42 x 19: an anvil (horn to the left, waist, base) with a hammer leaning on it, three sparks, a dashed floor line.
+    private static Color32[,] LedgerAnvil()
+    {
+        Color32[,] p = New(42, 19);
+        Color32 ink = Hex("3c3228");
+        Line(p, 6, 4, 27, 4, ink);                                         // top face
+        Line(p, 6, 4, 1, 5, ink); Line(p, 1, 5, 0, 6, ink); Line(p, 0, 6, 9, 8, ink); // horn
+        Line(p, 27, 4, 27, 8, ink); Line(p, 9, 8, 27, 8, ink);             // face block
+        Line(p, 12, 8, 14, 12, ink); Line(p, 25, 8, 23, 12, ink);          // waist
+        Line(p, 9, 12, 28, 12, ink); Line(p, 9, 15, 28, 15, ink);          // base
+        Line(p, 9, 12, 9, 15, ink); Line(p, 28, 12, 28, 15, ink);
+        Line(p, 31, 15, 36, 5, ink);                                       // hammer handle
+        Line(p, 33, 2, 40, 2, ink); Line(p, 33, 5, 40, 5, ink); Line(p, 33, 2, 33, 5, ink); Line(p, 40, 2, 40, 5, ink); // head
+        Set(p, 15, 1, ink); Set(p, 19, 0, ink); Set(p, 22, 2, ink); Set(p, 18, 2, ink); // sparks
+        for (int x = 2; x <= 36; x += 2) Set(p, x, 17, ink);               // floor
         return p;
     }
 

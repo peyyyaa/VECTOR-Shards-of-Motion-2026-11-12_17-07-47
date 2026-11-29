@@ -10,7 +10,8 @@ using UnityEngine.UI;
 ///     small paper card under it, or (overlay = true, the game HUD's style) "Solved!" in gold and the room's name over
 ///     a soft dark band, a gold flourish, then the takeaway and the shard line in cream;
 ///   - the scene transition (SceneTransition) as its own prefab in Assets/_Project/Resources, so GameFlow can load it
-///     from any scene: black screen, region name in the title glow font, subtitle, ink flourish, progress line.
+///     from any scene: black screen, region name in blackletter (UnifrakturCook), subtitle, the gold pixel flourish
+///     drawing itself in (HudArt), and progress as three icon + number groups (shards, machine parts, rooms solved).
 /// </summary>
 public static class HudBuilder
 {
@@ -134,28 +135,58 @@ public static class HudBuilder
 
         RectTransform card = MenuUIBuilder.Rect(root.transform, "Card", Vector2.zero, new Vector2(1400f, 400f));
         CanvasGroup cardGroup = card.gameObject.AddComponent<CanvasGroup>();
-        TMP_Text title = MenuUIBuilder.Text(card, "Title", "The Shattered Grounds", 104f, Parchment, new Vector2(0f, 60f), new Vector2(1400f, 130f));
-        Material glow = AssetDatabase.LoadAssetAtPath<Material>(GlowMaterial);
-        if (glow != null) title.fontSharedMaterial = glow;
+        TMP_Text title = MenuUIBuilder.Text(card, "Title", "The Shattered Grounds", 110f, Parchment, new Vector2(0f, 70f), new Vector2(1400f, 140f));
+        TMP_FontAsset blackletter = JournalArt.EnsureTitleFont();
+        if (blackletter != null) title.font = blackletter;
+        else
+        {
+            Material glow = AssetDatabase.LoadAssetAtPath<Material>(GlowMaterial);
+            if (glow != null) title.fontSharedMaterial = glow;
+        }
         TMP_Text subtitle = MenuUIBuilder.Text(card, "Subtitle", "Region 1", 36f, Gold, new Vector2(0f, -30f), new Vector2(1200f, 50f));
 
-        RectTransform line = MenuUIBuilder.Rect(card, "Flourish", new Vector2(0f, -70f), new Vector2(560f, 4f));
+        HudArt.Ensure();
+        RectTransform line = MenuUIBuilder.Rect(card, "Flourish", new Vector2(0f, -76f), new Vector2(404f, 28f)); // 101 x 7 art px at 4x
         Image flourish = line.gameObject.AddComponent<Image>();
-        flourish.sprite = KitSprite("UI_Dot");
-        flourish.color = Gold;
+        flourish.sprite = HudArt.Get("Hud_Flourish");
+        flourish.color = Color.white;
         flourish.type = Image.Type.Filled;
         flourish.fillMethod = Image.FillMethod.Horizontal;
         flourish.fillOrigin = (int)Image.OriginHorizontal.Left;
         flourish.fillAmount = 0f;
         flourish.raycastTarget = false;
 
-        TMP_Text progress = MenuUIBuilder.Text(card, "Progress", "", 30f, new Color32(200, 186, 156, 255), new Vector2(0f, -115f), new Vector2(1300f, 44f));
+        Color32 statColour = new Color32(200, 186, 156, 255);
+        TMP_Text progress = MenuUIBuilder.Text(card, "Progress", "", 30f, statColour, new Vector2(0f, -125f), new Vector2(1300f, 44f));
+
+        // Progress as three icon + number groups (shown once the region has been visited).
+        RectTransform stats = MenuUIBuilder.Rect(card, "Stats", new Vector2(0f, -128f), new Vector2(1200f, 50f));
+        TMP_Text shards = Stat(stats, "Shards", AssetDatabase.LoadAssetAtPath<Sprite>("Assets/_Project/Art/Sprites/Props/SP_MotionShard.png"), new Vector2(30f, 40f), -330f, statColour);
+        TMP_Text parts = Stat(stats, "Parts", KitSprite("UI_Icon_Flywheel"), new Vector2(36f, 36f), 0f, statColour);
+        TMP_Text rooms = Stat(stats, "Rooms", JournalArt.Get("M_MapTick"), new Vector2(39f, 39f), 330f, statColour);
+        stats.gameObject.SetActive(false);
 
         SceneTransition transition = root.AddComponent<SceneTransition>();
         transition.EditorSetup(all, cardGroup, title, subtitle, progress, flourish, regions);
+        transition.EditorSetupStats(stats.gameObject, shards, parts, rooms);
         if (font != null) foreach (TMP_Text t in root.GetComponentsInChildren<TMP_Text>(true)) if (t.font == null) t.font = font;
 
         PrefabUtility.SaveAsPrefabAsset(root, TransitionPath);
         Object.DestroyImmediate(root);
+    }
+
+    // One progress group: an icon, then "6/24 shards" to its right; the pair is centred on x.
+    private static TMP_Text Stat(RectTransform row, string name, Sprite icon, Vector2 iconSize, float x, Color colour)
+    {
+        RectTransform group = MenuUIBuilder.Rect(row, name, new Vector2(x, 0f), new Vector2(300f, 50f));
+        RectTransform iconRt = MenuUIBuilder.Rect(group, "Icon", new Vector2(-96f, 0f), iconSize);
+        Image img = iconRt.gameObject.AddComponent<Image>();
+        img.sprite = icon;
+        img.preserveAspect = true;
+        img.raycastTarget = false;
+        TMP_Text t = MenuUIBuilder.Text(group, "Value", "0/0", 30f, colour, new Vector2(-70f, 0f), new Vector2(230f, 44f), TextAlignmentOptions.MidlineLeft);
+        t.rectTransform.pivot = new Vector2(0f, 0.5f);
+        t.rectTransform.anchoredPosition = new Vector2(-70f, 0f);
+        return t;
     }
 }

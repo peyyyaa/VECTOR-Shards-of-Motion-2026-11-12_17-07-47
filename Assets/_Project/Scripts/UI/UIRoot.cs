@@ -10,6 +10,7 @@ using UnityEngine;
 /// - EngineAssembly: the two-player Momentum Engine assembly screen (Room 8).
 /// - Prompt sprites: the key-cap and player dot used by interact prompts (InteractPrompt), and the key's text colour.
 /// - Overlay text material: the HUD's font material with a soft dark shadow (prompt verbs); empty = a thin outline.
+/// - Story cards: art and fonts for the full-screen story cards (StoryCardView: end of region, credits).
 /// While the journal is open, the world labels (prompts, mass labels) fade out so they don't poke out around it.
 ///
 /// One per scene. Created by Tools > Shards of Motion > Create UI Prefabs (Add To Scene).
@@ -34,6 +35,13 @@ public class UIRoot : MonoBehaviour
     [Header("Paper style (speech, notice boards)")]
     [SerializeField] private Sprite paperSprite;
     [SerializeField] private TMPro.TMP_FontAsset paperFont;
+    [Header("Story cards (end of region, credits)")]
+    [SerializeField] private Sprite storyCardSprite;
+    [SerializeField] private Sprite storyRibbonSprite;
+    [SerializeField] private Sprite storyFlourishSprite;
+    [SerializeField] private Sprite storyDotSprite;
+    [SerializeField] private TMPro.TMP_FontAsset titleFont;
+    [SerializeField] private TMPro.TMP_FontAsset handFont;
 
     [Tooltip("Seconds for the world labels to fade out/in when the journal opens/closes.")]
     [SerializeField, Min(0.01f)] private float labelFadeTime = 0.12f;
@@ -55,6 +63,12 @@ public class UIRoot : MonoBehaviour
     public Material OverlayTextMaterial => overlayTextMaterial;
     public Sprite PaperSprite => paperSprite;
     public TMPro.TMP_FontAsset PaperFont => paperFont;
+    public Sprite StoryCardSprite => storyCardSprite;
+    public Sprite StoryRibbonSprite => storyRibbonSprite;
+    public Sprite StoryFlourishSprite => storyFlourishSprite;
+    public Sprite StoryDotSprite => storyDotSprite;
+    public TMPro.TMP_FontAsset TitleFont => titleFont;
+    public TMPro.TMP_FontAsset HandFont => handFont;
 
     private void Awake()
     {
@@ -99,6 +113,11 @@ public class UIRoot : MonoBehaviour
     public void EditorSetupPrompts(Sprite key, Sprite dot) { promptKeySprite = key; promptDotSprite = dot; }
 
     public void EditorSetupOverlay(Color keyText, Material textMaterial) { promptKeyTextColor = keyText; overlayTextMaterial = textMaterial; }
+
+    public void EditorSetupStoryCards(Sprite card, Sprite ribbon, Sprite flourish, Sprite dot, TMPro.TMP_FontAsset title, TMPro.TMP_FontAsset hand)
+    {
+        storyCardSprite = card; storyRibbonSprite = ribbon; storyFlourishSprite = flourish; storyDotSprite = dot; titleFont = title; handFont = hand;
+    }
 
     public void EditorSetup(RectTransform container, ScreenLabel prefab, JournalPanel journalPanel)
     {
