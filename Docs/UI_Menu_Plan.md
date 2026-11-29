@@ -132,7 +132,7 @@ The direction below is a proposal and still needs approval before any code is wr
 | **Room title** (`RoomTitleBanner`) | Humble curved ribbon | Overlay | **Built** (batch 2): large cream title, gold flourish (`Hud_Flourish`), region or "Part n of 3" under it, on a soft band (`Hud_Band`) |
 | **Room solved** (`SolvedBanner`) | Journal ribbon + paper card | Overlay | **Built** (batch 2): "Solved!" in gold + room name, flourish, takeaway and shard line on the band; gold flash kept |
 | **Story toasts** (`StoryToasts`) | Paper note sliding in | Overlay | **Built** (batch 2): gold diamond and cream text on a dark fade from the screen edge; gold / light-moss labels |
-| **Dialogue box** (`DialogueUIBuilder`) | Humble parchment sheets, portrait, ribbon name | Paper | Light pass: moss accent and the shared focus state on topic choices, key caps on the "next" prompt |
+| **Dialogue box** (`DialogueUIBuilder`) | Humble parchment sheets, portrait, ribbon name | Paper | **Built** (batch 3): topic choices with the Settings focus strip, cursor and focus colour (MenuTheme); "next" shows a white key cap per player with their colour dot; arrow in the accent colour |
 | **Village Fund ledger** (`FundUIBuilder`) | Kit page (`UI_Page`), button rows | Paper | Framed paper panel with a ribbon header (like Settings); one holder per project with its icon, price in shards and a moss "Funded" stamp |
 | **Engine assembly** (`EngineAssemblyBuilder`) | Kit page with the blueprint | Paper | Keep the blueprint; flourish frame and ribbon, tray as pack slots, controls as key caps |
 | **Scene transition** (`SceneTransition`) | Black card, glow title, ink flourish | (its own) | Light pass: blackletter title, gold flourish, progress line as small icons + numbers |

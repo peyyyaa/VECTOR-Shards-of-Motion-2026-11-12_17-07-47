@@ -8,6 +8,9 @@ using UnityEngine.UI;
 /// (Humble Paper UI's card, the back one darker and offset), the speaker's portrait in a journal-card frame on the left,
 /// their name on the journal's ribbon over the top edge, the line (typed out), up to four topic choices, and a bobbing
 /// "next" arrow with the Interact keys. Called by UIPrefabBuilder (Create UI Prefabs). Art: StoryUIArt + the UI kit.
+/// Shared menu look: each topic row has the Settings rows' focus strip and cursor (JournalArt M_Strip / M_Cursor,
+/// colours from MenuTheme); the "next" keys are the HUD's white key caps with each player's colour dot; the arrow is
+/// in the accent colour.
 /// Canvas units are 1080p pixels; the Humble card shows at 2x, the kit at 3x (their own pixel sizes).
 /// </summary>
 public static class DialogueUIBuilder
@@ -56,11 +59,20 @@ public static class DialogueUIBuilder
         body.textWrappingMode = TextWrappingModes.Normal;
         body.lineSpacing = 6f;
         TMP_Text[] choices = new TMP_Text[4];
+        GameObject[] rows = new GameObject[choices.Length];
+        Image[] strips = new Image[choices.Length], cursors = new Image[choices.Length];
         for (int i = 0; i < choices.Length; i++)
         {
-            choices[i] = MenuUIBuilder.Text(box, $"Choice_{i + 1}", "", 32f, MenuUIBuilder.Ink, new Vector2(textLeft + textWidth * 0.5f, 78f - i * 50f),
-                                            new Vector2(textWidth, 46f), TextAlignmentOptions.Left);
-            choices[i].gameObject.SetActive(false);
+            // A row: the focus strip behind, the cursor at its left, the text inset past the cursor.
+            RectTransform row = MenuUIBuilder.Rect(box, $"Choice_{i + 1}", new Vector2(textLeft + textWidth * 0.5f - 10f, 78f - i * 50f), new Vector2(textWidth + 20f, 48f));
+            strips[i] = Img(row, "FocusStrip", JournalArt.Get("M_Strip"), Vector2.zero, row.sizeDelta);
+            strips[i].type = Image.Type.Sliced;
+            strips[i].enabled = false;
+            cursors[i] = Img(row, "Cursor", JournalArt.Get("M_Cursor"), new Vector2(-row.sizeDelta.x * 0.5f + 20f, 0f), Vector2.zero);
+            cursors[i].enabled = false;
+            choices[i] = MenuUIBuilder.Text(row, "Text", "", 32f, MenuUIBuilder.Ink, new Vector2(18f, 0f), new Vector2(textWidth - 16f, 46f), TextAlignmentOptions.Left);
+            rows[i] = row.gameObject;
+            row.gameObject.SetActive(false);
         }
 
         // "Next": the players' Interact keys and a bobbing arrow pointing down, bottom right.
@@ -68,17 +80,52 @@ public static class DialogueUIBuilder
         RectTransform nextRt = MenuUIBuilder.Rect(nextHolder, "Next", Vector2.zero, new Vector2(36f, 36f));
         Image arrow = nextRt.gameObject.AddComponent<Image>();
         arrow.sprite = KitSprite("UI_ArrowHead");
-        arrow.color = new Color32(162, 96, 41, 255);
+        arrow.color = PaperMenuBuilder.EnsureTheme().accent;
         arrow.raycastTarget = false;
         arrow.preserveAspect = true;
         nextRt.localRotation = Quaternion.Euler(0f, 0f, -90f); // the kit's arrowhead points right: turn it down
-        TMP_Text keys = MenuUIBuilder.Text(nextRt.parent, "Keys", "E / Enter", 26f, new Color32(107, 74, 46, 255), new Vector2(-120f, 0f),
-                                           new Vector2(200f, 36f), TextAlignmentOptions.Right);
+        TMP_Text keys = MenuUIBuilder.Text(nextRt.parent, "Keys", "", 26f, new Color32(107, 74, 46, 255), new Vector2(-120f, 0f),
+                                           new Vector2(200f, 36f), TextAlignmentOptions.Right); // used only without key caps
+
+        // Key caps (P1, P2), placed by DialoguePanel to the left of the arrow.
+        HudArt.Ensure();
+        RectTransform[] caps = new RectTransform[2];
+        TMP_Text[] capTexts = new TMP_Text[2];
+        Image[] dots = new Image[2];
+        for (int i = 0; i < caps.Length; i++)
+        {
+            caps[i] = MenuUIBuilder.Rect(nextHolder, $"KeyCap_P{i + 1}", Vector2.zero, new Vector2(60f, 40f));
+            caps[i].pivot = new Vector2(1f, 0.5f);
+            Image cap = caps[i].gameObject.AddComponent<Image>();
+            cap.sprite = HudArt.Get("Hud_KeyCap");
+            cap.type = Image.Type.Sliced;
+            cap.raycastTarget = false;
+            capTexts[i] = MenuUIBuilder.Text(caps[i], "Key", "E", 26f, new Color32(42, 30, 24, 255), Vector2.zero, Vector2.zero);
+            RectTransform kr = capTexts[i].rectTransform;
+            kr.anchorMin = Vector2.zero; kr.anchorMax = Vector2.one; kr.offsetMin = new Vector2(0f, 5f); kr.offsetMax = Vector2.zero;
+            dots[i] = Img(caps[i], "Dot", KitSprite("UI_Dot"), Vector2.zero, new Vector2(10f, 10f));
+            dots[i].rectTransform.anchorMin = dots[i].rectTransform.anchorMax = new Vector2(0f, 1f);
+            dots[i].rectTransform.anchoredPosition = new Vector2(8f, -8f);
+            caps[i].gameObject.SetActive(false);
+        }
 
         DialoguePanel panel = root.gameObject.AddComponent<DialoguePanel>();
         panel.EditorSetup(group, face, name, ribbon, body, nextRt, keys, choices);
+        panel.EditorSetupFocus(PaperMenuBuilder.EnsureTheme(), rows, strips, cursors);
+        panel.EditorSetupKeyCaps(caps, capTexts, dots);
         root.gameObject.SetActive(false);
         return panel;
+    }
+
+    // An image; size zero = the sprite's own size (its pixels at their import scale).
+    private static Image Img(Transform parent, string name, Sprite sprite, Vector2 pos, Vector2 size)
+    {
+        RectTransform rt = MenuUIBuilder.Rect(parent, name, pos, size);
+        Image img = rt.gameObject.AddComponent<Image>();
+        img.sprite = sprite;
+        img.raycastTarget = false;
+        if (size == Vector2.zero && sprite != null) img.SetNativeSize();
+        return img;
     }
 
     private static void Sheet(Transform parent, string name, Sprite sprite, Vector2 pos, Vector2 size, Color color)

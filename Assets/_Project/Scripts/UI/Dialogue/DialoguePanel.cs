@@ -18,6 +18,9 @@ public class DialogueTopic
 ///   - A blinking arrow with the players' Interact keys shows when it is waiting.
 ///   - Topics (Wren): after the opening lines, a short list of questions ("What is momentum?" ... "Bye"). Move up/down
 ///     with either player's movement, Interact to ask; the answer plays, then the list comes back. "Bye" ends it.
+///     The selected topic shows the menus' focus look (MenuTheme): a pressed-in paper strip, a small cursor and the
+///     focus text colour (when the rows have strips; else a "> " marker).
+///   - "Next": a key cap per player with their Interact key and colour dot (when built with caps; else plain text).
 /// While it is open the players stand still (PlayerInputReader.GameplaySuspended): the world keeps moving, but the
 /// conversation has their attention. The pause menu still works over it (typing follows game time, so it waits).
 /// Setup: built by DialogueUIBuilder (Create UI Prefabs); UIRoot.Dialogue points to it.
@@ -35,6 +38,17 @@ public class DialoguePanel : MonoBehaviour
     [SerializeField, Min(1f)] private float lettersPerSecond = 55f;
     [SerializeField] private Color choiceColor = new Color32(107, 74, 46, 255);
     [SerializeField] private Color choiceSelected = new Color32(162, 96, 41, 255);
+    [Header("Focus look (optional)")]
+    [SerializeField] private MenuTheme theme;
+    [Tooltip("Per choice: the row object shown or hidden (holds the strip, cursor and text). Empty = the text itself.")]
+    [SerializeField] private GameObject[] choiceRows = new GameObject[0];
+    [SerializeField] private Image[] choiceStrips = new Image[0];
+    [SerializeField] private Image[] choiceCursors = new Image[0];
+    [Header("Next: key caps (optional)")]
+    [SerializeField] private RectTransform[] keyCaps = new RectTransform[0];
+    [SerializeField] private TMP_Text[] keyCapTexts = new TMP_Text[0];
+    [SerializeField] private Image[] keyCapDots = new Image[0];
+    [SerializeField] private Color[] playerColors = { new Color32(232, 132, 48, 255), new Color32(72, 186, 206, 255) };
 
     private enum State { Closed, Typing, Waiting, Choosing }
     private State state = State.Closed;
@@ -64,7 +78,7 @@ public class DialoguePanel : MonoBehaviour
             portrait.enabled = face != null;
             if (face != null) FitPortrait(face);
         }
-        nextKeys.text = KeyNames();
+        if (keyCaps != null && keyCaps.Length > 0) LayoutKeyCaps(); else nextKeys.text = KeyNames();
         lines = say ?? new string[0];
         topics = ask != null && ask.Length > 0 ? ask : null;
         onDone = done;
@@ -125,7 +139,7 @@ public class DialoguePanel : MonoBehaviour
         state = State.Choosing;
         body.gameObject.SetActive(false);
         int count = Mathf.Min(choices.Length, topics.Length + 1);
-        for (int i = 0; i < choices.Length; i++) choices[i].gameObject.SetActive(i < count);
+        for (int i = 0; i < choices.Length; i++) Row(i).SetActive(i < count);
         choice = Mathf.Clamp(choice, 0, count - 1);
         moveCooldown = 0.2f;
         PaintChoices(count);
@@ -153,18 +167,57 @@ public class DialoguePanel : MonoBehaviour
 
     private void PaintChoices(int count)
     {
+        MenuTheme t = theme != null ? theme : MenuTheme.Default;
         for (int i = 0; i < count; i++)
         {
             string label = i < topics.Length ? topics[i].label : "Bye";
             bool on = i == choice;
-            choices[i].text = on ? $"> {label}" : $"   {label}";
-            choices[i].color = on ? choiceSelected : choiceColor;
+            Image strip = i < choiceStrips.Length ? choiceStrips[i] : null;
+            if (strip != null)
+            {
+                choices[i].text = label;
+                choices[i].color = on ? t.focusText : choiceColor;
+                strip.enabled = on;
+                strip.color = t.focusStrip;
+                Image cursor = i < choiceCursors.Length ? choiceCursors[i] : null;
+                if (cursor != null) { cursor.enabled = on; cursor.color = t.cursorOnPaper; }
+            }
+            else
+            {
+                choices[i].text = on ? $"> {label}" : $"   {label}";
+                choices[i].color = on ? choiceSelected : choiceColor;
+            }
         }
     }
 
+    private GameObject Row(int i) => i < choiceRows.Length && choiceRows[i] != null ? choiceRows[i] : choices[i].gameObject;
+
     private void SetChoicesVisible(bool on)
     {
-        foreach (TMP_Text c in choices) if (c != null) c.gameObject.SetActive(on);
+        for (int i = 0; i < choices.Length; i++) if (choices[i] != null) Row(i).SetActive(on);
+    }
+
+    // One key cap per player (P1 first), right-aligned against the arrow: their Interact key and colour dot.
+    private void LayoutKeyCaps()
+    {
+        nextKeys.text = "";
+        PlayerInputReader[] byIndex = new PlayerInputReader[keyCaps.Length];
+        foreach (PlayerInputReader r in readers)
+            if (r != null && r.PlayerIndex >= 0 && r.PlayerIndex < byIndex.Length) byIndex[r.PlayerIndex] = r;
+        float x = -30f; // just left of the arrow
+        for (int i = keyCaps.Length - 1; i >= 0; i--)
+        {
+            bool on = byIndex[i] != null && keyCaps[i] != null;
+            if (keyCaps[i] != null) keyCaps[i].gameObject.SetActive(on);
+            if (!on) continue;
+            string key = byIndex[i].InteractDisplayName;
+            keyCapTexts[i].text = key;
+            float w = Mathf.Max(44f, keyCapTexts[i].GetPreferredValues(key).x + 26f);
+            keyCaps[i].sizeDelta = new Vector2(w, keyCaps[i].sizeDelta.y);
+            keyCaps[i].anchoredPosition = new Vector2(x, 0f);
+            if (i < keyCapDots.Length && keyCapDots[i] != null && i < playerColors.Length) keyCapDots[i].color = playerColors[i];
+            x -= w + 8f;
+        }
     }
 
     private void End()
@@ -229,6 +282,16 @@ public class DialoguePanel : MonoBehaviour
     {
         group = canvasGroup; portrait = face; speakerName = nameText; nameRibbon = ribbon; body = bodyText; next = nextArrow;
         nextKeys = keys; choices = choiceTexts;
+    }
+
+    public void EditorSetupFocus(MenuTheme menuTheme, GameObject[] rows, Image[] strips, Image[] cursors)
+    {
+        theme = menuTheme; choiceRows = rows; choiceStrips = strips; choiceCursors = cursors;
+    }
+
+    public void EditorSetupKeyCaps(RectTransform[] caps, TMP_Text[] texts, Image[] dots)
+    {
+        keyCaps = caps; keyCapTexts = texts; keyCapDots = dots;
     }
 #endif
 }
