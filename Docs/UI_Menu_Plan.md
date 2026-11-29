@@ -1,7 +1,8 @@
 # UI & Menu Plan — The Little Laws
 
-How the game's menus are organised and how they share one visual identity. The Journal and its Quests spread are
-built and approved; everything else here is planned, not built yet.
+How the game's menus and HUD are organised and how they share one visual identity. **Last updated: Nov 29.**
+Built and committed: Journal (Notes, Quests), Pause, Settings, Title screen, Map, the in-game HUD. Still to restyle:
+Inventory and the screens in section 5, which weren't part of the first plan.
 
 ## 1. Menu structure
 
@@ -10,13 +11,14 @@ built and approved; everything else here is planned, not built yet.
 | **Journal** | Wren's field journal | Physical open book: cover, two pages, rings, title ribbon, side tabs | Built |
 | ↳ Notes | Physics concepts, discoveries, sketches, ability explanations, Wren's notes (one entry per room) | Book spread | Built |
 | ↳ Quests | Current goal, story checklist, optional goals, where we are, region progress, Wren's tip | Book spread | Built |
-| ↳ Profile / Achievements | Milestones, accomplishments, things earned or unlocked (only if needed) | Book spread | Later, if needed |
+| ↳ Profile / Achievements | Milestones, accomplishments, things earned or unlocked | Book spread | **Dropped** (Nov 29) |
 | **Map** | The region map (Keeper's map) | Standalone map screen, **not** in the book: painted map + side card (concept A) | Built |
-| **Settings** | Sound, Display, Controls, Game (Wren's tips) | Standalone panel: **sidebar of four categories + content pane** | Designing |
-| **Inventory** | Items carried (Motion Shards, machine parts, key items) | Standalone interface, if kept | Planned (old panel works meanwhile) |
-| **Pause** | Resume, restart room, journal, map, settings, return to village, quit | **Compact centred panel in grouped tiers** (see below) | Designing |
+| **Settings** | Sound, Display, Controls, Game (Wren's tips) | Standalone panel: **sidebar of four categories + content pane** | Built (`9c1ac8e`; title screen `5fba093`) |
+| **Inventory** | Items carried (Motion Shards, machine parts, key items) | Standalone interface | Planned, **last and first to cut** (old panel works) |
+| **Pause** | Resume, restart room, journal, map, settings, return to village, quit | **Compact centred panel in grouped tiers** (see below) | Built (`9c1ac8e`) |
+| **Game HUD** | Minimap, quest tracker, menu icons, ability medallions | Floating overlay, no paper (see section 2) | Built (`ea994e1`) |
 
-Progress statistics live in Quests (region progress), or in a Profile / Achievements spread if one is added later.
+Progress statistics live in Quests (region progress).
 
 ### Final layout decisions (agreed after low-fidelity wireframes)
 - **Pause: grouped tiers in a compact centred panel.** From the top: region, room and one line of the current goal;
@@ -33,10 +35,18 @@ Progress statistics live in Quests (region progress), or in a Profile / Achievem
 - **One focus state everywhere:** a slightly pressed-in paper strip behind the focused row or button, accent-coloured text, and a
   small chevron cursor. It never relies on colour alone.
 
-**How you get there:** the HUD menu bar (top right) has one tile per interface. Esc / Start opens Pause, and Journal
+**How you get there:** the HUD menu bar (top right) has one icon per interface. Esc / Start opens Pause, and Journal
 stones open the Journal on Notes.
 
 ## 2. One identity, different layouts
+
+**Two families (agreed Nov 29):**
+- **Paper** for screens you stop and read or choose in (they pause the game): Journal, Map, Pause, Settings,
+  Inventory, and the full-screen story screens in section 5. Everything below in this section applies to them.
+- **Floating overlay** for what stays on screen while you play: no paper cards; cream Jersey 10 text with a soft dark
+  shadow (`Jersey10 SDF - HUD Shadow.mat`), gold accents (diamond, ring), soft dark fades, round medallions, white key
+  caps (`Hud_KeyCap`). Art: `HudArt` (Art/UI/Hud). Built by `ModernHudBuilder`; `UIPrefabBuilder.ModernHud = false`
+  brings back the old paper cards.
 
 Every interface uses the same **materials, palette, type, components and behaviour**, but its **container and layout**
 suit its job. The Journal is a book because you read it. The Map is a map because you look at it. Settings is a clear
@@ -104,7 +114,29 @@ panel because you change things in it. None of them copies the book's binding, p
 - No interface stores progress of its own. They all read the save, `RegionMapData`, `QuestItem`, `VillageFund` and story events.
 
 ## 4. Order and open decisions
-- **Order:** Settings and Pause, then Map, then Profile / Achievements (if needed), then Inventory.
+- **Done:** Journal, Quests, Pause, Settings, Title, Map, Game HUD.
+- **Decided (Nov 29):** Profile / Achievements is dropped. Inventory stays a separate screen, restyled last, and is
+  the first thing cut if time runs out. The Dec 1 schedule comes first: playthrough (Nov 29), Windows build and
+  controller test (Nov 30). Restyles fit around it.
 - **Open: journal tabs.** The book also has Items, Map and Settings tabs as shortcuts that close it and open those
-  screens. Keep them, or leave only the book's own sections?
-- **Open: Inventory.** With few items, it could fold into Quests or a Profile / Achievements spread.
+  screens. Recommendation: keep them (they work and cost nothing).
+
+## 5. Screens outside the first plan (to restyle)
+
+These were built before the identity above and never planned for a restyle. Each joins one of the two families.
+The direction below is a proposal and still needs approval before any code is written.
+
+| Screen | Now | Family | Proposed restyle |
+|---|---|---|---|
+| **Interact prompts, world labels** (`Label` prefab: mass labels, plate readouts, signs, float hint) | Dark rounded Unity panel, plain text | Overlay | Dark pixel plate with a gold edge, cream shadowed text, white key caps for keys (the HUD's `Hud_KeyCap`); plate readout turns moss green when pressed |
+| **Room title** (`RoomTitleBanner`) | Humble curved ribbon | Overlay | Large cream title with a gold flourish line and diamond, the region name small under it, on a soft fade (no ribbon) |
+| **Room solved** (`SolvedBanner`) | Journal ribbon + paper card | Overlay | The same title style as above with "Solved!" in gold, the takeaway and shard line under it; gold flash kept |
+| **Story toasts** (`StoryToasts`) | Paper note sliding in | Overlay | Dark fade strip with a gold diamond, sliding in from the right under the menu icons |
+| **Dialogue box** (`DialogueUIBuilder`) | Humble parchment sheets, portrait, ribbon name | Paper | Light pass: moss accent and the shared focus state on topic choices, key caps on the "next" prompt |
+| **Village Fund ledger** (`FundUIBuilder`) | Kit page (`UI_Page`), button rows | Paper | Framed paper panel with a ribbon header (like Settings); one holder per project with its icon, price in shards and a moss "Funded" stamp |
+| **Engine assembly** (`EngineAssemblyBuilder`) | Kit page with the blueprint | Paper | Keep the blueprint; flourish frame and ribbon, tray as pack slots, controls as key caps |
+| **Scene transition** (`SceneTransition`) | Black card, glow title, ink flourish | (its own) | Light pass: blackletter title, gold flourish, progress line as small icons + numbers |
+| **End-of-region cards** (`RegionFinale`), **Credits** (`CreditsRoll`) | Text cards over night, built in code | Paper | Paper cards with a ribbon title over the night sky, blackletter headings, Wren's words in Caveat |
+
+**Suggested order** (most seen first, cheapest first): prompts and labels → room title, solved, toasts → dialogue
+pass → Village Fund → transition, finale cards, credits → engine assembly → Inventory.

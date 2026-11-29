@@ -19,9 +19,12 @@ public class ScreenLabel : MonoBehaviour
     [SerializeField] private Image background;
     [Tooltip("Space between the text and the panel edge, in 1080p pixels.")]
     [SerializeField] private Vector2 padding = new Vector2(14f, 6f);
+    [Tooltip("Multiplies every label's requested text size (a pixel font may need a little more than the sizes callers ask for).")]
+    [SerializeField, Min(0.1f)] private float fontScale = 1f;
 
     public TMP_Text Text => text;
     public Image Background => background;
+    public float FontScale => fontScale;
 
     /// <summary>Where the label should appear, in world coordinates.</summary>
     public Vector3 WorldPosition { get; set; }
@@ -82,6 +85,6 @@ public class ScreenLabel : MonoBehaviour
     }
 
 #if UNITY_EDITOR
-    public void EditorSetup(TMP_Text label, Image panel) => Init(label, panel);
+    public void EditorSetup(TMP_Text label, Image panel, float textScale = 1f) { Init(label, panel); fontScale = textScale; }
 #endif
 }

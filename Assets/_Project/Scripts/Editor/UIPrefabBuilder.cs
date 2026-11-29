@@ -50,21 +50,36 @@ public static class UIPrefabBuilder
         return BuildCanvas(rounded, labelPrefab);
     }
 
+    // Overlay style (ModernHud): HudArt's dark plate with a thin gold edge (2 screen px per art px), Jersey 10 with the
+    // HUD's soft shadow, text a little larger (Font Scale) since the pixel font reads smaller than the default one.
+    // Old style: Unity's rounded panel, dark and see-through, the default TMP font.
+    private const float LabelFontScale = 1.15f;
+
     private static ScreenLabel BuildLabel(Sprite rounded)
     {
         GameObject root = new GameObject("Label", typeof(RectTransform), typeof(CanvasGroup));
         Image panel = root.AddComponent<Image>();
-        panel.sprite = rounded;
+        if (ModernHud) HudArt.Ensure();
+        Sprite plate = ModernHud ? HudArt.Get("Hud_Plate") : null;
+        panel.sprite = plate != null ? plate : rounded;
         panel.type = Image.Type.Sliced;
-        panel.color = WorldText.PanelColor;
+        panel.color = plate != null ? Color.white : WorldText.PanelColor;
+        if (plate != null) panel.pixelsPerUnitMultiplier = 1.5f;
         panel.raycastTarget = false;
         ((RectTransform)root.transform).sizeDelta = new Vector2(160f, 44f);
 
         TextMeshProUGUI text = NewText(root.transform, "Text", 26f, TextAlignmentOptions.Center, FontStyles.Normal);
         text.text = "Label";
+        TMP_FontAsset jersey = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(JerseyFont);
+        Material shadow = ModernHud ? ModernHudBuilder.ShadowMaterial() : null;
+        if (plate != null && jersey != null)
+        {
+            text.font = jersey;
+            if (shadow != null) text.fontSharedMaterial = shadow;
+        }
 
         ScreenLabel label = root.AddComponent<ScreenLabel>();
-        label.EditorSetup(text, panel);
+        label.EditorSetup(text, panel, plate != null && jersey != null ? LabelFontScale : 1f);
 
         GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, LabelPath);
         Object.DestroyImmediate(root);
@@ -116,7 +131,12 @@ public static class UIPrefabBuilder
         ui.EditorSetupFund(fund);
         ui.EditorSetupEngineAssembly(assembly);
         ui.EditorSetupDialogue(dialogue);
-        ui.EditorSetupPrompts(KitSprite("UI_Button"), KitSprite("UI_Dot")); // interact prompts: key-cap + player dot
+        if (ModernHud)
+        {
+            ui.EditorSetupPrompts(HudArt.Get("Hud_KeyCap"), KitSprite("UI_Dot")); // interact prompts: the HUD's white key cap + player dot
+            ui.EditorSetupOverlay(new Color32(42, 30, 24, 255), ModernHudBuilder.ShadowMaterial()); // dark key text, shadowed verb
+        }
+        else ui.EditorSetupPrompts(KitSprite("UI_Button"), KitSprite("UI_Dot")); // interact prompts: wooden key-cap + player dot
         ui.EditorSetupPaper(KitSprite("UI_Card"), AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(JerseyFont)); // speech & notice boards
 
         GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, CanvasPath);

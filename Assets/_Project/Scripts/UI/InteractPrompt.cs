@@ -48,12 +48,14 @@ public static class InteractPrompts
 }
 
 /// <summary>
-/// A small interact prompt above an interactable: a wooden key-cap per player aiming at it (the key in paper colour,
-/// with a dot in the player's colour: P1 orange, P2 teal) and the verb in light text with a thin ink outline.
+/// A small interact prompt above an interactable: a key-cap per player aiming at it (the HUD's white key cap with dark
+/// text, or the older wooden one with paper text; a dot in the player's colour: P1 orange, P2 teal) and the verb in
+/// light text with the HUD's soft shadow (or a thin ink outline when UIRoot has no overlay text material).
 /// No background panel, so it covers as little of the room as possible. It pops in, bobs by a pixel, fades out when
 /// nobody aims at it any more, and then removes itself. Lives in the UI_Canvas label container, so it fades
 /// while the journal is open.
-/// Created by InteractPrompts; its look comes from UIRoot (Prompt Key sprite, Prompt Dot sprite, Paper Font).
+/// Created by InteractPrompts; its look comes from UIRoot (Prompt Key sprite and text colour, Prompt Dot sprite, Paper Font,
+/// Overlay Text Material).
 /// </summary>
 [DefaultExecutionOrder(1000)] // after PlayerInteractor and the room camera, like ScreenLabel
 public class InteractPrompt : MonoBehaviour
@@ -118,7 +120,7 @@ public class InteractPrompt : MonoBehaviour
             d.color = PlayerColors[i];
             d.raycastTarget = false;
 
-            keys[i] = NewText(caps[i], "Key", ui.PaperFont, KeyFont, Paper, TextAlignmentOptions.Center);
+            keys[i] = NewText(caps[i], "Key", ui.PaperFont, KeyFont, ui.PromptKeyTextColor, TextAlignmentOptions.Center);
             RectTransform kr = keys[i].rectTransform;
             kr.anchorMin = Vector2.zero; kr.anchorMax = Vector2.one;
             kr.offsetMin = new Vector2(0f, 3f); kr.offsetMax = Vector2.zero; // sit on the cap, above its darker bottom edge
@@ -126,8 +128,12 @@ public class InteractPrompt : MonoBehaviour
 
         verb = NewText(body, "Verb", ui.PaperFont, VerbFont, Paper, TextAlignmentOptions.Left);
         verb.rectTransform.pivot = new Vector2(0f, 0.5f);
-        verb.outlineWidth = 0.22f;   // a thin ink outline keeps it readable on any background without a panel
-        verb.outlineColor = Outline;
+        if (ui.OverlayTextMaterial != null) verb.fontSharedMaterial = ui.OverlayTextMaterial; // the HUD's soft shadow
+        else
+        {
+            verb.outlineWidth = 0.22f;   // a thin ink outline keeps it readable on any background without a panel
+            verb.outlineColor = Outline;
+        }
     }
 
     private void LateUpdate()

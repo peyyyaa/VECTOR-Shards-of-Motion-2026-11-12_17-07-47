@@ -12,7 +12,8 @@ using UnityEngine;
 ///   Hud_Pin          - the cyan "you are here" drop on the minimap;  Hud_MapDot - a small dot (other places, tinted);
 ///   Hud_Medallion    - the dark round ability medallion;  Hud_MedallionRing - the ring around it (radial fill, tinted);
 ///   Hud_Burst        - P1's sunburst (Kinetic Burst);  Hud_Swirl - P2's swirl (Wind Tether);
-///   Hud_KeyCap       - a white key cap, 9-sliced, under the key name.
+///   Hud_KeyCap       - a white key cap, 9-sliced, under the key name (also the interact prompts' keys);
+///   Hud_Plate        - the world labels' plate (Label prefab): dark, see-through, a thin gold edge, 9-sliced.
 /// Everything except the icons is shown at 3x (1 art px = 3 canvas px at 1080p).
 /// Re-run with Tools > Shards of Motion > UI Kit > 4. Build HUD Art (the HUD builder draws missing pieces itself).
 /// </summary>
@@ -56,6 +57,7 @@ public static class HudArt
         Make("Hud_Burst", Burst, Ppu3);
         Make("Hud_Swirl", Swirl, Ppu3);
         Make("Hud_KeyCap", KeyCap, Ppu3, new Vector4(3, 3, 3, 3));
+        Make("Hud_Plate", Plate, Ppu3, new Vector4(4, 4, 4, 4));
     }
 
     // ------------------------------------------------------------------ menu icons (16 x 16, strokes in 1..14, outline added)
@@ -262,6 +264,27 @@ public static class HudArt
             {
                 if ((x == 0 || x == 9) && (y == 0 || y == 9)) continue;
                 p[x, y] = y >= 8 ? Hex("b9b2a6") : Hex("fbf8f1");
+            }
+        return p;
+    }
+
+    // 12 x 12, 9-sliced (4 px borders): a dark see-through fill, a soft dark rim, a thin gold edge, rounded corners.
+    private static Color32[,] Plate()
+    {
+        Color32[,] p = New(12, 12);
+        Color32 fill = Hex("1a1520", 196), rim = Hex("0e0b12", 220), edge = Hex("a8853a", 230), edgeL = Hex("d8b864", 235);
+        for (int y = 0; y < 12; y++)
+            for (int x = 0; x < 12; x++)
+            {
+                bool outer = x == 0 || y == 0 || x == 11 || y == 11;
+                bool corner = (x == 0 || x == 11) && (y == 0 || y == 11);
+                bool inner = x == 1 || y == 1 || x == 10 || y == 10;
+                bool innerCorner = (x == 1 || x == 10) && (y == 1 || y == 10);
+                if (corner) continue;
+                if (outer) p[x, y] = rim;
+                else if (innerCorner) p[x, y] = rim;
+                else if (inner) p[x, y] = y == 1 ? edgeL : edge; // a touch lighter along the top
+                else p[x, y] = fill;
             }
         return p;
     }

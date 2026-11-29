@@ -38,7 +38,7 @@ public static class WorldText
         }
 
         if (font != null) label.Text.font = font;
-        label.Text.fontSize = fontSizePx;
+        label.Text.fontSize = fontSizePx * label.FontScale;
         label.Text.color = color;
         label.WidthUnits = widthUnits;
         return label;
@@ -52,8 +52,12 @@ public static class WorldText
     {
         UIRoot ui = UIRoot.Instance;
         ScreenLabel label = Create(objectName, ui != null ? ui.PaperFont : null, fontSizePx, new Color32(74, 47, 28, 255), widthUnits);
+        if (label != null && label.Text.font != null)
+            label.Text.fontSharedMaterial = label.Text.font.material; // plain ink on paper (no overlay shadow)
+        if (label != null) label.Text.fontSize = fontSizePx; // paper keeps its exact size (Font Scale is for the overlay labels)
         if (label != null && ui != null && ui.PaperSprite != null && label.Background != null)
         {
+            label.Background.pixelsPerUnitMultiplier = 1f;
             label.Background.sprite = ui.PaperSprite;
             label.Background.type = UnityEngine.UI.Image.Type.Tiled;
             label.Background.color = Color.white;

@@ -8,7 +8,8 @@ using UnityEngine;
 /// - Map: the region map screen (opened from the lab's wall map and the pause menu).
 /// - Fund: the Village Fund ledger (opened by talking to Bram).
 /// - EngineAssembly: the two-player Momentum Engine assembly screen (Room 8).
-/// - Prompt sprites: the key-cap and player dot used by interact prompts (InteractPrompt).
+/// - Prompt sprites: the key-cap and player dot used by interact prompts (InteractPrompt), and the key's text colour.
+/// - Overlay text material: the HUD's font material with a soft dark shadow (prompt verbs); empty = a thin outline.
 /// While the journal is open, the world labels (prompts, mass labels) fade out so they don't poke out around it.
 ///
 /// One per scene. Created by Tools > Shards of Motion > Create UI Prefabs (Add To Scene).
@@ -26,6 +27,10 @@ public class UIRoot : MonoBehaviour
     [Header("Interact prompts")]
     [SerializeField] private Sprite promptKeySprite;
     [SerializeField] private Sprite promptDotSprite;
+    [Tooltip("Colour of the key name on the key cap (dark on the white HUD key cap, paper on the old wooden one).")]
+    [SerializeField] private Color promptKeyTextColor = new Color32(255, 251, 240, 255);
+    [Tooltip("Font material for overlay text (the HUD's shadowed Jersey 10). Empty = the font's own material with a thin outline.")]
+    [SerializeField] private Material overlayTextMaterial;
     [Header("Paper style (speech, notice boards)")]
     [SerializeField] private Sprite paperSprite;
     [SerializeField] private TMPro.TMP_FontAsset paperFont;
@@ -46,6 +51,8 @@ public class UIRoot : MonoBehaviour
     public DialoguePanel Dialogue => dialogue;
     public Sprite PromptKeySprite => promptKeySprite;
     public Sprite PromptDotSprite => promptDotSprite;
+    public Color PromptKeyTextColor => promptKeyTextColor;
+    public Material OverlayTextMaterial => overlayTextMaterial;
     public Sprite PaperSprite => paperSprite;
     public TMPro.TMP_FontAsset PaperFont => paperFont;
 
@@ -90,6 +97,8 @@ public class UIRoot : MonoBehaviour
     public void EditorSetupDialogue(DialoguePanel panel) => dialogue = panel;
 
     public void EditorSetupPrompts(Sprite key, Sprite dot) { promptKeySprite = key; promptDotSprite = dot; }
+
+    public void EditorSetupOverlay(Color keyText, Material textMaterial) { promptKeyTextColor = keyText; overlayTextMaterial = textMaterial; }
 
     public void EditorSetup(RectTransform container, ScreenLabel prefab, JournalPanel journalPanel)
     {

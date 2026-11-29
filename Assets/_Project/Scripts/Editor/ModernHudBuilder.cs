@@ -214,7 +214,7 @@ public static class ModernHudBuilder
     }
 
     // Jersey 10's material with a soft dark underlay (drop shadow), saved once as a material preset next to the HUD art.
-    private static Material ShadowMaterial()
+    public static Material ShadowMaterial()
     {
         TMP_FontAsset font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
         if (font == null || font.material == null) return null;
