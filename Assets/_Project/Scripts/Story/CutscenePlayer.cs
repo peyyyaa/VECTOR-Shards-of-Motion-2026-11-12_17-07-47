@@ -42,6 +42,7 @@ public class CutscenePlayer : MonoBehaviour
     private readonly List<Behaviour> paused = new List<Behaviour>(); // mood scripts that would fight the cutscene's light
     private readonly Dictionary<Transform, (Vector3 position, bool flipX)> moved = new Dictionary<Transform, (Vector3, bool)>();
     private CanvasGroup black;
+    private Image flash;
     private RectTransform barTop, barBottom, captionRoot;
     private CanvasGroup skipGroup;
     private Image skipRing;
@@ -131,6 +132,7 @@ public class CutscenePlayer : MonoBehaviour
             case Cutscene.StepType.Place: Place(s.target, At(s), s.flag); break;
             case Cutscene.StepType.Homecoming: yield return Homecoming(s.target, s.count); break;
             case Cutscene.StepType.HomecomingDone: Npc(s.target)?.FinishHomecoming(); break;
+            case Cutscene.StepType.Flash: yield return Flash(s.color, s.value, s.duration); break;
         }
     }
 
@@ -349,7 +351,22 @@ public class CutscenePlayer : MonoBehaviour
         if (remove) { lights.Remove(name); spawned.Remove(l.light.gameObject); Destroy(l.light.gameObject); }
     }
 
-    // Small motes drifting up and sideways from around a point, fading out.
+    // Up fast (a third of the time), down slowly.
+    private IEnumerator Flash(Color color, float peak, float seconds)
+    {
+        float up = seconds / 3f;
+        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime)
+        {
+            float a = t < up ? t / up : 1f - (t - up) / (seconds - up);
+            Color c = color;
+            c.a = Mathf.Clamp01(a) * Mathf.Clamp01(peak);
+            flash.color = c;
+            yield return null;
+        }
+        flash.color = Color.clear;
+    }
+
+    // Small motes drifting up and sideways from around a point (or rising straight up, like pollen), fading out.
     private IEnumerator Sparks(Cutscene.Step s)
     {
         int n = Mathf.Max(1, s.count);
@@ -362,9 +379,12 @@ public class CutscenePlayer : MonoBehaviour
             m.sprite = MoteSprite();
             m.sortingLayerName = "Background";
             m.sortingOrder = 101;
-            m.transform.position = origin + (Vector3)(UnityEngine.Random.insideUnitCircle * 0.8f);
+            bool rise = !s.flag;
+            m.transform.position = origin + (rise ? new Vector3(UnityEngine.Random.Range(-4f, 4f), UnityEngine.Random.Range(-0.5f, 0.5f), 0f)
+                                                  : (Vector3)(UnityEngine.Random.insideUnitCircle * 0.8f));
             m.color = s.color;
-            vel[i] = new Vector3(UnityEngine.Random.Range(-1.2f, -0.2f), UnityEngine.Random.Range(0.1f, 0.7f), 0f);
+            vel[i] = rise ? new Vector3(UnityEngine.Random.Range(-0.25f, 0.25f), UnityEngine.Random.Range(0.6f, 1.5f), 0f)
+                          : new Vector3(UnityEngine.Random.Range(-1.2f, -0.2f), UnityEngine.Random.Range(0.1f, 0.7f), 0f);
             motes[i] = m;
             spawned.Add(m.gameObject);
         }
@@ -495,7 +515,10 @@ public class CutscenePlayer : MonoBehaviour
         if (!string.IsNullOrEmpty(scene.seenEvent)) SaveSystem.MarkEvent(scene.seenEvent);
         current = null;
 
-        // Fade the black and bars away, then go.
+        // What follows starts now (e.g. the end-of-region cards fade in over the last shot); the black and bars fade away.
+        Action done = onDone;
+        onDone = null;
+        done?.Invoke();
         StartCoroutine(Outro());
     }
 
@@ -507,13 +530,12 @@ public class CutscenePlayer : MonoBehaviour
         {
             float k = t / 0.5f;
             black.alpha = Mathf.Lerp(fromBlack, 0f, k);
+            flash.color = Color.clear;
             SetBars(Mathf.Lerp(fromBars, 0f, k));
             skipGroup.alpha = 0f;
             yield return null;
         }
-        Action done = onDone;
         Destroy(gameObject);
-        done?.Invoke();
     }
 
     private void OnDestroy()
@@ -542,6 +564,10 @@ public class CutscenePlayer : MonoBehaviour
         blackImg.raycastTarget = false;
         black = blackImg.gameObject.AddComponent<CanvasGroup>();
         black.alpha = 0f;
+        flash = NewRect(cover.transform, "Flash").gameObject.AddComponent<Image>();
+        Stretch(flash.rectTransform);
+        flash.color = Color.clear;
+        flash.raycastTarget = false;
         captionRoot = NewRect(cover.transform, "Captions");
         Stretch(captionRoot);
 

@@ -18,6 +18,8 @@ using UnityEngine.SceneManagement;
 ///     and the scene, so the next Village play (from the lab) shows it.
 ///   Cutscenes > Build Heart Wakes (Region 1): "The Heart Wakes", played when the Heart Engine reaches 100 in Room 8
 ///     part 2 (after its own flash and banner). Adds a Cutscene_HeartWakes trigger.
+///   Cutscenes > Build Great Shard (Region 1): "The Great Shard", played when the shard is freed in Room 8 part 3, before
+///     the end-of-region cards. Set on the scene's GreatShard (Freed Cutscene).
 ///   Dev > Cutscenes > Play Selected Cutscene (Play mode): plays the Cutscene asset selected in the Project window now,
 ///     whatever the save says (to review staging without replaying the puzzle).
 /// </summary>
@@ -131,6 +133,59 @@ public static class CutsceneTool
         // Back to the players.
         Step(Cutscene.StepType.CameraHome, 2.2f),
         Step(Cutscene.StepType.Letterbox, 0.7f, flag: false),
+    };
+
+    private const string GreatShardPath = Folder + "/GreatShard.asset";
+
+    [MenuItem("Tools/Shards of Motion/Cutscenes/Build Great Shard (Region 1)")]
+    public static void BuildGreatShard()
+    {
+        Scene scene = SceneManager.GetActiveScene();
+        GreatShard shard = Object.FindFirstObjectByType<GreatShard>(FindObjectsInactive.Include);
+        if (scene.name != "Region1_ShatteredGrounds" || shard == null)
+        {
+            Debug.LogError("Cutscenes: open the Region1_ShatteredGrounds scene first (the Great Shard is in Room 8 part 3). Nothing was changed.");
+            return;
+        }
+        Cutscene c = LoadOrCreate(GreatShardPath);
+        c.seenEvent = "cutscene_great_shard";
+        c.steps = GreatShardSteps();
+        EditorUtility.SetDirty(c);
+        AssetDatabase.SaveAssets();
+
+        Undo.RecordObject(shard, "Set the Great Shard's cutscene");
+        shard.EditorSetupCutscene(c);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(shard); // the shard sits in the R1_Room10 prefab: kept as a scene override
+        EditorSceneManager.MarkSceneDirty(scene);
+        Selection.activeObject = c;
+        Debug.Log("Cutscenes: The Great Shard is built (" + GreatShardPath + ") and set on the scene's Great Shard. Save the scene (Ctrl+S). " +
+                  "To review it: Play From Room > Room 8 part 3, select the asset, Dev > Cutscenes > Play Selected Cutscene (Play mode).");
+    }
+
+    // "The Great Shard" (Docs/Cutscene_Outline.md, scene 6): close on the rising shard as its light swells and shards rise
+    // like pollen; a white flash cuts to the whole chamber, the two of them in the light; the light settles and the
+    // end-of-region cards' night falls over it.
+    private static List<Cutscene.Step> GreatShardSteps() => new List<Cutscene.Step>
+    {
+        Step(Cutscene.StepType.Letterbox, 0.5f, flag: true, wait: false),
+        Step(Cutscene.StepType.Camera, 0f, point: new Vector2(0f, 0.8f), value: 2f, anchor: "Great_Shard"),
+        Step(Cutscene.StepType.Light, 0.8f, target: "Heal", point: Vector2.zero, value: 3f, count: 7, color: new Color(0.82f, 0.98f, 1f), anchor: "Great_Shard", wait: false),
+        Step(Cutscene.StepType.Shake, 1.6f, value: 0.05f, wait: false),
+        Step(Cutscene.StepType.Sparks, 5f, point: new Vector2(0f, -2.2f), count: 26, color: Cyan, flag: false, anchor: "Great_Shard", wait: false),
+        Step(Cutscene.StepType.Caption, 3f, text: "The Great Shard is free.", flag: false),
+
+        // A white flash; at its peak, cut to the whole chamber.
+        Step(Cutscene.StepType.Flash, 1.4f, value: 0.9f, color: Color.white, wait: false),
+        Step(Cutscene.StepType.Wait, 0.45f),
+        Step(Cutscene.StepType.CameraHome, 0f),
+        Step(Cutscene.StepType.Sparks, 4.5f, point: new Vector2(0f, -3.2f), count: 34, color: Cyan, flag: false, anchor: "Great_Shard", wait: false),
+        Step(Cutscene.StepType.Wait, 1.0f),
+        Step(Cutscene.StepType.Caption, 3.2f, text: "Its light reaches all the way to Alderbrook.", flag: false),
+
+        // The light settles before the night of the end-of-region cards falls.
+        Step(Cutscene.StepType.Light, 1.2f, target: "Heal", point: Vector2.zero, value: 0f, count: 7, color: new Color(0.82f, 0.98f, 1f), anchor: "Great_Shard", wait: false),
+        Step(Cutscene.StepType.ClearCaptions, 0.8f),
+        Step(Cutscene.StepType.Wait, 0.5f),
     };
 
     [MenuItem("Tools/Shards of Motion/Dev/Cutscenes/Play Selected Cutscene (Play mode)")]

@@ -19,7 +19,9 @@ using UnityEngine;
 ///   Light         - a soft 2D light called Target at Point (from the room's centre): Color, radius Count (units),
 ///                   brightening to Value over Duration. Made the first time a step names it.
 ///   Flicker       - the light called Target sputters for Duration, then goes out (Flag on: removed).
-///   Sparks        - Count small motes of Color drifting up from around Point for Duration, then fading.
+///   Sparks        - Count small motes of Color from around Point for Duration, then fading. Flag on: drifting up and
+///                   away to the side (sparks); Flag off: rising straight up from a wide area (like pollen).
+///   Flash         - a full-screen flash of Color, up to Value (0..1) and back down, over Duration.
 ///   Dim           - the scene's Global Light 2D to Value x its normal brightness, tinted Color, over Duration
 ///                   (Value 1 + white = back to normal).
 ///   Face          - turn the character called Target to face right (Flag on) or left (Flag off).
@@ -41,7 +43,7 @@ public class Cutscene : ScriptableObject
     public enum StepType
     {
         Wait, FadeToBlack, FadeFromBlack, Caption, ClearCaptions, Letterbox, Camera, CameraHome, Shake,
-        Light, Flicker, Sparks, Dim, Face, Say, Talk, Place, Homecoming, HomecomingDone,
+        Light, Flicker, Sparks, Dim, Face, Say, Talk, Place, Homecoming, HomecomingDone, Flash,
     }
 
     [Serializable]
@@ -64,7 +66,7 @@ public class Cutscene : ScriptableObject
         [Tooltip("Light: radius in units. Sparks: how many. Homecoming: how many lines (0 = all).")]
         public int count = 0;
         public Color color = Color.white;
-        [Tooltip("Letterbox: in. Face: face right. Flicker: remove the light afterwards. Caption: in the middle (off: a subtitle).")]
+        [Tooltip("Letterbox: in. Face: face right. Flicker: remove the light afterwards. Caption: in the middle (off: a subtitle). Sparks: drift (off: rise).")]
         public bool flag = true;
     }
 

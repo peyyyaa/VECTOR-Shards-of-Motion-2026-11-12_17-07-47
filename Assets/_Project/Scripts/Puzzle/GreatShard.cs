@@ -8,6 +8,8 @@ using UnityEngine.Rendering.Universal;
 /// When freed: time slows for a moment, the shard flares and rises, the region is saved as complete (event
 /// "region1_complete", the region's last room as solved), then the end-of-region sequence plays (RegionFinale: a card
 /// for every room and what it taught, Wren's words) and the game returns to the village.
+/// With a Freed Cutscene set, that scene plays first (a second after the flash) and the end-of-region sequence starts as it
+/// ends (or is skipped).
 /// It bobs and glows meanwhile. Setup: a trigger Collider2D on the Interactable layer, a SpriteRenderer, a Light2D.
 /// </summary>
 [RequireComponent(typeof(Collider2D))]
@@ -30,6 +32,10 @@ public class GreatShard : MonoBehaviour, IInteractable
     [Tooltip("One line per room (same order as the map's rooms): what it taught.")]
     [SerializeField, TextArea] private string[] lessons = new string[0];
     [SerializeField, TextArea] private string closing = "";
+    [Tooltip("Optional: a cutscene played once the shard is freed, before the end-of-region sequence.")]
+    [SerializeField] private Cutscene freedCutscene;
+    [Tooltip("Seconds after the flash before the cutscene starts.")]
+    [SerializeField, Min(0f)] private float cutsceneAfter = 1f;
 
     private Vector3 home;
     private bool freed;
@@ -102,12 +108,21 @@ public class GreatShard : MonoBehaviour, IInteractable
 
         freedTimer += Time.unscaledDeltaTime;
         if (Time.timeScale < 1f && freedTimer > 1.2f && !MenuFreeze.Active) Time.timeScale = 1f;
-        if (freedTimer >= leaveAfter && freedTimer - Time.unscaledDeltaTime < leaveAfter)
+        bool viaCutscene = freedCutscene != null;
+        float at = viaCutscene ? cutsceneAfter : leaveAfter;
+        if (freedTimer >= at && freedTimer - Time.unscaledDeltaTime < at)
         {
-            Time.timeScale = 1f;
-            if (map != null && lessons.Length > 0) RegionFinale.Play(map, lessons, closing);
-            else GameFlow.ToVillage(GameFlow.VillageLabScreen); // home to Wren's lab (the homecoming)
+            if (label != null) { Destroy(label.gameObject); label = null; } // the cutscene's subtitles take over
+            if (!viaCutscene || !CutscenePlayer.Play(freedCutscene, Leave)) Leave();
         }
+    }
+
+    // On to the end-of-region sequence (or straight home without one).
+    private void Leave()
+    {
+        Time.timeScale = 1f;
+        if (map != null && lessons.Length > 0) RegionFinale.Play(map, lessons, closing);
+        else GameFlow.ToVillage(GameFlow.VillageLabScreen); // home to Wren's lab (the homecoming)
     }
 
     private void ShowLabel(string text, Color color, float life)
@@ -121,6 +136,8 @@ public class GreatShard : MonoBehaviour, IInteractable
 
 #if UNITY_EDITOR
     public void EditorSetup(Light2D light, string room) { glow = light; roomObject = room; }
+
+    public void EditorSetupCutscene(Cutscene scene) => freedCutscene = scene;
 
     public void EditorSetupFinale(ShardPedestal[] pads, float hold, Sprite healed, RegionMapData regionMap, string[] roomLessons, string closingWords)
     {
