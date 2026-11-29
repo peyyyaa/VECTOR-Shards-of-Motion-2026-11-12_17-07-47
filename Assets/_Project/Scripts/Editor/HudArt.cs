@@ -19,7 +19,8 @@ using UnityEngine;
 ///   Hud_Flourish     - a gold line with a diamond in the middle, tapering out (under room titles and "Solved!").
 /// Paper-menu pieces, at the paper's 2x (1 art px = 2 canvas px), for the Village Fund ledger:
 ///   Ledger_Stamp     - a worn moss-ink "FUNDED" rubber stamp with a double border (funded rows);
-///   Ledger_Anvil     - a small ink sketch of an anvil and hammer with sparks (a corner doodle; shown faded).
+///   Ledger_Anvil     - a small ink sketch of an anvil and hammer with sparks (a corner doodle; shown faded);
+///   Note_Box / Note_Tick - an ink checkbox, empty and with a moss tick (the notice board's Field Requests, PinnedNote).
 /// Engine assembly guide (EngineAssemblyBuilder), at 3x:
 ///   Hud_TargetRing   - a dashed gold ring: where the current part goes (tinted green when it's close enough);
 ///   Hud_Lock         - a small ink padlock on parts that wait their turn;
@@ -75,6 +76,8 @@ public static class HudArt
         Make("Hud_Flourish", Flourish, Ppu3);
         Make("Ledger_Stamp", LedgerStamp, Ppu2);
         Make("Ledger_Anvil", LedgerAnvil, Ppu2);
+        Make("Note_Box", () => Checkbox(false), Ppu2);
+        Make("Note_Tick", () => Checkbox(true), Ppu2);
         Make("Hud_TargetRing", TargetRing, Ppu3);
         Make("Hud_Lock", Lock, Ppu3);
         Make("Hud_Sweat", Sweat, Ppu3);
@@ -401,6 +404,26 @@ public static class HudArt
         Line(p, 33, 2, 40, 2, ink); Line(p, 33, 5, 40, 5, ink); Line(p, 33, 2, 33, 5, ink); Line(p, 40, 2, 40, 5, ink); // head
         Set(p, 15, 1, ink); Set(p, 19, 0, ink); Set(p, 22, 2, ink); Set(p, 18, 2, ink); // sparks
         for (int x = 2; x <= 36; x += 2) Set(p, x, 17, ink);               // floor
+        return p;
+    }
+
+    // 11 x 11: a slightly hand-drawn ink box (corners left open), with a moss tick that overshoots the box when ticked.
+    private static Color32[,] Checkbox(bool ticked)
+    {
+        Color32[,] p = New(11, 11);
+        Color32 ink = Hex("4a3f34", 230);
+        for (int i = 2; i <= 9; i++) { p[i, 2] = ink; p[i, 9] = ink; p[2, i] = ink; p[9, i] = ink; }
+        p[2, 2] = p[9, 2] = p[2, 9] = p[9, 9] = Clear; // soft corners
+        if (ticked)
+        {
+            Color32 moss = Hex("4b6626"), mossL = Hex("6f9440");
+            int[,] pts = { { 3, 6 }, { 4, 7 }, { 5, 8 }, { 6, 7 }, { 7, 5 }, { 8, 3 }, { 9, 1 }, { 10, 0 } };
+            for (int k = 0; k < pts.GetLength(0); k++)
+            {
+                p[pts[k, 0], pts[k, 1]] = moss;
+                if (pts[k, 1] + 1 < 11) p[pts[k, 0], pts[k, 1] + 1] = k < 3 ? moss : mossL;
+            }
+        }
         return p;
     }
 

@@ -42,6 +42,9 @@ public class UIRoot : MonoBehaviour
     [SerializeField] private Sprite storyDotSprite;
     [SerializeField] private TMPro.TMP_FontAsset titleFont;
     [SerializeField] private TMPro.TMP_FontAsset handFont;
+    [Tooltip("Checkbox sprites for pinned notes (the notice board's Field Requests).")]
+    [SerializeField] private Sprite noteBoxSprite;
+    [SerializeField] private Sprite noteTickSprite;
 
     [Tooltip("Seconds for the world labels to fade out/in when the journal opens/closes.")]
     [SerializeField, Min(0.01f)] private float labelFadeTime = 0.12f;
@@ -69,6 +72,8 @@ public class UIRoot : MonoBehaviour
     public Sprite StoryDotSprite => storyDotSprite;
     public TMPro.TMP_FontAsset TitleFont => titleFont;
     public TMPro.TMP_FontAsset HandFont => handFont;
+    public Sprite NoteBoxSprite => noteBoxSprite;
+    public Sprite NoteTickSprite => noteTickSprite;
 
     private void Awake()
     {
@@ -118,6 +123,8 @@ public class UIRoot : MonoBehaviour
     {
         storyCardSprite = card; storyRibbonSprite = ribbon; storyFlourishSprite = flourish; storyDotSprite = dot; titleFont = title; handFont = hand;
     }
+
+    public void EditorSetupNotes(Sprite box, Sprite tick) { noteBoxSprite = box; noteTickSprite = tick; }
 
     public void EditorSetup(RectTransform container, ScreenLabel prefab, JournalPanel journalPanel)
     {

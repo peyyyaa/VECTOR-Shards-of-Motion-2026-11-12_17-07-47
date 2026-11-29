@@ -141,6 +141,7 @@ public static class UIPrefabBuilder
         HudArt.Ensure();
         ui.EditorSetupStoryCards(StoryUIArt.Get("Paper_Card"), JournalArt.Get("J_Ribbon"), HudArt.Get("Hud_Flourish"), KitSprite("UI_Dot"),
             JournalArt.EnsureTitleFont(), JournalArt.EnsureHandFont()); // end-of-region cards and credits (StoryCardView)
+        ui.EditorSetupNotes(HudArt.Get("Note_Box"), HudArt.Get("Note_Tick")); // pinned notes (the notice board, PinnedNote)
 
         GameObject saved = PrefabUtility.SaveAsPrefabAsset(root, CanvasPath);
         Object.DestroyImmediate(root);
