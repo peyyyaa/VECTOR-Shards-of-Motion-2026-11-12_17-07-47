@@ -11,7 +11,7 @@ using static FinaleKit;
 /// two climbs, one each, to two pedestals; the shard heals only while both of you hold on together.
 ///
 /// Layout (room-local; floor top y = -4.5):
-///   entry floor (from part 2) | WEST CLIMB: ledge x -9.6..-8.4 at 2.5 m, a LIFT x -7.6..-6.4 riding 2.5 -> 5.8 m, the
+///   entry floor (from part 2) | WEST CLIMB: ledge x -9.6..-8.4 at 2.0 m, a LIFT x -7.6..-6.4 riding 2.0 -> 5.8 m, the
 ///   WEST PEDESTAL ledge x -5.6..-3.4 at 5.9 m | THORNS x -3..3 on the floor | the GREAT SHARD over them (x 0, ~6.2 m) |
 ///   EAST CLIMB mirrored (a lift with a different rhythm) and the EAST PEDESTAL ledge x 3.4..5.6 at 5.9 m.
 /// The lifts run only once the Heart Engine has woken (saved "r1_engine_awake", EventSignal): the engine powers the
@@ -26,6 +26,9 @@ public static class Room10Builder
     private const string Room10Path = "Assets/_Project/Prefabs/Rooms/Region1/R1_Room10.prefab";
     private const string CrystalPath = "Assets/_Project/Art/Village/Shrine_Crystal.png";
     private const float PedestalTop = Floor + 5.9f;
+    // The first step up (side ledges, lifts' lowest stop). The jump peaks at 2.5 m exactly, so a 2.5 m step can't be
+    // cleared in practice: 2.0 m leaves half a metre to spare (and 1.7 m of headroom under it).
+    private const float StepTop = 2.0f, LiftTop = 5.8f;
 
     private static readonly string[] Built =
     {
@@ -86,14 +89,15 @@ public static class Room10Builder
             thorns.AddComponent<HazardZone>();
 
             // ---- The two climbs: ledge -> powered lift -> pedestal ledge.
-            Solid(ledge, layout, "Ledge_West", -9.6f, Floor + 2.2f, -8.4f, Floor + 2.5f);
-            Solid(ledge, layout, "Ledge_East", 8.4f, Floor + 2.2f, 9.6f, Floor + 2.5f);
+            Solid(ledge, layout, "Ledge_West", -9.6f, Floor + StepTop - 0.3f, -8.4f, Floor + StepTop);
+            Solid(ledge, layout, "Ledge_East", 8.4f, Floor + StepTop - 0.3f, 9.6f, Floor + StepTop);
             Solid(ledge, layout, "Pedestal_West", -5.6f, PedestalTop - 0.3f, -3.4f, PedestalTop);
             Solid(ledge, layout, "Pedestal_East", 3.4f, PedestalTop - 0.3f, 5.6f, PedestalTop);
             EventSignal powerW = Power(puzzle, "Power_West");
             EventSignal powerE = Power(puzzle, "Power_East");
-            LoopLift(Platform(liftT, puzzle, "Lift_West", -7.6f, Floor + 2.2f, -6.4f, Floor + 2.5f, new Vector2(0f, 3.3f), 1.6f, powerW, false), 0.9f);
-            LoopLift(Platform(liftT, puzzle, "Lift_East", 6.4f, Floor + 2.2f, 7.6f, Floor + 2.5f, new Vector2(0f, 3.3f), 2.3f, powerE, false), 0.5f);
+            Vector2 ride = new Vector2(0f, LiftTop - StepTop);
+            LoopLift(Platform(liftT, puzzle, "Lift_West", -7.6f, Floor + StepTop - 0.3f, -6.4f, Floor + StepTop, ride, 1.6f, powerW, false), 0.9f);
+            LoopLift(Platform(liftT, puzzle, "Lift_East", 6.4f, Floor + StepTop - 0.3f, 7.6f, Floor + StepTop, ride, 2.3f, powerE, false), 0.5f);
 
             // ---- The Great Shard and its two pedestals.
             GameObject shardGo = new GameObject("Great_Shard") { layer = LayerMask.NameToLayer("Interactable") };
@@ -127,6 +131,41 @@ public static class Room10Builder
             PrefabUtility.UnloadPrefabContents(room);
         }
         Debug.Log("Room 8 part 3: graybox built in R1_Room10 (The Great Shard).");
+    }
+
+    // Moves just the side ledges and the lifts' lowest stop down to StepTop in the existing prefab (lifts ride up to the
+    // same top). Everything else, the Great Shard and its scene-side cutscene link included, is left alone. Then run
+    // 2. Apply Visual Pass so the stone ledges and chained planks are drawn where the colliders now are.
+    [MenuItem("Tools/Shards of Motion/Room 8 Part 3/Fix: Lower The First Steps")]
+    public static void LowerFirstSteps()
+    {
+        GameObject room = PrefabUtility.LoadPrefabContents(Room10Path);
+        if (room == null) { Debug.LogError("Room 8 part 3: R1_Room10 not found. Nothing was changed."); return; }
+        try
+        {
+            int moved = 0;
+            foreach (string name in new[] { "Ledge_West", "Ledge_East", "Lift_West", "Lift_East" })
+            {
+                Transform t = Find(room.transform, name);
+                if (t == null) { Debug.LogWarning("Room 8 part 3: " + name + " not found; skipped."); continue; }
+                Vector3 p = t.localPosition;
+                t.localPosition = new Vector3(p.x, Floor + StepTop - t.localScale.y * 0.5f, p.z);
+                if (t.TryGetComponent(out Mover m))
+                {
+                    SerializedObject so = new SerializedObject(m);
+                    so.FindProperty("travel").vector2Value = new Vector2(0f, LiftTop - StepTop);
+                    so.ApplyModifiedPropertiesWithoutUndo();
+                }
+                moved++;
+            }
+            PrefabUtility.SaveAsPrefabAsset(room, Room10Path);
+            Debug.Log($"Room 8 part 3: {moved} pieces lowered (ledges and lifts start at {StepTop} m, lifts ride to {LiftTop} m). " +
+                      "Now run Room 8 Part 3 > 2. Apply Visual Pass.");
+        }
+        finally
+        {
+            PrefabUtility.UnloadPrefabContents(room);
+        }
     }
 
     private static EventSignal Power(Transform parent, string name)
