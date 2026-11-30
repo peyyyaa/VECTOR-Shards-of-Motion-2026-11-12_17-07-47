@@ -5,9 +5,9 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Builds the dialogue box (DialoguePanel) into UI_Canvas: along the bottom of the screen, a stack of two parchment sheets
-/// (Humble Paper UI's card, the back one darker and offset), the speaker's portrait in a journal-card frame on the left,
-/// their name on the journal's ribbon over the top edge, the line (typed out), up to four topic choices, and a bobbing
-/// "next" arrow with the Interact keys. Called by UIPrefabBuilder (Create UI Prefabs). Art: StoryUIArt + the UI kit.
+/// (Humble Paper UI's card, the back one darker and offset), the speaker as a big outlined bust in front of the paper on
+/// the left (standing on its bottom border, rising over the top edge), their name on the ribbon over the top edge, the
+/// line (typed out, right of the bust), up to four topic choices, and a bobbing "next" arrow with the Interact keys. Called by UIPrefabBuilder (Create UI Prefabs). Art: StoryUIArt + the UI kit.
 /// Shared menu look: each topic row has the Settings rows' focus strip and cursor (JournalArt M_Strip / M_Cursor,
 /// colours from MenuTheme); the "next" keys are the HUD's white key caps with each player's colour dot; the arrow is
 /// in the accent colour.
@@ -18,6 +18,10 @@ public static class DialogueUIBuilder
     private const string Kit = "Assets/_Project/Art/Sprites/UI";
     private static readonly Vector2 BoxSize = new Vector2(1440f, 290f);
     private const float BoxY = -540f + 40f + 145f; // its bottom 40 px above the screen's bottom edge
+    // The speaker's bust, in FRONT of the paper on the left: the space it may fill (a ~130 px outlined portrait at 3x),
+    // its centre in the box (box-local x), and how far above the box's bottom edge it stands (on the inner border).
+    private static readonly Vector2 BustBox = new Vector2(400f, 420f);
+    private const float BustX = -480f, BustInset = 16f;
 
     private static Sprite KitSprite(string n) => AssetDatabase.LoadAssetAtPath<Sprite>($"{Kit}/{n}.png");
 
@@ -36,16 +40,23 @@ public static class DialogueUIBuilder
         Sheet(box, "Back_Sheet", card, new Vector2(-14f, -12f), BoxSize, new Color(0.84f, 0.76f, 0.6f));
         Sheet(box, "Front_Sheet", card, Vector2.zero, BoxSize, Color.white);
 
-        // Portrait: a journal card frame on the left, the speaker's sprite inside (sized by DialoguePanel).
-        RectTransform frame = MenuUIBuilder.Card(box, "Portrait_Frame", new Vector2(-BoxSize.x * 0.5f + 160f, 0f), new Vector2(230f, 230f));
-        frame.GetComponent<Image>().color = new Color(0.93f, 0.88f, 0.78f);
-        RectTransform faceRt = MenuUIBuilder.Rect(frame, "Portrait", Vector2.zero, new Vector2(144f, 180f));
+        // The speaker: a big bust in FRONT of the paper on the left, standing on the box's inner bottom border and rising
+        // over its top edge, facing the text (sticker outline, flat bottom: DialoguePanel.ShowPortrait).
+        float bustBottom = -BoxSize.y * 0.5f + BustInset;
+        RectTransform bust = MenuUIBuilder.Rect(box, "Portrait_Holder", new Vector2(BustX, bustBottom), BustBox);
+        bust.pivot = new Vector2(0.5f, 0f);
+        bust.anchoredPosition = new Vector2(BustX, bustBottom);
+        RectTransform faceRt = MenuUIBuilder.Rect(bust, "Portrait", Vector2.zero, new Vector2(384f, 384f));
+        faceRt.anchorMin = faceRt.anchorMax = new Vector2(0.5f, 0f);
+        faceRt.pivot = new Vector2(0.5f, 0f);
+        faceRt.anchoredPosition = Vector2.zero;
         Image face = faceRt.gameObject.AddComponent<Image>();
         face.raycastTarget = false;
         face.preserveAspect = true;
 
-        // Name on the ribbon, over the box's top edge.
-        RectTransform ribbonRt = MenuUIBuilder.Rect(box, "Name_Ribbon", new Vector2(-BoxSize.x * 0.5f + 330f, BoxSize.y * 0.5f + 6f), new Vector2(380f, 66f));
+        // Name on the ribbon, over the box's top edge, at the start of the text (right of the bust).
+        float textLeft = BustX + BustBox.x * 0.5f + 20f, textWidth = BoxSize.x * 0.5f - 70f - textLeft;
+        RectTransform ribbonRt = MenuUIBuilder.Rect(box, "Name_Ribbon", new Vector2(textLeft + 170f, BoxSize.y * 0.5f + 6f), new Vector2(380f, 66f));
         Image ribbon = ribbonRt.gameObject.AddComponent<Image>();
         ribbon.sprite = KitSprite("UI_Ribbon");
         ribbon.type = Image.Type.Sliced;
@@ -53,7 +64,6 @@ public static class DialogueUIBuilder
         TMP_Text name = MenuUIBuilder.Text(ribbonRt, "Name", "Wren Alder", 36f, MenuUIBuilder.Green, new Vector2(0f, 4f), new Vector2(340f, 56f));
 
         // The line, and the topic choices in the same space.
-        float textLeft = -BoxSize.x * 0.5f + 300f, textWidth = 1060f;
         TMP_Text body = MenuUIBuilder.Text(box, "Line", "", 34f, MenuUIBuilder.Ink, new Vector2(textLeft + textWidth * 0.5f, 8f), new Vector2(textWidth, 210f),
                                            TextAlignmentOptions.TopLeft);
         body.textWrappingMode = TextWrappingModes.Normal;

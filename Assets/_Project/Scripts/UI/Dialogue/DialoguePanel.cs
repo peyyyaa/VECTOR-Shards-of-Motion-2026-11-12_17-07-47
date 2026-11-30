@@ -13,7 +13,8 @@ public class DialogueTopic
 
 /// <summary>
 /// The dialogue box (part of UI_Canvas; opened by NpcTalk): a parchment card along the bottom of the screen with the
-/// speaker's portrait, their name on a ribbon, and the line typing itself out letter by letter.
+/// speaker as a big outlined bust in front of the paper on the left (rising over its top edge, facing the text;
+/// ShowPortrait), their name on a ribbon, and the line typing itself out letter by letter.
 ///   - Either player's Interact: finishes the line at once if it is still typing, else goes on to the next line.
 ///   - A blinking arrow with the players' Interact keys shows when it is waiting.
 ///   - Topics (Wren): after the opening lines, a short list of questions ("What is momentum?" ... "Bye"). Move up/down
@@ -71,14 +72,10 @@ public class DialoguePanel : MonoBehaviour
         readers = FindObjectsByType<PlayerInputReader>(FindObjectsSortMode.None);
         if (!PlayerInputReader.GameplaySuspended) { PlayerInputReader.GameplaySuspended = true; suspendedHere = true; }
         speakerName.text = speaker;
-        if (nameRibbon != null) nameRibbon.color = Color.Lerp(Color.white, nameColor, 0.35f);
-        speakerName.color = nameColor;
-        if (portrait != null)
-        {
-            portrait.sprite = face;
-            portrait.enabled = face != null;
-            if (face != null) FitPortrait(face);
-        }
+        // The ribbon takes a touch of the speaker's colour; the name is light cream on it, so it reads on any ribbon.
+        if (nameRibbon != null) nameRibbon.color = Color.Lerp(Color.white, nameColor, 0.25f);
+        speakerName.color = new Color32(255, 246, 228, 255);
+        ShowPortrait(speaker, face);
         if (keyCaps != null && keyCaps.Length > 0) LayoutKeyCaps(); else nextKeys.text = KeyNames();
         lines = say ?? new string[0];
         topics = ask != null && ask.Length > 0 ? ask : null;
@@ -264,14 +261,102 @@ public class DialoguePanel : MonoBehaviour
         return keys.Length > 0 ? keys : "Interact";
     }
 
-    // The portrait keeps its pixel shape: the largest whole-number scale that fits its frame.
-    private void FitPortrait(Sprite face)
+    // ------------------------------------------------------------------ the speaker's bust
+
+    private static readonly System.Collections.Generic.Dictionary<Sprite, Sprite> crops = new System.Collections.Generic.Dictionary<Sprite, Sprite>();
+    private float portraitSlide;
+
+    /// <summary>The speaker's portrait, in front of the box on the left, facing the text (to its right):
+/// Resources/Portraits/&lt;first name&gt; (e.g. "Wren" for "Wren Alder"; drawn facing left, so it is mirrored), with
+    /// a sticker outline and a flat bottom (Sticker); else the head and shoulders of their in-game sprite (which already
+    /// faces right). Shown as big as fits, in whole-pixel steps so the pixels stay crisp.</summary>
+    private void ShowPortrait(string speaker, Sprite face)
     {
-        RectTransform frame = (RectTransform)portrait.transform.parent;
-        Vector2 box = frame.rect.size - new Vector2(40f, 40f);
-        Vector2 px = face.rect.size;
-        float scale = Mathf.Max(1f, Mathf.Floor(Mathf.Min(box.x / px.x, box.y / px.y)));
+        if (portrait == null) return;
+        string first = string.IsNullOrEmpty(speaker) ? "" : speaker.Split(' ')[0];
+        Sprite art = first.Length > 0 ? Resources.Load<Sprite>("Portraits/" + first) : null;
+        bool fallback = art == null && face != null;
+        if (fallback) art = HeadAndShoulders(face);
+        else if (art != null) art = Sticker(art);
+        portrait.sprite = art;
+        portrait.enabled = art != null;
+        if (art == null) return;
+        RectTransform holder = (RectTransform)portrait.transform.parent;
+        Vector2 room = holder.rect.size, px = art.rect.size;
+        float scale = Mathf.Max(1f, Mathf.Floor(Mathf.Min(room.x / px.x, room.y / px.y)));
         portrait.rectTransform.sizeDelta = px * scale;
+        portrait.rectTransform.localScale = new Vector3(fallback ? 1f : -1f, 1f, 1f); // portraits face left: turn them to the text
+        portraitSlide = 1f; // slides up into place as the box opens
+    }
+
+    private static readonly System.Collections.Generic.Dictionary<Sprite, Sprite> stickers = new System.Collections.Generic.Dictionary<Sprite, Sprite>();
+    private static readonly Color32 StickerEdge = new Color32(255, 246, 228, 255);
+
+    // The portrait as a sticker: a one-pixel cream outline all round except along the bottom, and the bottom trimmed
+    // flat (a bust that rounds off at the bottom loses the rows narrower than its widest, so it stands squarely on the
+    // box's border). Needs the texture readable (PortraitImporter); otherwise the portrait is used as it is.
+    private static Sprite Sticker(Sprite art)
+    {
+        if (stickers.TryGetValue(art, out Sprite done) && done != null) return done;
+        Texture2D tex = art.texture;
+        if (tex == null || !tex.isReadable) return art;
+        Rect r = art.rect;
+        int w = (int)r.width, h = (int)r.height;
+        Color32[] src = tex.GetPixels32();
+        int tw = tex.width;
+        bool Solid(int x, int y) => x >= 0 && y >= 0 && x < w && y < h && src[((int)r.y + y) * tw + (int)r.x + x].a > 0;
+
+        // Row widths from the bottom; drop bottom rows narrower than the widest row near the bottom.
+        int look = Mathf.Min(40, h), widest = 0;
+        int[] width = new int[look];
+        for (int y = 0; y < look; y++)
+        {
+            int min = -1, max = -1;
+            for (int x = 0; x < w; x++) if (Solid(x, y)) { if (min < 0) min = x; max = x; }
+            width[y] = min < 0 ? 0 : max - min + 1;
+            widest = Mathf.Max(widest, width[y]);
+        }
+        int cut = 0;
+        while (cut < look - 1 && width[cut] < widest * 0.95f) cut++;
+
+        int ow = w + 2, oh = h - cut + 1; // one pixel more each side and on top (none at the flat bottom)
+        Color32[] o = new Color32[ow * oh];
+        for (int y = 0; y < oh; y++)
+            for (int x = 0; x < ow; x++)
+            {
+                int sx = x - 1, sy = y + cut;
+                if (Solid(sx, sy)) { o[y * ow + x] = src[((int)r.y + sy) * tw + (int)r.x + sx]; continue; }
+                bool edge = false;
+                for (int dy = -1; dy <= 1 && !edge; dy++)
+                    for (int dx = -1; dx <= 1 && !edge; dx++)
+                        if ((dx != 0 || dy != 0) && sy + dy >= cut && Solid(sx + dx, sy + dy)) edge = true;
+                o[y * ow + x] = edge ? StickerEdge : new Color32(0, 0, 0, 0);
+            }
+        Texture2D t = new Texture2D(ow, oh, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        t.SetPixels32(o);
+        t.Apply();
+        Sprite s = Sprite.Create(t, new Rect(0, 0, ow, oh), new Vector2(0.5f, 0f), art.pixelsPerUnit);
+        stickers[art] = s;
+        return s;
+    }
+
+    // The top of a 48 x 60 character sprite: head and shoulders (the middle 36 px of the top 38 rows).
+    private static Sprite HeadAndShoulders(Sprite face)
+    {
+        if (crops.TryGetValue(face, out Sprite s) && s != null) return s;
+        Rect r = face.rect;
+        float w = Mathf.Min(36f, r.width), h = Mathf.Min(38f, r.height);
+        s = Sprite.Create(face.texture, new Rect(r.x + (r.width - w) / 2f, r.y + r.height - h, w, h), new Vector2(0.5f, 0f), face.pixelsPerUnit);
+        crops[face] = s;
+        return s;
+    }
+
+    private void LateUpdate()
+    {
+        if (portrait == null || portraitSlide <= 0f) return;
+        portraitSlide = Mathf.MoveTowards(portraitSlide, 0f, Time.unscaledDeltaTime * 5f);
+        float e = portraitSlide * portraitSlide; // eases in
+        portrait.rectTransform.anchoredPosition = new Vector2(0f, -40f * e);
     }
 
     private void OnDisable()

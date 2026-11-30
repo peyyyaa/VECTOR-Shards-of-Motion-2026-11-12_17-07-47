@@ -58,7 +58,8 @@ public class PlayerInteractor : MonoBehaviour
     private void LateUpdate()
     {
         if (!showPrompt) return;
-        bool show = target != null && targetCollider != null;
+        // No prompts while a conversation or a two-player menu has the controls (they'd sit over the dialogue box).
+        bool show = target != null && targetCollider != null && !PlayerInputReader.GameplaySuspended;
         InteractPrompts.Report(PlayerIndex, show ? targetCollider : null, input.InteractDisplayName, show ? target.InteractVerb : null);
     }
 
