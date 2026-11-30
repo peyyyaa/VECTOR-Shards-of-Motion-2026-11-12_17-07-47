@@ -125,6 +125,12 @@ public class ChainLift : MonoBehaviour
 
     private void Place(bool teleport)
     {
+        if (colliders == null || colliders.Length != platforms.Length) // lost when scripts reload during Play mode
+        {
+            colliders = new Collider2D[platforms.Length][];
+            for (int i = 0; i < platforms.Length; i++)
+                colliders[i] = platforms[i] != null ? platforms[i].GetComponents<Collider2D>() : new Collider2D[0];
+        }
         for (int i = 0; i < platforms.Length; i++)
         {
             float s = Mathf.Repeat(FloorS + offset + i * Spacing, Length);

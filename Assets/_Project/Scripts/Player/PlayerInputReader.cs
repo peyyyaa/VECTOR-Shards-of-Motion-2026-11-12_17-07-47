@@ -68,11 +68,18 @@ public class PlayerInputReader : MonoBehaviour
     /// <summary>The Ability key/button for THIS player's controls, for hints (the player cards).</summary>
     public string AbilityDisplayName => DisplayName(ability, "Ability");
 
+    // Key names are only for hints: if the action can't be read right now (a player just spawning in a new scene), show
+    // the fallback and look the actions up again next time, rather than throwing an error.
     private string DisplayName(InputAction action, string fallback)
     {
         if (!Ready()) return fallback;
-        string shown = action.GetBindingDisplayString(group: playerInput.currentControlScheme);
-        return string.IsNullOrEmpty(shown) ? fallback : shown;
+        if (action == null) { initialized = false; return fallback; }
+        try
+        {
+            string shown = action.GetBindingDisplayString(group: playerInput.currentControlScheme);
+            return string.IsNullOrEmpty(shown) ? fallback : shown;
+        }
+        catch (System.ArgumentException) { initialized = false; return fallback; }
     }
 
     private void Awake()

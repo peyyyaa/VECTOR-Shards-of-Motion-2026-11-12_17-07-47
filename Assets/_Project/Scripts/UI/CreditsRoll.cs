@@ -40,6 +40,7 @@ public class CreditsRoll : MonoBehaviour
         "Buildings, title painting and the Momentum Engine: made by the team with PixelLab\n" +
         "\"Legacy Fantasy – High Forest\" by Anokolisa\n" +
         "\"Pixel Art Platformer – Village Props\" and \"Interactive Pixel Water\" by Cainos\n" +
+        "Menus, journal and paper UI: \"Humble Gift – Paper UI System\" by Humble Pixel (humblepixel.itch.io)\n" +
         "Jersey 10, UnifrakturCook and Caveat fonts (SIL Open Font License 1.1)\n" +
         "Music by Michael Barker (juanjo_sound) – juanjosound.itch.io\n" +
         "Sound effects: \"400+ Sounds Pack\" by Chequered Ink (CC0)";
