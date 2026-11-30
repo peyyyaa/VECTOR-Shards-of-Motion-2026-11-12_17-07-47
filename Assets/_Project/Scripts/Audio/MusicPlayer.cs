@@ -7,6 +7,8 @@ using UnityEngine.SceneManagement;
 /// while the credits roll, crossfading whenever the track changes (the same track just keeps playing). Its loudness
 /// follows the Music setting (Master is applied to the whole game by GameFlow) and dips while the dialogue box or a
 /// cutscene is up, so voices and story moments come through. No library or no track: silence. Starts by itself.
+/// It also makes sure every scene can be HEARD: a scene whose camera has no AudioListener (the Title and Village cameras
+/// were made without one) gets one added to its main camera at load, so music and sound effects play there too.
 /// </summary>
 public class MusicPlayer : MonoBehaviour
 {
@@ -36,6 +38,7 @@ public class MusicPlayer : MonoBehaviour
         a = NewSource();
         b = NewSource();
         SceneManager.sceneLoaded += OnSceneLoaded;
+        EnsureListener();
         Choose();
     }
 
@@ -49,7 +52,17 @@ public class MusicPlayer : MonoBehaviour
     {
         if (mode != LoadSceneMode.Single) return;
         rooms = null;
+        EnsureListener();
         Choose();
+    }
+
+    // Unity plays nothing without an enabled AudioListener; add one to the main camera if the scene has none.
+    private static void EnsureListener()
+    {
+        foreach (AudioListener l in FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+            if (l.isActiveAndEnabled) return;
+        Camera cam = Camera.main != null ? Camera.main : FindFirstObjectByType<Camera>();
+        if (cam != null && cam.GetComponent<AudioListener>() == null) cam.gameObject.AddComponent<AudioListener>();
     }
 
     private AudioSource NewSource()
