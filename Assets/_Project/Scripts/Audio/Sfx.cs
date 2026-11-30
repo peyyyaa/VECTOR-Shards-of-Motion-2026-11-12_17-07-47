@@ -120,6 +120,15 @@ public static class Sfx
         return e.clips[Random.Range(0, e.clips.Count)];
     }
 
+    /// <summary>A clip of this sound and its library volume (null if it doesn't exist): for players with their own
+    /// AudioSources, e.g. MusicPlayer's ambience beds.</summary>
+    public static AudioClip Clip(string id, out float volume)
+    {
+        SfxLibrary.Entry e = Library != null ? Library.Find(id) : null;
+        volume = e != null ? e.volume : 1f;
+        return Pick(e);
+    }
+
     /// <summary>Starts a looping sound (null if it doesn't exist). Stop it with Stop().</summary>
     public static AudioSource Loop(string id, float volume = 1f)
     {

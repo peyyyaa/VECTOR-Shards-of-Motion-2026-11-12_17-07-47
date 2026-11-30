@@ -19,6 +19,8 @@ public class ShardPedestal : MonoBehaviour
 
     private PlayerInputReader standing;
     private ScreenLabel prompt;
+    private AudioSource hum;
+    private float humLevel;
 
     /// <summary>The player holding this pedestal (null if none).</summary>
     public PlayerInputReader Holder => standing != null && standing.InteractHeld ? standing : null;
@@ -39,6 +41,7 @@ public class ShardPedestal : MonoBehaviour
     public void Show(float progress, bool freed)
     {
         bool held = Holder != null && !freed;
+        Hum(held, progress);
         if (rune != null) rune.intensity = 0.4f + 2f * progress + (held ? 0.6f : 0f);
         if (beam != null && shard != null)
         {
@@ -66,8 +69,25 @@ public class ShardPedestal : MonoBehaviour
         }
     }
 
+    // While held, the beam hums, rising with the shard's progress; the east pedestal sings a fifth above the west, so
+    // the two together make a chord.
+    private void Hum(bool held, float progress)
+    {
+        humLevel = Mathf.MoveTowards(humLevel, held ? 0.5f + 0.5f * progress : 0f, Time.deltaTime * 3f);
+        if (humLevel > 0.01f)
+        {
+            if (hum == null) hum = Sfx.Loop("loop_hum", 0f);
+            float fifth = shard != null && transform.position.x > shard.position.x ? 1.5f : 1f;
+            Sfx.SetLoop(hum, "loop_hum", humLevel, (0.85f + 0.3f * progress) * fifth);
+        }
+        else if (hum != null) { Sfx.Stop(hum); hum = null; }
+    }
+
     private void OnDisable()
     {
+        Sfx.Stop(hum);
+        hum = null;
+        humLevel = 0f;
         if (prompt != null) Destroy(prompt.gameObject);
         prompt = null;
     }

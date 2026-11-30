@@ -55,7 +55,7 @@ public class RestorationProject : MonoBehaviour
         bool wasRestored = restored != null && restored.activeSelf;
         if (broken != null) broken.SetActive(!done);
         if (restored != null) restored.SetActive(done);
-        if (announce && done && !wasRestored) Sparkle();
+        if (announce && done && !wasRestored) { Sfx.Play("restore", transform.position); Sparkle(); }
     }
 
     private void Sparkle()

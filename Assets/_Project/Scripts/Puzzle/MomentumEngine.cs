@@ -69,6 +69,8 @@ public class MomentumEngine : SignalSource, IInteractable, IRoomResettable
     private float hitPulse;   // the hub crystal flares on each hit (0..1, fades)
     private bool installed;
     private bool wasActive;
+    private AudioSource hum;
+    private float humLevel;
     private Sprite emptySprite;
     private ScreenLabel gauge;
     private ScreenLabel message;
@@ -169,6 +171,7 @@ public class MomentumEngine : SignalSource, IInteractable, IRoomResettable
         float fill = momentum / maxMomentum;
 
         if (wheel != null) wheel.Rotate(0f, 0f, -momentum * spinPerMomentum * dt);
+        Hum(dt);
         float blurAmount = Mathf.Clamp01((fill - 0.6f) / 0.4f);
         for (int i = 0; i < blur.Length; i++)
             if (blur[i] != null) blur[i].color = new Color(1f, 1f, 1f, blurAmount * 0.32f / (i + 1));
@@ -189,6 +192,18 @@ public class MomentumEngine : SignalSource, IInteractable, IRoomResettable
         UpdateGauge();
         UpdatePopups(dt);
         if (message != null && (messageTimer -= dt) <= 0f) { Destroy(message.gameObject); message = null; }
+    }
+
+    // The flywheel hums while it spins: louder and higher with its momentum, dying away as it drains.
+    private void Hum(float dt)
+    {
+        humLevel = Mathf.MoveTowards(humLevel, installed ? momentum / maxMomentum : 0f, dt * 2f);
+        if (humLevel > 0.01f)
+        {
+            if (hum == null) hum = Sfx.Loop("loop_engine", 0f);
+            Sfx.SetLoop(hum, "loop_engine", Mathf.Sqrt(humLevel) * Sfx.Nearness(transform.position), 0.6f + 0.8f * humLevel);
+        }
+        else if (hum != null) { Sfx.Stop(hum); hum = null; }
     }
 
     // The meter: runes [0, target] cover 0..threshold, runes after it cover threshold..max.
@@ -285,6 +300,9 @@ public class MomentumEngine : SignalSource, IInteractable, IRoomResettable
 
     private void OnDisable()
     {
+        Sfx.Stop(hum);
+        hum = null;
+        humLevel = 0f;
         if (gauge != null) Destroy(gauge.gameObject);
         if (message != null) Destroy(message.gameObject);
         foreach (Popup p in popups) if (p.label != null) Destroy(p.label.gameObject);

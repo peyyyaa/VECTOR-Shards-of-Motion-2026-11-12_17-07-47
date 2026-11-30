@@ -342,6 +342,18 @@ MonoBehaviour:
     volume: 0.4
     pitchVariance: 0
     cooldown: 0
+  - id: loop_engine
+    clips:
+    - {fileID: 8300000, guid: be0795ee6948d43498d3f76b73220131, type: 3}
+    volume: 0.45
+    pitchVariance: 0
+    cooldown: 0
+  - id: loop_hum
+    clips:
+    - {fileID: 8300000, guid: e83f2ed1c0b11e044a7a29f20d79f4ac, type: 3}
+    volume: 0.35
+    pitchVariance: 0
+    cooldown: 0
   - id: stop_chain
     clips:
     - {fileID: 8300000, guid: 8dc9972445a0d264d8151b8280110fa5, type: 3}
@@ -464,6 +476,89 @@ MonoBehaviour:
     volume: 0.5
     pitchVariance: 0
     cooldown: 0.03
+  - id: amb_cave
+    clips:
+    - {fileID: 8300000, guid: 0523d664ebb85b34e99a7d5e30bd6d66, type: 3}
+    volume: 0.5
+    pitchVariance: 0
+    cooldown: 0
+  - id: amb_forest
+    clips:
+    - {fileID: 8300000, guid: 7fac82ce16e40c04a96439583a898aa2, type: 3}
+    volume: 0.35
+    pitchVariance: 0
+    cooldown: 0
+  - id: amb_village
+    clips:
+    - {fileID: 8300000, guid: 9e35c7a68593c17479cebcbece744344, type: 3}
+    volume: 0.25
+    pitchVariance: 0
+    cooldown: 0
+  - id: bird
+    clips:
+    - {fileID: 8300000, guid: 62bb385c7c3ee1e45a310ef715ca079a, type: 3}
+    volume: 0.35
+    pitchVariance: 0.12
+    cooldown: 0.3
+  - id: bird_far
+    clips:
+    - {fileID: 8300000, guid: 0881bb8373a9a2842815853921483115, type: 3}
+    - {fileID: 8300000, guid: 6c7c246dea319c94196ea3b8c6c34da6, type: 3}
+    - {fileID: 8300000, guid: 6c8a53d11b2f4bf4a85f56e01b125e83, type: 3}
+    volume: 0.3
+    pitchVariance: 0.1
+    cooldown: 1
+  - id: cart_drop
+    clips:
+    - {fileID: 8300000, guid: 95e1aba5b67a1f64798f28b01a5555ba, type: 3}
+    volume: 0.8
+    pitchVariance: 0.03
+    cooldown: 0.5
+  - id: cart_roll
+    clips:
+    - {fileID: 8300000, guid: ff5e9c91214815e4a9963a61b0b016e2, type: 3}
+    volume: 0.55
+    pitchVariance: 0
+    cooldown: 0
+  - id: cord_creak
+    clips:
+    - {fileID: 8300000, guid: bd61fa1a55a854040bef10748c9d6c36, type: 3}
+    volume: 0.45
+    pitchVariance: 0.1
+    cooldown: 0.12
+  - id: cord_home
+    clips:
+    - {fileID: 8300000, guid: a3bb2ed98187d3449a4a628e45ccf6df, type: 3}
+    volume: 0.5
+    pitchVariance: 0.08
+    cooldown: 0.2
+  - id: cue_bell
+    clips:
+    - {fileID: 8300000, guid: 997fa6d84c63b12498a2f81e1fd77b55, type: 3}
+    volume: 0.45
+    pitchVariance: 0.03
+    cooldown: 0.4
+  - id: hammer_hit
+    clips:
+    - {fileID: 8300000, guid: 5a4676adb82f9b245a41ac452e6a3e74, type: 3}
+    - {fileID: 8300000, guid: 22b3dfa905562d241a507b24c34bce8c, type: 3}
+    volume: 0.9
+    pitchVariance: 0.05
+    cooldown: 0.1
+  - id: hammer_release
+    clips:
+    - {fileID: 8300000, guid: 128ff80733ef8ae458908be077a7f04e, type: 3}
+    volume: 0.6
+    pitchVariance: 0.05
+    cooldown: 0.3
+  - id: ore_drop
+    clips:
+    - {fileID: 8300000, guid: 89dbed502ad14d64c96592f3ae3c6cb8, type: 3}
+    - {fileID: 8300000, guid: 0a453f217358cfc4c8e05386ce563169, type: 3}
+    - {fileID: 8300000, guid: 06e60dfc7fcca5742b3a9b74e4254f52, type: 3}
+    volume: 0.7
+    pitchVariance: 0.08
+    cooldown: 0.1
   - id: push_wood
     clips:
     - {fileID: 8300000, guid: e4036171b1c43d64399029079572355b, type: 3}
@@ -472,3 +567,36 @@ MonoBehaviour:
     volume: 0.5
     pitchVariance: 0.06
     cooldown: 0.03
+  - id: ratchet
+    clips:
+    - {fileID: 8300000, guid: 3223d27021161964799a25ee81fa8686, type: 3}
+    - {fileID: 8300000, guid: 4103dc9ddc1ec174eadfaa6e978888c2, type: 3}
+    - {fileID: 8300000, guid: 2de8c1db6c72b844d87bd8427912238e, type: 3}
+    volume: 0.5
+    pitchVariance: 0.08
+    cooldown: 0.04
+  - id: restore
+    clips:
+    - {fileID: 8300000, guid: f8e1b22e7587de742b60b181395721cb, type: 3}
+    volume: 0.6
+    pitchVariance: 0
+    cooldown: 0.5
+  - id: tick
+    clips:
+    - {fileID: 8300000, guid: 76e6d0bfb378a4842ae21ff505834e52, type: 3}
+    volume: 0.4
+    pitchVariance: 0.02
+    cooldown: 0.05
+  - id: tock
+    clips:
+    - {fileID: 8300000, guid: a39a446bf5e91a6478983d73dd777f38, type: 3}
+    volume: 0.4
+    pitchVariance: 0.02
+    cooldown: 0.05
+  - id: wall_crack
+    clips:
+    - {fileID: 8300000, guid: 75559b180d9e53f4ba29e9fb783003f8, type: 3}
+    - {fileID: 8300000, guid: 2393c31965a81b94e9a5def7d4963f72, type: 3}
+    volume: 0.6
+    pitchVariance: 0.08
+    cooldown: 0.15

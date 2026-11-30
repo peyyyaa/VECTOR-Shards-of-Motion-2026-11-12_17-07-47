@@ -23,6 +23,7 @@ public class OreChute : MonoBehaviour, IInteractable
 
     public void Interact(PlayerInteractor player)
     {
+        Sfx.Play("lever", transform.position);
         Vector3 m = mouth != null ? mouth.position : transform.position;
         Vector3 c = cart.transform.position;
         if (Mathf.Abs(c.x - m.x) > catchWidth || c.y > m.y) { Show("Nothing under the chute.\nBring the cart beneath it."); return; }
@@ -30,6 +31,7 @@ public class OreChute : MonoBehaviour, IInteractable
         if (oreSprite != null)
             Fx.Sprite(oreSprite, m, Color.white, 0.25f, 8).Move(new Vector2(0f, -2f), 40f).Hold();
         Fx.Flash(c, new Color(0.5f, 0.95f, 1f), 1.6f, 1.2f, 0.25f);
+        Sfx.Play("ore_drop", c);
         Show($"Ore in: the cart is now {cart.Mass:0} kg.");
     }
 

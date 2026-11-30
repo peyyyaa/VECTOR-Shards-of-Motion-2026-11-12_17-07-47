@@ -19,7 +19,8 @@ public class SignalTimer : SignalSource, IRoomResettable
     [Tooltip("Sprites shown while on, blinking during the countdown.")]
     [SerializeField] private SpriteRenderer[] blinkers = new SpriteRenderer[0];
 
-    private float remaining;
+    private float remaining, tickTimer;
+    private bool tock;
 
     public override bool IsActive => (input != null && input.IsActive) || remaining > 0f;
 
@@ -41,7 +42,14 @@ public class SignalTimer : SignalSource, IRoomResettable
             float urgency = 1f - remaining / Mathf.Max(0.01f, holdSeconds);
             float rate = Mathf.Lerp(3f, 12f, urgency);
             on = Mathf.Repeat(Time.time * rate, 1f) < 0.5f;
+            if ((tickTimer -= Time.deltaTime) <= 0f) // tick... tock..., from 2 to 6 a second as time runs out
+            {
+                tickTimer = Mathf.Lerp(0.5f, 0.17f, urgency);
+                Sfx.Play(tock ? "tock" : "tick", transform.position, 0.8f);
+                tock = !tock;
+            }
         }
+        else tickTimer = 0f; // the first tick comes as soon as the countdown starts
         foreach (Light2D l in lamps) if (l != null) l.enabled = on;
         foreach (SpriteRenderer sr in blinkers) if (sr != null) sr.enabled = on;
     }

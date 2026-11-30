@@ -17,24 +17,39 @@ MonoBehaviour:
     rooms: []
     clip: {fileID: 8300000, guid: c135db558515d2546bad694ea257339e, type: 3}
     volume: 0.8
+    ambience: 
+    calls: 
+    callInterval: {x: 6, y: 16}
   - scene: Village
     rooms: []
     clip: {fileID: 8300000, guid: df80266c98c597f4bb3c5ce1eb8176db, type: 3}
     volume: 0.7
+    ambience: amb_village
+    calls: bird
+    callInterval: {x: 6, y: 16}
   - scene: Region1_ShatteredGrounds
     rooms: []
     clip: {fileID: 8300000, guid: 128c4873e0122b24ab1a6f68b6cd1d9d, type: 3}
     volume: 0.7
+    ambience: amb_forest
+    calls: bird_far
+    callInterval: {x: 6, y: 16}
   - scene: Region1_ShatteredGrounds
     rooms:
     - R1_Room08
     - R1_Room09
     clip: {fileID: 8300000, guid: cd13c63507ee432439d938b949b44b50, type: 3}
     volume: 0.7
+    ambience: amb_cave
+    calls: 
+    callInterval: {x: 6, y: 16}
   - scene: Region1_ShatteredGrounds
     rooms:
     - R1_Room10
     clip: {fileID: 8300000, guid: 251b916762ac1684e8f5149361ceb4df, type: 3}
     volume: 0.75
+    ambience: amb_cave
+    calls: 
+    callInterval: {x: 6, y: 16}
   credits: {fileID: 8300000, guid: 2b3c71d255575b440a3815f651aec28a, type: 3}
   creditsVolume: 0.85

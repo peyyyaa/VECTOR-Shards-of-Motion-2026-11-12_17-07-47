@@ -24,6 +24,8 @@ public class CordHandle : SignalSource
 
     private Rigidbody2D body;
     private Vector2 home;
+    private float lastAlong, creakRun;
+    private bool wasOut;
 
     public float Pulled { get; private set; }
     public float Travel => travel;
@@ -50,8 +52,19 @@ public class CordHandle : SignalSource
             along = Mathf.Clamp(along, 0f, travel);
         }
         Pulled = along;
+        Sounds(along);
         if (along > 0.01f) body.AddForce(-pullDirection * cordTension, ForceMode2D.Force);
         DrawCord();
+    }
+
+    // A creak for every 0.35 m of cord run out or in (higher the further out); a knock when it snaps back home.
+    private void Sounds(float along)
+    {
+        creakRun += Mathf.Abs(along - lastAlong);
+        if (creakRun >= 0.35f) { creakRun = 0f; Sfx.Play("cord_creak", body.position, 0.7f, 0.9f + 0.3f * along / travel); }
+        if (along > 0.5f) wasOut = true;
+        else if (along <= 0.02f && wasOut) { wasOut = false; Sfx.Play("cord_home", body.position); }
+        lastAlong = along;
     }
 
     private void DrawCord()

@@ -121,6 +121,7 @@ public class VillageAmbience : MonoBehaviour
             b.transform.position = start;
             b.AddComponent<Bird>().Setup(Frames(), toRight ? speed : -speed, (2f * HalfWidth + 4f + i * 0.7f) / speed);
         }
+        Sfx.Play("bird", transform.position + new Vector3(toRight ? -HalfWidth * 0.6f : HalfWidth * 0.6f, y, 0f), 0.7f); // they call as they come in
     }
 
     private static Sprite[] Frames()

@@ -27,7 +27,7 @@ public class ImpactSound : MonoBehaviour
         string n = name;
         material = n.Contains("Ore") || n.Contains("Rock") || n.Contains("Rubble") || n.Contains("Stone") ? "stone"
                  : n.Contains("Hammer") || n.Contains("Weight") || n.Contains("Iron") || n.Contains("Metal") ? "metal" : "wood";
-        scrapes = n.Contains("Block") || n.Contains("Crate") || n.Contains("Box");
+        scrapes = (n.Contains("Block") || n.Contains("Crate") || n.Contains("Box")) && GetComponent<HeartCart>() == null; // the cart rolls
     }
 
     private void OnCollisionEnter2D(Collision2D collision)

@@ -27,6 +27,8 @@ public class HeartCart : MonoBehaviour, IRoomResettable
     private Rigidbody2D body;
     private Vector2 home;
     private int ore;
+    private AudioSource roll;
+    private float rollLevel;
 
     public int Ore => ore;
     public int MaxOre => maxOre;
@@ -63,13 +65,30 @@ public class HeartCart : MonoBehaviour, IRoomResettable
         if (body == null) return;
         float degrees = -body.linearVelocity.x / wheelRadius * Mathf.Rad2Deg * Time.deltaTime; // rolling without slipping
         foreach (Transform w in wheels) if (w != null) w.Rotate(0f, 0f, degrees);
+        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 0.8f, LayerMask.GetMask("Ground"));
+        Rumble(hit.collider != null);
         if (visual == null) return;
         float target = 0f;
-        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, 0.8f, LayerMask.GetMask("Ground"));
         if (hit.collider != null) target = Mathf.Atan2(-hit.normal.x, hit.normal.y) * Mathf.Rad2Deg;
         float current = visual.localEulerAngles.z;
         visual.localRotation = Quaternion.Euler(0f, 0f, Mathf.LerpAngle(current, target, 1f - Mathf.Exp(-15f * Time.deltaTime)));
     }
+
+    // The wheels rattle on the rails while it rolls: louder and higher the faster, lower when loaded; quiet in the air.
+    private void Rumble(bool onRails)
+    {
+        float speed = Mathf.Abs(body.linearVelocity.x);
+        float target = onRails && speed > 0.2f ? Mathf.Clamp01(0.3f + speed / 6f) : 0f;
+        rollLevel = Mathf.MoveTowards(rollLevel, target, Time.deltaTime * 4f);
+        if (rollLevel > 0.01f)
+        {
+            if (roll == null) roll = Sfx.Loop("cart_roll", 0f);
+            Sfx.SetLoop(roll, "cart_roll", rollLevel * Sfx.Nearness(transform.position), 0.75f + 0.4f * rollLevel - ore * 0.06f);
+        }
+        else if (roll != null) { Sfx.Stop(roll); roll = null; }
+    }
+
+    private void OnDisable() { Sfx.Stop(roll); roll = null; rollLevel = 0f; } // e.g. dropped down the chute
 
     public void ResetToStart()
     {

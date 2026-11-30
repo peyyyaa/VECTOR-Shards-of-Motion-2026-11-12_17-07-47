@@ -28,6 +28,7 @@ public class CartChute : SignalSource
         delivered = true;
         SaveSystem.MarkEvent(deliveredEvent);
         Fx.Flash(cart.transform.position, new Color(0.5f, 0.95f, 1f), 3f, 1.8f, 0.5f);
+        Sfx.Play("cart_drop", cart.transform.position);
         cart.gameObject.SetActive(false);
     }
 

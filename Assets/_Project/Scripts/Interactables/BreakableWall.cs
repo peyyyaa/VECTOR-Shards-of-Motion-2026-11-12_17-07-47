@@ -53,6 +53,7 @@ public class BreakableWall : FloatingLabel, IRoomResettable
         lastHit = momentum;
         busyUntil = Time.time + 3f;
         if (momentum >= requiredMomentum) Break(collision.GetContact(0).point);
+        else Sfx.Play("wall_crack", collision.GetContact(0).point, Mathf.Clamp01(0.3f + momentum / requiredMomentum)); // not enough: it only cracks
     }
 
     private void Break(Vector2 at)

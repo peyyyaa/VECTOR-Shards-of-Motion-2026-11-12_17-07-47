@@ -86,6 +86,7 @@ public class WinchHammer : MonoBehaviour
         if (swinging || height < 0.05f) return false;
         swinging = true;
         passedBottom = hit = braking = false;
+        Sfx.Play("hammer_release", origin.TransformPoint(pivot)); // the pawl lifts, the chain pays out
         angularVelocity = 0f;
         return true;
     }
@@ -99,7 +100,13 @@ public class WinchHammer : MonoBehaviour
             if (cord != null)
             {
                 float pulled = cord.Pulled;
-                if (pulled > lastPulled) height = Mathf.Min(maxHeight, height + (pulled - lastPulled) / advantage);
+                if (pulled > lastPulled)
+                {
+                    float wasHeight = height;
+                    height = Mathf.Min(maxHeight, height + (pulled - lastPulled) / advantage);
+                    if (Mathf.FloorToInt(height / 0.1f) > Mathf.FloorToInt(wasHeight / 0.1f)) // the pawl drops into the next tooth
+                        Sfx.Play("ratchet", origin.TransformPoint(pivot));
+                }
                 lastPulled = pulled;
             }
             angle = AngleFor(height);
@@ -144,6 +151,7 @@ public class WinchHammer : MonoBehaviour
         cartBody.AddForce(along * (m2 * (v2 - u2)), ForceMode2D.Impulse); // the impulse on the cart: J = m₂·Δv₂
         angularVelocity = -v1 / (length * cos);                          // the hammer carries on (or nearly stops) at v₁
         hit = true;
+        Sfx.Play("hammer_hit", head.position, Mathf.Clamp01(0.4f + u1 / 8f)); // u₁ is up to ~9 m/s from full height
         Fx.Flash(head.position, new Color(1f, 0.85f, 0.55f), 2.5f, 1.6f, 0.2f);
         FxCameraKick.Kick(new Vector2(-side * 0.08f, 0f), 0.12f);
     }

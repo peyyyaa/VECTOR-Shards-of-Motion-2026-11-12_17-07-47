@@ -347,6 +347,21 @@ public static class SfxSynth
                 Noise(0, 1.4f, 0.3f, 0f, Filter.Band, 400, 400, 0.8f, 0f),
             },
         },
+        new Sound
+        {
+            id = "loop_engine", volume = 0.45f, cooldown = 0f, loopLength = 2f, // the Momentum Engine's flywheel spinning
+            make = r => new[]
+            {
+                Hum(55, 0.7f, 0.25f, 2f), Hum(110, 0.35f, 0.3f, 3f),            // the low drone of the wheel
+                Noise(0, 2.4f, 0.35f, 0f, Filter.Band, 180, 180, 0.8f, 0f, tremolo: 0.4f, tremoloRate: 4f),
+                Creak(0, 2.4f, 0.25f, 12, 12, 1500, 8f),                     // gear teeth ticking over
+            },
+        },
+        new Sound
+        {
+            id = "loop_hum", volume = 0.35f, cooldown = 0f, loopLength = 2f, // a pedestal's beam feeding the Great Shard
+            make = r => new[] { Hum(220, 0.6f, 0.3f, 1.5f), Hum(440, 0.25f, 0.4f, 2.5f), Hum(660, 0.12f, 0.5f, 3.5f) },
+        },
         S("stop_chain", 0.5f, 0.05f, r => Join(Metal(0, 600, 0.6f, 0.3f), Metal(0.04f, 900, 0.4f, 0.2f)), 2, 0.15f),
         new Sound
         {
@@ -443,7 +458,12 @@ public static class SfxSynth
             }
         }
         foreach (KeyValuePair<string, List<string>> r in recorded) // recorded sounds the synth has no recipe for
-            if (!files.ContainsKey(r.Key)) { files[r.Key] = r.Value; sounds.Add(new Sound { id = r.Key, volume = 0.5f, pitchVariance = 0.06f }); }
+            if (!files.ContainsKey(r.Key))
+            {
+                files[r.Key] = r.Value;
+                (float v, float pv, float cd) = RecordedOnly.TryGetValue(r.Key, out var d) ? d : (0.5f, 0.06f, 0.03f);
+                sounds.Add(new Sound { id = r.Key, volume = v, pitchVariance = pv, cooldown = cd });
+            }
         AssetDatabase.Refresh();
 
         SfxLibrary lib = AssetDatabase.LoadAssetAtPath<SfxLibrary>(LibraryPath);
@@ -475,6 +495,24 @@ public static class SfxSynth
         Selection.activeObject = lib;
         Debug.Log($"Audio: {sounds.Count} sound effects written to {SfxFolder} and listed in {LibraryPath}. Music: assign tracks in {MusicPath}.");
     }
+
+    // Recorded sounds with no recipe here: (volume, pitch variance, cooldown s). Others get (0.5, 0.06, 0.03).
+    private static readonly Dictionary<string, (float, float, float)> RecordedOnly = new Dictionary<string, (float, float, float)>
+    {
+        { "push_wood", (0.5f, 0.06f, 0.03f) },
+        { "cord_creak", (0.45f, 0.1f, 0.12f) }, { "cord_home", (0.5f, 0.08f, 0.2f) },
+        { "ratchet", (0.5f, 0.08f, 0.04f) }, { "hammer_release", (0.6f, 0.05f, 0.3f) }, { "hammer_hit", (0.9f, 0.05f, 0.1f) },
+        { "ore_drop", (0.7f, 0.08f, 0.1f) }, { "cart_roll", (0.55f, 0f, 0f) }, { "cart_drop", (0.8f, 0.03f, 0.5f) },
+        { "tick", (0.4f, 0.02f, 0.05f) }, { "tock", (0.4f, 0.02f, 0.05f) }, { "cue_bell", (0.45f, 0.03f, 0.4f) },
+        { "wall_crack", (0.6f, 0.08f, 0.15f) }, { "restore", (0.6f, 0f, 0.5f) },
+        { "bird", (0.35f, 0.12f, 0.3f) }, { "bird_far", (0.3f, 0.1f, 1f) },
+        { "amb_forest", (0.35f, 0f, 0f) }, { "amb_village", (0.25f, 0f, 0f) }, { "amb_cave", (0.5f, 0f, 0f) },
+    };
+
+    // A steady tone that can carry a tremolo (for the hums).
+    private static Voice Hum(float f, float vol, float tremolo = 0f, float rate = 0f)
+        => new Voice { wave = Wave.Sine, f0 = f, f1 = f, t0 = 0f, dur = 2.4f, vol = vol, tau = 0f, attack = 0.002f, q = 0.7f,
+                       tremolo = tremolo, tremoloRate = rate };
 
     // The recordings by id: Recorded/<id>.wav or <id>_<n>.wav.
     private static Dictionary<string, List<string>> Recordings()
@@ -520,10 +558,12 @@ public static class SfxSynth
         if (music == null) { Directory.CreateDirectory(Path.GetDirectoryName(MusicPath)); music = ScriptableObject.CreateInstance<MusicLibrary>(); AssetDatabase.CreateAsset(music, MusicPath); }
         music.entries.Clear();
         music.entries.Add(new MusicLibrary.Entry { scene = "Title", clip = Track("Above The Clouds"), volume = 0.8f });
-        music.entries.Add(new MusicLibrary.Entry { scene = "Village", clip = Track("Our Home"), volume = 0.7f });
-        music.entries.Add(new MusicLibrary.Entry { scene = "Region1_ShatteredGrounds", clip = Track("Lost in The Woods"), volume = 0.7f });
-        music.entries.Add(new MusicLibrary.Entry { scene = "Region1_ShatteredGrounds", rooms = new[] { "R1_Room08", "R1_Room09" }, clip = Track("A Difficult Choice"), volume = 0.7f });
-        music.entries.Add(new MusicLibrary.Entry { scene = "Region1_ShatteredGrounds", rooms = new[] { "R1_Room10" }, clip = Track("Hope Will Prevail"), volume = 0.75f });
+        // Ambience under the music (sound ids): a breeze and songbirds at home, wind and far-off crows in the forest, dripping
+        // water down in the roots of the finale.
+        music.entries.Add(new MusicLibrary.Entry { scene = "Village", clip = Track("Our Home"), volume = 0.7f, ambience = "amb_village", calls = "bird" });
+        music.entries.Add(new MusicLibrary.Entry { scene = "Region1_ShatteredGrounds", clip = Track("Lost in The Woods"), volume = 0.7f, ambience = "amb_forest", calls = "bird_far" });
+        music.entries.Add(new MusicLibrary.Entry { scene = "Region1_ShatteredGrounds", rooms = new[] { "R1_Room08", "R1_Room09" }, clip = Track("A Difficult Choice"), volume = 0.7f, ambience = "amb_cave" });
+        music.entries.Add(new MusicLibrary.Entry { scene = "Region1_ShatteredGrounds", rooms = new[] { "R1_Room10" }, clip = Track("Hope Will Prevail"), volume = 0.75f, ambience = "amb_cave" });
         music.credits = Track("Imperial Dawn");
         music.creditsVolume = 0.85f;
         EditorUtility.SetDirty(music);
