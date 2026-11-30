@@ -49,6 +49,7 @@ public class WetSurfaceFx : MonoBehaviour
             if (Time.time < splashes[i].at) continue;
             Vector2 at = splashes[i].where;
             splashes.RemoveAt(i);
+            Sfx.Play("drip", at, 0.8f);
             for (int s = -1; s <= 1; s += 2)
                 Fx.Sprite(fx.dot, new Vector3(at.x, at.y + 0.05f, 0f), Drop, 0.22f, 3).Move(new Vector2(s * Random.Range(0.8f, 1.4f), 2.4f), Mathf.Abs(Physics2D.gravity.y)).Grow(0.8f, 0.5f);
         }

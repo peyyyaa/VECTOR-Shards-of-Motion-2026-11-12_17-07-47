@@ -132,9 +132,9 @@ public class CutscenePlayer : MonoBehaviour
             case Cutscene.StepType.Letterbox: yield return Letterbox(s.flag, s.duration); break;
             case Cutscene.StepType.Camera: yield return CameraTo(s.value > 1.01f ? KeepInRoom(At(s), s.value) : At(s), s.value, s.duration); break;
             case Cutscene.StepType.CameraHome: yield return CameraTo(camHome, 1f, s.duration); break;
-            case Cutscene.StepType.Shake: yield return Shake(s.duration, s.value); break;
+            case Cutscene.StepType.Shake: Sfx.Play("rumble", null, Mathf.Clamp01(s.value * 8f)); yield return Shake(s.duration, s.value); break;
             case Cutscene.StepType.Light: yield return LightUp(s); break;
-            case Cutscene.StepType.Flicker: yield return Flicker(s.target, s.duration, s.flag); break;
+            case Cutscene.StepType.Flicker: Sfx.Play("flicker"); yield return Flicker(s.target, s.duration, s.flag); break;
             case Cutscene.StepType.Sparks: yield return Sparks(s); break;
             case Cutscene.StepType.Dim: yield return Dim(s.value, s.color, s.duration); break;
             case Cutscene.StepType.Face: Face(s.target, s.flag); break;
@@ -143,9 +143,10 @@ public class CutscenePlayer : MonoBehaviour
             case Cutscene.StepType.Place: Place(s.target, At(s), s.flag); break;
             case Cutscene.StepType.Homecoming: yield return Homecoming(s.target, s.count); break;
             case Cutscene.StepType.HomecomingDone: Npc(s.target)?.FinishHomecoming(); break;
-            case Cutscene.StepType.Flash: yield return Flash(s.color, s.value, s.duration); break;
+            case Cutscene.StepType.Flash: Sfx.Play("flash"); yield return Flash(s.color, s.value, s.duration); break;
             case Cutscene.StepType.Sprite: yield return ShowSprite(s); break;
             case Cutscene.StepType.SlowMotion: Time.timeScale = Mathf.Max(0.05f, s.value); break;
+            case Cutscene.StepType.Sound: Sfx.Play(s.text.Trim(), null, s.value); break;
         }
     }
 

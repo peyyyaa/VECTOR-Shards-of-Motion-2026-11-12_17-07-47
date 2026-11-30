@@ -36,7 +36,12 @@ public class HazardZone : MonoBehaviour
 
         if (respawnPlayers && rb.GetComponent<PlayerMovement>() != null)
         {
-            if (manager != null) manager.RespawnPlayer(rb);
+            if (manager != null)
+            {
+                Sfx.Play(name.Contains("Thorn") || name.Contains("Bramble") ? "thorn" : "hiss", rb.position); // brambles scratch; acid hisses
+                Sfx.Play("hurt", rb.position);
+                manager.RespawnPlayer(rb);
+            }
         }
         else if (returnBlocks && rb.TryGetComponent(out BlockHome home))
         {

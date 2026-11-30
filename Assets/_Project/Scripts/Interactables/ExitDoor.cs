@@ -61,6 +61,7 @@ public class ExitDoor : MonoBehaviour, IRoomResettable
 
     private void SetOpen(bool open)
     {
+        if (open != isOpen && Time.timeSinceLevelLoad > 0.5f) Sfx.Play("door", transform.position); // not on scene start
         isOpen = open;
 
         if (solidCollider != null)

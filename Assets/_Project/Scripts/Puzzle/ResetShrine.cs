@@ -39,6 +39,7 @@ public class ResetShrine : MonoBehaviour, IInteractable
 
     public void Interact(PlayerInteractor player)
     {
+        Sfx.Play("reset", transform.position);
         cooldownRemaining = cooldown;
         manager.ResetCurrentRoom();
     }

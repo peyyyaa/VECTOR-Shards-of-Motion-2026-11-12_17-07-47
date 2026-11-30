@@ -123,6 +123,7 @@ public class JournalPanel : MonoBehaviour
     /// <summary>Opens the book on a stone's entry (Notes spread).</summary>
     public void Open(JournalStone source, JournalEntry journalEntry)
     {
+        Sfx.Play("book_open");
         Source = source;
         entry = journalEntry;
         page = 0;
@@ -132,6 +133,7 @@ public class JournalPanel : MonoBehaviour
     /// <summary>Opens the book on the Quests spread (the HUD's Quests tile).</summary>
     public void OpenQuests()
     {
+        Sfx.Play("book_open");
         if (open) { ShowSpread(Spread.Quests); return; }
         Source = null;
         entry = null;
@@ -191,6 +193,7 @@ public class JournalPanel : MonoBehaviour
 
     private void StartTurn(Spread target)
     {
+        Sfx.Play("page");
         nextSpread = target;
         turnTimer = 0f;
         swapped = false;
@@ -201,6 +204,7 @@ public class JournalPanel : MonoBehaviour
 
     public void Hide()
     {
+        if (open) Sfx.Play("book_close");
         open = false;
         Source = null;
         entry = null;

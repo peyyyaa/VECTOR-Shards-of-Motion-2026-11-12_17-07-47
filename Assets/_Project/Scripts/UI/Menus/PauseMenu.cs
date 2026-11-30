@@ -104,6 +104,7 @@ public class PauseMenu : MonoBehaviour
 
     public void Pause()
     {
+        Sfx.Play("ui_select");
         IsPaused = true;
         Time.timeScale = 0f;
         SetPlayerControls(false);
@@ -112,6 +113,7 @@ public class PauseMenu : MonoBehaviour
 
     public void Resume()
     {
+        Sfx.Play("ui_back");
         IsPaused = false;
         panel.SetActive(false);
         settingsPanel.gameObject.SetActive(false);

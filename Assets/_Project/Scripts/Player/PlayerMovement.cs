@@ -103,9 +103,36 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    private bool groundedLastStep = true;
+    private float airTime, stepDistance;
+    private Collider2D groundCollider; // what the feet are on (for footstep sounds)
+    private const float Stride = 0.9f;  // metres per footstep
+
     private void FixedUpdate()
     {
         isGrounded = CheckGrounded();
+        // Landing sound: back on the ground after a real fall (not tiny bumps).
+        if (isGrounded && !groundedLastStep && airTime > 0.2f)
+        {
+            float hard = Mathf.Clamp01(airTime / 0.8f) * 0.7f + 0.3f;
+            Sfx.Play("land", transform.position, hard);
+            Sfx.Play("step_" + Sfx.Surface(groundCollider, (Vector2)bodyCollider.bounds.min + Vector2.right * bodyCollider.bounds.extents.x), transform.position, hard); // what it landed on
+            stepDistance = 0f;
+        }
+        airTime = isGrounded ? 0f : airTime + Time.fixedDeltaTime;
+        groundedLastStep = isGrounded;
+        // Footsteps: one every Stride metres walked on the ground, on whatever is underfoot.
+        float walk = isGrounded && Mathf.Abs(input.MoveX) > 0.1f ? Mathf.Abs(body.linearVelocity.x) : 0f; // walking, not riding a platform
+        if (walk > 0.8f)
+        {
+            stepDistance += walk * Time.fixedDeltaTime;
+            if (stepDistance >= Stride)
+            {
+                stepDistance = 0f;
+                Sfx.Play("step_" + Sfx.Surface(groundCollider, (Vector2)bodyCollider.bounds.min + Vector2.right * bodyCollider.bounds.extents.x), transform.position, Mathf.Clamp01(walk / 6f) * 0.5f + 0.5f);
+            }
+        }
+        else stepDistance = Stride * 0.6f; // the first step comes soon after starting to walk
 
         if (isLaunched)
         {
@@ -203,6 +230,7 @@ public class PlayerMovement : MonoBehaviour
 
         body.linearVelocity = new Vector2(body.linearVelocity.x, 0f);
         body.AddForce(Vector2.up * body.mass * launchSpeed, ForceMode2D.Impulse);
+        Sfx.Play("jump", transform.position);
     }
 
     /// <summary>
@@ -305,6 +333,7 @@ public class PlayerMovement : MonoBehaviour
             Rigidbody2D rb = groundResults[i].attachedRigidbody;
             if (rb == body) continue; // never count our own collider as ground
 
+            if (!grounded) groundCollider = groundResults[i];
             grounded = true;
             // Things that can move under us: Dynamic bodies (blocks) and Kinematic bodies
             // (moving platforms, lifts). Anything without a Rigidbody2D, or Static, is fixed ground.

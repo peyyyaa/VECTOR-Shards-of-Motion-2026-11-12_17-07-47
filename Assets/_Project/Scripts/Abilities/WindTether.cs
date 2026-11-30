@@ -104,8 +104,8 @@ public class WindTether : MonoBehaviour
         {
             acquireRequested = false;
             target = FindTarget();
-            if (target != null) Attached?.Invoke(target);
-            else Missed?.Invoke();
+            if (target != null) { Attached?.Invoke(target); Sfx.Play("tether_attach", transform.position); StartHum(); }
+            else { Missed?.Invoke(); Sfx.Play("tether_miss", transform.position); }
         }
 
         if (target == null) return;
@@ -211,7 +211,8 @@ public class WindTether : MonoBehaviour
     {
         Rigidbody2D was = target;
         target = null;
-        if (was != null) Released?.Invoke(was);
+        if (was != null) { Released?.Invoke(was); Sfx.Play("tether_release", transform.position); }
+        StopHum();
         SetLineVisible(false);
     }
 
@@ -243,4 +244,10 @@ public class WindTether : MonoBehaviour
             Gizmos.DrawLine(origin, target.worldCenterOfMass);
         }
     }
+
+    // The pull's hum while something is tethered (a looping sound, stopped on release or when disabled).
+    private AudioSource hum;
+    private void StartHum() { if (hum == null) hum = Sfx.Loop("tether_loop"); }
+    private void StopHum() { Sfx.Stop(hum); hum = null; }
+    private void OnDestroy() => StopHum();
 }

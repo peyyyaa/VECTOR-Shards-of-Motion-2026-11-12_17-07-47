@@ -80,6 +80,7 @@ public class EngineStage : SignalSource
     {
         SetLights(true);
         Vector3 at = engine != null ? engine.transform.position : transform.position;
+        Sfx.Play(bigMoment ? "surge" : "lamps", at);
         if (bigMoment)
         {
             Fx.Flash(at, new Color(0.6f, 0.97f, 1f), 14f, 3.5f, 2.5f);

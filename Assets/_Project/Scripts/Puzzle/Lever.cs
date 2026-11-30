@@ -72,6 +72,7 @@ public class Lever : SignalSource, IInteractable, IRoomResettable
 
     public void Interact(PlayerInteractor player)
     {
+        Sfx.Play("lever", transform.position);
         cooldownRemaining = pressCooldown;
 
         if (mode == LeverMode.Timed)

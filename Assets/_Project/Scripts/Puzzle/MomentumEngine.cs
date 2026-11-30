@@ -158,6 +158,7 @@ public class MomentumEngine : SignalSource, IInteractable, IRoomResettable
         SpawnPopup(momentum - before < p - 0.5f ? $"+{p:0} kg·m/s (full)" : $"+{p:0} kg·m/s", hub);
         hitPulse = Mathf.Max(hitPulse, Mathf.Clamp(p / 30f, 0.4f, 1f)); // a bigger hit, a brighter flare
         MomentumAdded?.Invoke(before, momentum);
+        Sfx.Play("engine_hit", transform.position, Mathf.Clamp01(0.4f + p / 20f));
     }
 
     private void Update()

@@ -1,0 +1,103 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+/// <summary>
+/// The background music (one for the whole game, kept across scenes). It plays the MusicLibrary's track for the current
+/// scene and room (checked twice a second, so walking into the finale's rooms changes the music) and the credits track
+/// while the credits roll, crossfading whenever the track changes (the same track just keeps playing). Its loudness
+/// follows the Music setting (Master is applied to the whole game by GameFlow) and dips while the dialogue box or a
+/// cutscene is up, so voices and story moments come through. No library or no track: silence. Starts by itself.
+/// </summary>
+public class MusicPlayer : MonoBehaviour
+{
+    private const float Fade = 1.5f, Duck = 0.45f;
+    private static MusicPlayer instance;
+
+    private MusicLibrary library;
+    private AudioSource a, b;       // the current track fades in on one while the old one fades out on the other
+    private AudioSource current;
+    private float currentVolume = 1f, duck = 1f, checkTimer;
+    private RoomManager rooms;
+
+    public static float MusicVolume => SaveSystem.Data != null && SaveSystem.Data.settings != null ? SaveSystem.Data.settings.musicVolume : 0.7f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Create()
+    {
+        if (instance != null) return;
+        GameObject go = new GameObject("Music");
+        DontDestroyOnLoad(go);
+        instance = go.AddComponent<MusicPlayer>();
+    }
+
+    private void Awake()
+    {
+        library = Resources.Load<MusicLibrary>("Audio/MusicLibrary");
+        a = NewSource();
+        b = NewSource();
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        Choose();
+    }
+
+    private void OnDestroy()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        if (instance == this) instance = null;
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (mode != LoadSceneMode.Single) return;
+        rooms = null;
+        Choose();
+    }
+
+    private AudioSource NewSource()
+    {
+        AudioSource s = gameObject.AddComponent<AudioSource>();
+        s.playOnAwake = false;
+        s.loop = true;
+        s.spatialBlend = 0f;
+        s.volume = 0f;
+        return s;
+    }
+
+    // The track for here and now; crossfades to it if it isn't the one playing.
+    private void Choose()
+    {
+        if (library == null) return;
+        AudioClip clip;
+        float volume;
+        if (CreditsRoll.Playing && library.credits != null) { clip = library.credits; volume = library.creditsVolume; }
+        else
+        {
+            if (rooms == null) rooms = FindFirstObjectByType<RoomManager>();
+            string room = rooms != null && rooms.CurrentRoom != null ? rooms.CurrentRoom.name : "";
+            MusicLibrary.Entry e = library.Find(SceneManager.GetActiveScene().name, room);
+            clip = e != null ? e.clip : null;
+            volume = e != null ? e.volume : 1f;
+        }
+        currentVolume = volume;
+        if (current != null && current.clip == clip && clip != null) return; // same track: carry on
+        if (current == null && clip == null) return;
+        AudioSource next = current == a ? b : a;
+        next.clip = clip;
+        next.volume = 0f;
+        if (clip != null) next.Play(); else next.Stop();
+        current = clip != null ? next : null;
+    }
+
+    private void Update()
+    {
+        if ((checkTimer -= Time.unscaledDeltaTime) <= 0f) { checkTimer = 0.5f; Choose(); }
+        bool story = CutscenePlayer.Playing || (UIRoot.Instance != null && UIRoot.Instance.Dialogue != null && UIRoot.Instance.Dialogue.IsOpen);
+        duck = Mathf.MoveTowards(duck, story ? Duck : 1f, Time.unscaledDeltaTime * 1.5f);
+        float step = Time.unscaledDeltaTime / Fade; // a full fade (in, out, or a crossfade) takes Fade seconds
+        foreach (AudioSource s in new[] { a, b })
+        {
+            float target = s == current ? MusicVolume * currentVolume * duck : 0f;
+            s.volume = Mathf.MoveTowards(s.volume, target, step);
+            if (s != current && s.volume <= 0f && s.isPlaying) s.Stop();
+        }
+    }
+}

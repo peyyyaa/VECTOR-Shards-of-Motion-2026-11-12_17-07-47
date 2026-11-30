@@ -87,6 +87,7 @@ public class RequestBoard : MonoBehaviour, IInteractable
     public void Interact(PlayerInteractor player)
     {
         if (IsOpen) { Close(); return; }
+        Sfx.Play("paper", transform.position);
         note = PinnedNote.Create("Field Requests");
         if (note == null) label = WorldText.CreatePaper("Field Requests", 30f, 9f); // older UI_Canvas: the plain label
         Refresh();
@@ -119,6 +120,7 @@ public class RequestBoard : MonoBehaviour, IInteractable
 
     private void Close()
     {
+        if (IsOpen) Sfx.Play("paper", transform.position, 0.7f);
         if (label != null) Destroy(label.gameObject);
         if (note != null) Destroy(note.gameObject);
         label = null;

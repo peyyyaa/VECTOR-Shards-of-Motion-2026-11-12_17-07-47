@@ -75,6 +75,7 @@ public class StoryToasts : MonoBehaviour
         {
             if (queue.Count == 0) { group.alpha = 0f; return; }
             text.text = queue.Dequeue();
+            Sfx.Play("toast");
             timer = 0f;
         }
         timer += dt;

@@ -75,6 +75,7 @@ public class GreatShard : MonoBehaviour, IInteractable
         SaveSystem.MarkEvent(regionEvent);
         SaveSystem.MarkEvent(RoomManager.SolvedEventId(roomObject));
         if (healedSprite != null && TryGetComponent(out SpriteRenderer sr)) sr.sprite = healedSprite;
+        Sfx.Play("shard_free", transform.position);
         Fx.Flash(transform.position, new Color(0.6f, 0.95f, 1f), 7f, 3f, 1.2f);
         Fx.Flash(transform.position, Color.white, 16f, 2.5f, 2.5f);
         FxCameraKick.Kick(new Vector2(0f, -0.2f), 0.8f);

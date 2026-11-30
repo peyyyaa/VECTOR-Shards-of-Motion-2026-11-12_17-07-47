@@ -179,6 +179,7 @@ public class KineticBurst : MonoBehaviour
         }
 
         Fired?.Invoke(origin, movement.FacingDirection, lastHits);
+        Sfx.Play("burst", origin);
     }
 
     private void ReleaseLock()

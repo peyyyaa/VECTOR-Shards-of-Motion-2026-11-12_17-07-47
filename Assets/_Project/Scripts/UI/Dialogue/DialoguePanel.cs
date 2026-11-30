@@ -67,6 +67,7 @@ public class DialoguePanel : MonoBehaviour
     {
         if (IsOpen || ((say == null || say.Length == 0) && (ask == null || ask.Length == 0))) return;
         gameObject.SetActive(true);
+        Sfx.Play("paper_slide");
         readers = FindObjectsByType<PlayerInputReader>(FindObjectsSortMode.None);
         if (!PlayerInputReader.GameplaySuspended) { PlayerInputReader.GameplaySuspended = true; suspendedHere = true; }
         speakerName.text = speaker;
@@ -99,7 +100,9 @@ public class DialoguePanel : MonoBehaviour
         switch (state)
         {
             case State.Typing:
+                int before = Mathf.FloorToInt(shown);
                 shown += lettersPerSecond * dt;
+                if (Mathf.FloorToInt(shown) / 3 != before / 3) Sfx.Play("blip"); // a soft blip every few letters
                 body.maxVisibleCharacters = Mathf.FloorToInt(shown);
                 if (press) shown = body.textInfo.characterCount; // finish the line at once
                 if (shown >= body.textInfo.characterCount) { body.maxVisibleCharacters = 99999; state = State.Waiting; }

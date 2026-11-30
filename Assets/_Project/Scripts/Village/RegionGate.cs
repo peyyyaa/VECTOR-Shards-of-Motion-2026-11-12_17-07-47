@@ -77,14 +77,19 @@ public class RegionGate : MonoBehaviour
         if (all && timer >= holdTime)
         {
             leaving = true;
+            Sfx.Play("gate_whoosh", transform.position);
             ShowHint(false);
             if (toVillage) GameFlow.ToVillage();
             else GameFlow.EnterRegion(region, SaveSystem.Data.region == region ? SaveSystem.Data.furthestRoom : 1);
         }
     }
 
+    private int litBefore;
+
     private void UpdateStones(int on)
     {
+        if (on != litBefore && !leaving) Sfx.Play(on > litBefore ? "rune_on" : "rune_off", transform.position);
+        litBefore = on;
         for (int i = 0; i < stones.Length; i++)
         {
             bool lit = i < on;

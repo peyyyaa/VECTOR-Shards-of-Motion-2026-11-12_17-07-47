@@ -78,6 +78,7 @@ public class MapPanel : MonoBehaviour
         onBack = backTo;
         onLeave = leaving;
         frozeHere = MenuFreeze.Freeze(); // stops time and controls, unless the pause menu already did
+        Sfx.Play("map_open");
         gameObject.SetActive(true);
         openedAt = Time.unscaledTime;
         Refresh();
@@ -87,6 +88,7 @@ public class MapPanel : MonoBehaviour
     public void Close()
     {
         if (!IsOpen) return;
+        Sfx.Play("map_close");
         Action backTo = onBack;
         Hide();
         backTo?.Invoke();

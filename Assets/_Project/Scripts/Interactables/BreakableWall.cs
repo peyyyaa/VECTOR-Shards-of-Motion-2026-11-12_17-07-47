@@ -58,6 +58,7 @@ public class BreakableWall : FloatingLabel, IRoomResettable
     private void Break(Vector2 at)
     {
         broken = true;
+        Sfx.Play("wall_break", at);
         wallCollider.enabled = false;
         SaveSystem.MarkEvent("wall_broken"); // for the village Field Requests
         foreach (SpriteRenderer sr in renderers) if (sr != null) sr.enabled = false;

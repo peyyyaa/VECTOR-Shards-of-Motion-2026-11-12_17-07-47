@@ -66,6 +66,7 @@ public class MotionShard : MonoBehaviour
     {
         if (collecting || other.attachedRigidbody == null || other.attachedRigidbody.GetComponent<PlayerMovement>() == null) return;
         collecting = true;
+        Sfx.Play("shard", transform.position);
         ShardTracker.Collect(this);
     }
 

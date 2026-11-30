@@ -30,6 +30,7 @@ public abstract class HudPanel : MonoBehaviour
         if (IsOpen) return;
         if (!listening) { close.onClick.AddListener(Close); OnFirstOpen(); listening = true; }
         frozeHere = MenuFreeze.Freeze();
+        Sfx.Play(OpenSound);
         gameObject.SetActive(true);
         openedAt = Time.unscaledTime;
         Refresh();
@@ -37,12 +38,17 @@ public abstract class HudPanel : MonoBehaviour
         EventSystem.current?.SetSelectedGameObject(FirstSelection != null ? FirstSelection.gameObject : close.gameObject);
     }
 
+    /// <summary>The sounds of opening and closing it (e.g. the satchel's cloth).</summary>
+    protected virtual string OpenSound => "ui_select";
+    protected virtual string CloseSound => "ui_back";
+
     /// <summary>What is selected when the panel opens (default: Close).</summary>
     protected virtual Selectable FirstSelection => close;
 
     public void Close()
     {
         if (!IsOpen) return;
+        Sfx.Play(CloseSound);
         gameObject.SetActive(false);
         if (frozeHere) { frozeHere = false; MenuFreeze.Unfreeze(); }
     }

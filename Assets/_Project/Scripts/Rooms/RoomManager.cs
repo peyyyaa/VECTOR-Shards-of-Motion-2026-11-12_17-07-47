@@ -164,6 +164,7 @@ public class RoomManager : MonoBehaviour
         slideTo = CameraPositionFor(target);
         slideTimer = 0f;
         transitioning = true;
+        Sfx.Play("whoosh");
 
         if (saveProgress) SaveSystem.ReachedRoom(regionId, RoomNumber(target)); // autosave: progress
 

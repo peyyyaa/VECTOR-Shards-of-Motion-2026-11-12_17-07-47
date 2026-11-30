@@ -42,6 +42,7 @@ public class FundPanel : MonoBehaviour
     /// <summary>Opens the ledger with a line from the villager who keeps it (e.g. Bram).</summary>
     public void Open(string who, Color whoColor, string line)
     {
+        Sfx.Play("book_open");
         frozeHere = MenuFreeze.Freeze();
         gameObject.SetActive(true);
         openedAt = Time.unscaledTime;
@@ -58,6 +59,7 @@ public class FundPanel : MonoBehaviour
     public void Close()
     {
         if (!IsOpen) return;
+        Sfx.Play("book_close");
         gameObject.SetActive(false);
         ClosedFrame = Time.frameCount;
         if (frozeHere) { frozeHere = false; MenuFreeze.Unfreeze(); }
@@ -71,6 +73,7 @@ public class FundPanel : MonoBehaviour
         if (VillageFund.IsFunded(p)) return;
         if (VillageFund.Fund(p))
         {
+            Sfx.Play("stamp");
             status.color = Green;
             status.text = $"Funded: {p.name}! Go and see {p.where}.";
         }

@@ -73,6 +73,7 @@ public class PlayerFloat : MonoBehaviour
 
         if (canFloat)
         {
+            if (!isFloating) Sfx.Play("float", transform.position);
             isFloating = true;
             body.gravityScale = normalGravityScale * floatGravityFraction;
 

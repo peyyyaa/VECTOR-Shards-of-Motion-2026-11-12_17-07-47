@@ -73,6 +73,9 @@ public class InventoryPanel : HudPanel
 
     private bool Grid => slots != null && slots.Length > 0;
 
+    protected override string OpenSound => "satchel";
+    protected override string CloseSound => "satchel";
+
     protected override Selectable FirstSelection => Grid && slots[0].button != null ? slots[0].button : close;
 
     protected override void OnFirstOpen()

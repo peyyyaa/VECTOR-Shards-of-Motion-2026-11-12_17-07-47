@@ -14,7 +14,7 @@ using UnityEngine.UI;
 /// Holding the mouse button down darkens the face a little. Set the Selectable's own Transition to None.
 /// </summary>
 [RequireComponent(typeof(Selectable))]
-public class MenuFocus : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerDownHandler, IPointerUpHandler
+public class MenuFocus : MonoBehaviour, ISelectHandler, IDeselectHandler, IPointerEnterHandler, IPointerDownHandler, IPointerUpHandler, ISubmitHandler, IPointerClickHandler
 {
     public enum Style { Ring, Strip, Underline }
 
@@ -45,7 +45,7 @@ public class MenuFocus : MonoBehaviour, ISelectHandler, IDeselectHandler, IPoint
     private void OnEnable() => Show(EventSystem.current != null && EventSystem.current.currentSelectedGameObject == gameObject);
     private void OnDisable() { focused = false; Pressed(false); }
 
-    public void OnSelect(BaseEventData e) { Show(true); Selected?.Invoke(); }
+    public void OnSelect(BaseEventData e) { Show(true); Selected?.Invoke(); Sfx.Play("ui_move"); }
     public void OnDeselect(BaseEventData e) { Show(false); Pressed(false); }
 
     public void OnPointerEnter(PointerEventData e)
@@ -55,6 +55,8 @@ public class MenuFocus : MonoBehaviour, ISelectHandler, IDeselectHandler, IPoint
     }
 
     public void OnPointerDown(PointerEventData e) => Pressed(true);
+    public void OnSubmit(BaseEventData e) => Sfx.Play("ui_select");
+    public void OnPointerClick(PointerEventData e) => Sfx.Play("ui_select");
     public void OnPointerUp(PointerEventData e) => Pressed(false);
 
     private void Update()

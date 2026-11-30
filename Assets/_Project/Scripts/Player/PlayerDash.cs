@@ -121,6 +121,7 @@ public class PlayerDash : MonoBehaviour
         }
 
         isDashing = true;
+        Sfx.Play("dash", transform.position);
         movement.ControlLocked = true;
         body.gravityScale = 0f;
         MoveDashStep();

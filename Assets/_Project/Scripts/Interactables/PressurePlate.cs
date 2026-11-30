@@ -184,6 +184,7 @@ public class PressurePlate : SignalSource
         {
             isPressed = shouldBePressed;
             UpdateColor();
+            Sfx.Play(isPressed ? "plate_on" : "plate_off", transform.position);
 
             if (isPressed) onPressed.Invoke();
             else onReleased.Invoke();

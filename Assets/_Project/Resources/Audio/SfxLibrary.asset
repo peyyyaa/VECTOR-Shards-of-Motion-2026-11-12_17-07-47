@@ -1,0 +1,474 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e64e7763936f15a45acec848974bbbf4, type: 3}
+  m_Name: SfxLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::SfxLibrary
+  entries:
+  - id: step_stone
+    clips:
+    - {fileID: 8300000, guid: 106c706f4ba19bb41b36965dc1515351, type: 3}
+    - {fileID: 8300000, guid: d64056da5e003474faab6d1b0bb2e008, type: 3}
+    - {fileID: 8300000, guid: 52b155ba9a977e1429623de9367a9479, type: 3}
+    - {fileID: 8300000, guid: ac003d989e8360b48ade44f5e937ae4d, type: 3}
+    volume: 0.34
+    pitchVariance: 0.05
+    cooldown: 0.05
+  - id: step_grass
+    clips:
+    - {fileID: 8300000, guid: bef2d8dc71d4f384d89ba2bc69d02d5a, type: 3}
+    - {fileID: 8300000, guid: 443192d96541c5947be7a0ed1fe8e14b, type: 3}
+    - {fileID: 8300000, guid: 36d1cbc8c4e58f04c92339b7a1bdf87d, type: 3}
+    - {fileID: 8300000, guid: 5e14bc9b35274c949876a26fb1f4ba76, type: 3}
+    volume: 0.32
+    pitchVariance: 0.05
+    cooldown: 0.05
+  - id: step_wood
+    clips:
+    - {fileID: 8300000, guid: 8c0b3f29e3b2621418aa649d33b274fb, type: 3}
+    - {fileID: 8300000, guid: f1a2569484636544dba8e89a8e781d73, type: 3}
+    - {fileID: 8300000, guid: 4b87b16822c772d4fab7699cfa44f559, type: 3}
+    - {fileID: 8300000, guid: a06bc2988650e314da0446cb1e4e63fd, type: 3}
+    volume: 0.34
+    pitchVariance: 0.05
+    cooldown: 0.05
+  - id: step_gravel
+    clips:
+    - {fileID: 8300000, guid: 5a8ca432de8d19848b20f5b7f97ec7b7, type: 3}
+    - {fileID: 8300000, guid: 837981639fa65a94c8940194fdaf4fd3, type: 3}
+    - {fileID: 8300000, guid: 3c949be228d5e7b4eb6fee9ffa099b5d, type: 3}
+    - {fileID: 8300000, guid: a0e36df04403162429446d72b9e2d4b7, type: 3}
+    volume: 0.34
+    pitchVariance: 0.06
+    cooldown: 0.05
+  - id: step_wet
+    clips:
+    - {fileID: 8300000, guid: 8286415f3517beb46925312b86df130f, type: 3}
+    - {fileID: 8300000, guid: 1ad70c1726e68da41ab84bd751ef0dd4, type: 3}
+    - {fileID: 8300000, guid: d4ccf72a823f3554da5193265d26bd16, type: 3}
+    - {fileID: 8300000, guid: 41caff4474f39b942b93708ce8308451, type: 3}
+    volume: 0.34
+    pitchVariance: 0.05
+    cooldown: 0.05
+  - id: step_water
+    clips:
+    - {fileID: 8300000, guid: 71d13027574e8dc42835bb97bac5357d, type: 3}
+    - {fileID: 8300000, guid: 23b47696dd873124083f7a2206d61c15, type: 3}
+    - {fileID: 8300000, guid: 6e63af915b16aaa48a68dd4bb320cccc, type: 3}
+    - {fileID: 8300000, guid: 105e40a7396ea7f479ed8dfc3ccfbeec, type: 3}
+    volume: 0.38
+    pitchVariance: 0.06
+    cooldown: 0.05
+  - id: jump
+    clips:
+    - {fileID: 8300000, guid: a484aa66c3c845943acca341fd1cb004, type: 3}
+    - {fileID: 8300000, guid: 96980691d7babff448d82050175c2bd9, type: 3}
+    - {fileID: 8300000, guid: 14dd87a41f5136045be6770ef858a497, type: 3}
+    volume: 0.38
+    pitchVariance: 0.08
+    cooldown: 0.03
+  - id: land
+    clips:
+    - {fileID: 8300000, guid: b54e51a68af359e46b94f244e5ecb8d4, type: 3}
+    - {fileID: 8300000, guid: bf1a8f5acfd8354489da4c28ba64f74f, type: 3}
+    volume: 0.5
+    pitchVariance: 0.06
+    cooldown: 0.03
+  - id: dash
+    clips:
+    - {fileID: 8300000, guid: 59ac6e3315f9e904ca092ccaedb5761a, type: 3}
+    volume: 0.42
+    pitchVariance: 0.05
+    cooldown: 0.03
+  - id: float
+    clips:
+    - {fileID: 8300000, guid: a89cc2fe96e2b1f4081924a7728323e7, type: 3}
+    - {fileID: 8300000, guid: b9c481ff429c93a45a25ed93e3f40d02, type: 3}
+    volume: 0.28
+    pitchVariance: 0.05
+    cooldown: 0.03
+  - id: hurt
+    clips:
+    - {fileID: 8300000, guid: 270206d47ceeac3448f0648e00a6118f, type: 3}
+    volume: 0.5
+    pitchVariance: 0.04
+    cooldown: 0.03
+  - id: whoosh
+    clips:
+    - {fileID: 8300000, guid: 9290b460b287ab8418ee5532197daeb5, type: 3}
+    volume: 0.18
+    pitchVariance: 0.05
+    cooldown: 0.03
+  - id: burst
+    clips:
+    - {fileID: 8300000, guid: cea95a07ed8867d43a337d6cbdf2f150, type: 3}
+    volume: 0.7
+    pitchVariance: 0.05
+    cooldown: 0.03
+  - id: tether_attach
+    clips:
+    - {fileID: 8300000, guid: a5bfb70adb4f07b498e04d457d05f260, type: 3}
+    volume: 0.42
+    pitchVariance: 0.04
+    cooldown: 0.03
+  - id: tether_release
+    clips:
+    - {fileID: 8300000, guid: c2a19f1955e0e294480eea7d18b3d7f6, type: 3}
+    volume: 0.38
+    pitchVariance: 0.04
+    cooldown: 0.03
+  - id: tether_miss
+    clips:
+    - {fileID: 8300000, guid: adc3174946ba00b41a18706d51660914, type: 3}
+    volume: 0.28
+    pitchVariance: 0.05
+    cooldown: 0.03
+  - id: tether_loop
+    clips:
+    - {fileID: 8300000, guid: c2c3ad0e3ee41f34bb909b4a79e39ed2, type: 3}
+    volume: 0.3
+    pitchVariance: 0
+    cooldown: 0
+  - id: shard
+    clips:
+    - {fileID: 8300000, guid: 9f81c416728ff1e41a8e65418eca7bd4, type: 3}
+    volume: 0.5
+    pitchVariance: 0.03
+    cooldown: 0.03
+  - id: part
+    clips:
+    - {fileID: 8300000, guid: e06eebec28383f842940198c604d6bac, type: 3}
+    volume: 0.6
+    pitchVariance: 0
+    cooldown: 0.03
+  - id: solved
+    clips:
+    - {fileID: 8300000, guid: 21853d2b1cdb85b43a93b6906a078d01, type: 3}
+    volume: 0.6
+    pitchVariance: 0
+    cooldown: 0.03
+  - id: reset
+    clips:
+    - {fileID: 8300000, guid: c94cf1497d43ea049a889d5489c0d05f, type: 3}
+    volume: 0.45
+    pitchVariance: 0
+    cooldown: 0.03
+  - id: thud_wood
+    clips:
+    - {fileID: 8300000, guid: 1ef445423f86c4a4e9b95fdd7014b3d4, type: 3}
+    - {fileID: 8300000, guid: fc1a280b84680614086fce7f8ca741c3, type: 3}
+    - {fileID: 8300000, guid: c0eef897cc0f27c4d8f0be5a3d8fd822, type: 3}
+    - {fileID: 8300000, guid: a99b8f118caba024da38810300f05713, type: 3}
+    volume: 0.7
+    pitchVariance: 0.1
+    cooldown: 0.03
+  - id: thud_stone
+    clips:
+    - {fileID: 8300000, guid: e42bea00b2274694082ad165e53f11a0, type: 3}
+    - {fileID: 8300000, guid: 022a4b0558b321f44aa0a773be8a0d41, type: 3}
+    - {fileID: 8300000, guid: 39eb0b17edc7d5e4dba00186738b84d1, type: 3}
+    volume: 0.7
+    pitchVariance: 0.1
+    cooldown: 0.03
+  - id: thud_metal
+    clips:
+    - {fileID: 8300000, guid: d86e6552ba7f1234ebf87373d48f8204, type: 3}
+    - {fileID: 8300000, guid: 113552f6fed4bfc40a36b254cf5cca10, type: 3}
+    volume: 0.55
+    pitchVariance: 0.08
+    cooldown: 0.03
+  - id: scrape_wood
+    clips:
+    - {fileID: 8300000, guid: bd7c7132059367b459e8ee484d6e29cc, type: 3}
+    volume: 0.45
+    pitchVariance: 0
+    cooldown: 0
+  - id: plate_on
+    clips:
+    - {fileID: 8300000, guid: cbdcb294edf79ed4e9d3428ff623860f, type: 3}
+    volume: 0.55
+    pitchVariance: 0.04
+    cooldown: 0.03
+  - id: plate_off
+    clips:
+    - {fileID: 8300000, guid: 6d072934a9f543a4ab89db773fe82222, type: 3}
+    volume: 0.45
+    pitchVariance: 0.04
+    cooldown: 0.03
+  - id: door
+    clips:
+    - {fileID: 8300000, guid: 5c183d3da1438ee459f771e7b11798c7, type: 3}
+    volume: 0.55
+    pitchVariance: 0.03
+    cooldown: 0.03
+  - id: wall_break
+    clips:
+    - {fileID: 8300000, guid: 4e1055c4b7718fb4aacfc892a70fabfe, type: 3}
+    - {fileID: 8300000, guid: 04cc5cd11b4079e438d01bbc0069320d, type: 3}
+    - {fileID: 8300000, guid: 4af19746620a83940a4a69cbc6c8d510, type: 3}
+    volume: 0.85
+    pitchVariance: 0.04
+    cooldown: 0.03
+  - id: lever
+    clips:
+    - {fileID: 8300000, guid: a0cd969346c9dbd46b68d3eadfdd286c, type: 3}
+    volume: 0.45
+    pitchVariance: 0.04
+    cooldown: 0.03
+  - id: ui_move
+    clips:
+    - {fileID: 8300000, guid: 09361098875eedf44a35ed5e4697d345, type: 3}
+    - {fileID: 8300000, guid: ecdf6f8e1e20a6f43827dac05ec3f8c6, type: 3}
+    - {fileID: 8300000, guid: 3ab1b5508d6ac6445a4efed64fed9ee2, type: 3}
+    - {fileID: 8300000, guid: 2eca1dc5e3878694ba1ae0d2a930cc4e, type: 3}
+    volume: 0.22
+    pitchVariance: 0.04
+    cooldown: 0.03
+  - id: ui_select
+    clips:
+    - {fileID: 8300000, guid: e4b1d0b8a72894d4aa16d9496d0b44d7, type: 3}
+    volume: 0.28
+    pitchVariance: 0
+    cooldown: 0.03
+  - id: ui_back
+    clips:
+    - {fileID: 8300000, guid: 91ef9c7b036687f45a1e673078fdd1c1, type: 3}
+    volume: 0.26
+    pitchVariance: 0
+    cooldown: 0.03
+  - id: page
+    clips:
+    - {fileID: 8300000, guid: 716fb495900ef594e965a42e1d657965, type: 3}
+    - {fileID: 8300000, guid: 792174eb5bc20634d8491df18a38620a, type: 3}
+    volume: 0.42
+    pitchVariance: 0.08
+    cooldown: 0.03
+  - id: blip
+    clips:
+    - {fileID: 8300000, guid: c0e98b1a9476d7b4ea03ffcb509738cb, type: 3}
+    volume: 0.12
+    pitchVariance: 0.12
+    cooldown: 0.03
+  - id: toast
+    clips:
+    - {fileID: 8300000, guid: acd20dfb765907b4aa5ebc58fe23022f, type: 3}
+    volume: 0.32
+    pitchVariance: 0
+    cooldown: 0.03
+  - id: stamp
+    clips:
+    - {fileID: 8300000, guid: 5a3c0dcf21940ce449c39692f932e447, type: 3}
+    volume: 0.6
+    pitchVariance: 0.05
+    cooldown: 0.03
+  - id: splash_small
+    clips:
+    - {fileID: 8300000, guid: ed300213990cd0e429dc6ee4df4f3fba, type: 3}
+    - {fileID: 8300000, guid: 4a61d8be266477942af86b0bb73f6dd2, type: 3}
+    volume: 0.55
+    pitchVariance: 0.08
+    cooldown: 0.03
+  - id: splash_big
+    clips:
+    - {fileID: 8300000, guid: accda42048efe0c48947ab6bb0b23c99, type: 3}
+    - {fileID: 8300000, guid: 5f2cdc48eec566049934e01daf30419a, type: 3}
+    volume: 0.7
+    pitchVariance: 0.06
+    cooldown: 0.03
+  - id: drip
+    clips:
+    - {fileID: 8300000, guid: fc8becc4d53f63b42be9259b7f446bb9, type: 3}
+    - {fileID: 8300000, guid: 118ed5243a0956140b869a9929090efe, type: 3}
+    volume: 0.25
+    pitchVariance: 0.1
+    cooldown: 0.08
+  - id: loop_flow
+    clips:
+    - {fileID: 8300000, guid: 6e2be6e18089a034f8ffe40b7a738c5b, type: 3}
+    volume: 0.35
+    pitchVariance: 0
+    cooldown: 0
+  - id: hiss
+    clips:
+    - {fileID: 8300000, guid: e5581f1142f72f242b38844551dbbf26, type: 3}
+    - {fileID: 8300000, guid: 5e3c9afb52ec4414bba2737583ec9caf, type: 3}
+    volume: 0.5
+    pitchVariance: 0.06
+    cooldown: 0.03
+  - id: thorn
+    clips:
+    - {fileID: 8300000, guid: 9d58641b82067dc4d9ce4b9b570bbd56, type: 3}
+    - {fileID: 8300000, guid: 7e3aab7da6d58954db33d2be379b99c8, type: 3}
+    volume: 0.5
+    pitchVariance: 0.06
+    cooldown: 0.03
+  - id: loop_lift
+    clips:
+    - {fileID: 8300000, guid: 02427bd6f143f84449bbe8f497e02f97, type: 3}
+    volume: 0.4
+    pitchVariance: 0
+    cooldown: 0
+  - id: stop_lift
+    clips:
+    - {fileID: 8300000, guid: 6aaa3e8b387556045b9526911d08c38b, type: 3}
+    - {fileID: 8300000, guid: c620053b567cc1c44a3cdaceb4ccfeea, type: 3}
+    volume: 0.5
+    pitchVariance: 0.06
+    cooldown: 0.15
+  - id: loop_gate
+    clips:
+    - {fileID: 8300000, guid: bb3bd3d6553f4b84eb65682ab98fad22, type: 3}
+    volume: 0.45
+    pitchVariance: 0
+    cooldown: 0
+  - id: stop_gate
+    clips:
+    - {fileID: 8300000, guid: f765b60433d110f439c7356c4c689ce9, type: 3}
+    - {fileID: 8300000, guid: e992daa2071dfce4e9b74c9d63e882ce, type: 3}
+    volume: 0.6
+    pitchVariance: 0.05
+    cooldown: 0.15
+  - id: loop_chain
+    clips:
+    - {fileID: 8300000, guid: 3f8b7fa42be054b4e894c44b31c972ab, type: 3}
+    volume: 0.4
+    pitchVariance: 0
+    cooldown: 0
+  - id: stop_chain
+    clips:
+    - {fileID: 8300000, guid: 8dc9972445a0d264d8151b8280110fa5, type: 3}
+    volume: 0.5
+    pitchVariance: 0.05
+    cooldown: 0.15
+  - id: loop_pulley
+    clips:
+    - {fileID: 8300000, guid: e1eac06b9cccb1f4183c04fc98f43a81, type: 3}
+    volume: 0.35
+    pitchVariance: 0
+    cooldown: 0
+  - id: stop_pulley
+    clips:
+    - {fileID: 8300000, guid: eaee741d21d6cc244b63cdef7a93ae24, type: 3}
+    volume: 0.4
+    pitchVariance: 0.06
+    cooldown: 0.15
+  - id: rune_on
+    clips:
+    - {fileID: 8300000, guid: 1556ad180cb540e48b5cb6cd2b8dd433, type: 3}
+    volume: 0.45
+    pitchVariance: 0.04
+    cooldown: 0.03
+  - id: rune_off
+    clips:
+    - {fileID: 8300000, guid: 480c2bf6f49421a48a8c0634d78ad0a0, type: 3}
+    volume: 0.35
+    pitchVariance: 0.04
+    cooldown: 0.03
+  - id: gate_whoosh
+    clips:
+    - {fileID: 8300000, guid: 00ac7bd28827d95419acf02bb76696b5, type: 3}
+    volume: 0.7
+    pitchVariance: 0
+    cooldown: 0.03
+  - id: book_open
+    clips:
+    - {fileID: 8300000, guid: e7b375e78a75c3e48b5d3ebf496e3d1a, type: 3}
+    volume: 0.5
+    pitchVariance: 0.05
+    cooldown: 0.03
+  - id: book_close
+    clips:
+    - {fileID: 8300000, guid: 4801ec01a391ee1449f88a6390c05609, type: 3}
+    volume: 0.5
+    pitchVariance: 0.05
+    cooldown: 0.03
+  - id: map_open
+    clips:
+    - {fileID: 8300000, guid: f557856cede00264bb23786f3ed47766, type: 3}
+    volume: 0.5
+    pitchVariance: 0.05
+    cooldown: 0.03
+  - id: map_close
+    clips:
+    - {fileID: 8300000, guid: 5d7d038ff46c9fe449eca40abd008b3c, type: 3}
+    volume: 0.45
+    pitchVariance: 0.05
+    cooldown: 0.03
+  - id: satchel
+    clips:
+    - {fileID: 8300000, guid: 3694104afac16614fa16ae25f5c07b6f, type: 3}
+    - {fileID: 8300000, guid: 0bc07fc5b4112dc4f8868a3f2e4345fe, type: 3}
+    volume: 0.45
+    pitchVariance: 0.06
+    cooldown: 0.03
+  - id: paper
+    clips:
+    - {fileID: 8300000, guid: e41d8ab5fcd209444a8d2ec94b7492cc, type: 3}
+    - {fileID: 8300000, guid: 75ea0d9a2bcdcd446a7c93cd55b1537d, type: 3}
+    volume: 0.45
+    pitchVariance: 0.06
+    cooldown: 0.03
+  - id: paper_slide
+    clips:
+    - {fileID: 8300000, guid: cad0bb8a4bbe10845a2b61cc99fefeb7, type: 3}
+    volume: 0.35
+    pitchVariance: 0.05
+    cooldown: 0.03
+  - id: engine_hit
+    clips:
+    - {fileID: 8300000, guid: 9d7fda4fb1bd5e2478a3a20b2105ac5a, type: 3}
+    volume: 0.6
+    pitchVariance: 0.05
+    cooldown: 0.03
+  - id: lamps
+    clips:
+    - {fileID: 8300000, guid: 0f8e274bffe08004a828044499e4f055, type: 3}
+    volume: 0.4
+    pitchVariance: 0
+    cooldown: 0.03
+  - id: surge
+    clips:
+    - {fileID: 8300000, guid: 601667b2f3e41e843b180e13a6d8f0f6, type: 3}
+    volume: 0.85
+    pitchVariance: 0
+    cooldown: 0.03
+  - id: shard_free
+    clips:
+    - {fileID: 8300000, guid: 4b580b8c37540cb4f8c7781a4ddef7af, type: 3}
+    volume: 0.8
+    pitchVariance: 0
+    cooldown: 0.03
+  - id: flash
+    clips:
+    - {fileID: 8300000, guid: d45f598663855f0459ec0e6f687d5403, type: 3}
+    volume: 0.5
+    pitchVariance: 0
+    cooldown: 0.03
+  - id: rumble
+    clips:
+    - {fileID: 8300000, guid: 7dcfd301af9d7bb49b74d0ef09840c3a, type: 3}
+    volume: 0.6
+    pitchVariance: 0
+    cooldown: 0.03
+  - id: flicker
+    clips:
+    - {fileID: 8300000, guid: de840b11baee4fb4083cff1bdd74d88f, type: 3}
+    volume: 0.5
+    pitchVariance: 0
+    cooldown: 0.03
+  - id: push_wood
+    clips:
+    - {fileID: 8300000, guid: e4036171b1c43d64399029079572355b, type: 3}
+    - {fileID: 8300000, guid: 389f722cf1e3eb14c869feb0c654611a, type: 3}
+    - {fileID: 8300000, guid: 5050cef4edb49ad4085702526492a483, type: 3}
+    volume: 0.5
+    pitchVariance: 0.06
+    cooldown: 0.03

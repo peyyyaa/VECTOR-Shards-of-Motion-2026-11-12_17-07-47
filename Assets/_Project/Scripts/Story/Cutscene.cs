@@ -27,6 +27,8 @@ using UnityEngine;
 ///                   trigger handed over, e.g. the machine part just picked up). Flag on: it rises and slowly spins.
 ///                   Count 1: behind the scene (on the sky layer); 0: in front.
 ///   SlowMotion    - the game's time to Value x normal (players are still anyway); back to normal when the scene ends.
+///   Sound         - plays the sound effect named in Text (SfxLibrary), Value x its volume.
+/// Flicker, Flash and Shake also make their own sound (flicker, flash, rumble).
 ///   Dim           - the scene's Global Light 2D to Value x its normal brightness, tinted Color, over Duration
 ///                   (Value 1 + white = back to normal).
 ///   Face          - turn the character called Target to face right (Flag on) or left (Flag off).
@@ -49,7 +51,7 @@ public class Cutscene : ScriptableObject
     public enum StepType
     {
         Wait, FadeToBlack, FadeFromBlack, Caption, ClearCaptions, Letterbox, Camera, CameraHome, Shake,
-        Light, Flicker, Sparks, Dim, Face, Say, Talk, Place, Homecoming, HomecomingDone, Flash, Sprite, SlowMotion,
+        Light, Flicker, Sparks, Dim, Face, Say, Talk, Place, Homecoming, HomecomingDone, Flash, Sprite, SlowMotion, Sound,
     }
 
     [Serializable]

@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7207b936f5b8201488b31c0363282dac, type: 3}
+  m_Name: MusicLibrary
+  m_EditorClassIdentifier: Assembly-CSharp::MusicLibrary
+  entries:
+  - scene: Title
+    rooms: []
+    clip: {fileID: 8300000, guid: c135db558515d2546bad694ea257339e, type: 3}
+    volume: 0.8
+  - scene: Village
+    rooms: []
+    clip: {fileID: 8300000, guid: df80266c98c597f4bb3c5ce1eb8176db, type: 3}
+    volume: 0.7
+  - scene: Region1_ShatteredGrounds
+    rooms: []
+    clip: {fileID: 8300000, guid: 128c4873e0122b24ab1a6f68b6cd1d9d, type: 3}
+    volume: 0.7
+  - scene: Region1_ShatteredGrounds
+    rooms:
+    - R1_Room08
+    - R1_Room09
+    clip: {fileID: 8300000, guid: cd13c63507ee432439d938b949b44b50, type: 3}
+    volume: 0.7
+  - scene: Region1_ShatteredGrounds
+    rooms:
+    - R1_Room10
+    clip: {fileID: 8300000, guid: 251b916762ac1684e8f5149361ceb4df, type: 3}
+    volume: 0.75
+  credits: {fileID: 8300000, guid: 2b3c71d255575b440a3815f651aec28a, type: 3}
+  creditsVolume: 0.85

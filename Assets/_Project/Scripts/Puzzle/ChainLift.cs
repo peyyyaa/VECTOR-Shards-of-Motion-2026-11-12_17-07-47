@@ -16,6 +16,8 @@ using UnityEngine;
 public class ChainLift : MonoBehaviour
 {
     [SerializeField] private Rigidbody2D[] platforms = new Rigidbody2D[0];
+    /// <summary>One of the platforms (for its sound: the chain clanks while it runs).</summary>
+    public Transform FirstPlatform => platforms.Length > 0 && platforms[0] != null ? platforms[0].transform : null;
     [SerializeField] private HeartCart cart;
     [Tooltip("On = carry the cart to the high stop (the sky rail); off = the low stop (the rail).")]
     [SerializeField] private SignalSource highRoad;
